@@ -832,6 +832,22 @@ $('recGo').addEventListener('click',async()=>{
   finally{recBusy=false;$('recGo').disabled=false;setTimeout(()=>{$('recProg').hidden=true},600)}
 });
 
+// ---------- Android app: save downloads through the app (blob links don't download in a WebView) ----------
+if(window.AndroidBridge&&AndroidBridge.postMessage){
+  $('ver').textContent+=' · 安卓本地版';
+  document.addEventListener('click',async e=>{
+    const a=e.target.closest&&e.target.closest('a[download]');if(!a||!a.href||!a.href.startsWith('blob:'))return;
+    e.preventDefault();const old=a.textContent;a.textContent='正在保存…';
+    try{const blob=await (await fetch(a.href)).blob(),buf=new Uint8Array(await blob.arrayBuffer());
+      AndroidBridge.postMessage(JSON.stringify({op:'begin',name:a.getAttribute('download')||'录音.wav',mime:blob.type||'audio/wav'}));
+      const C=393216;for(let i=0;i<buf.length;i+=C){const sub=buf.subarray(i,i+C);let s='';for(let j=0;j<sub.length;j+=8192)s+=String.fromCharCode.apply(null,sub.subarray(j,j+8192));
+        AndroidBridge.postMessage(JSON.stringify({op:'chunk',data:btoa(s)}));if((i/C)%8===7)await tick()}
+      AndroidBridge.postMessage(JSON.stringify({op:'end'}));a.textContent='已保存到「下载/音调识别」';
+    }catch(x){a.textContent='保存失败，再点一次'}
+    setTimeout(()=>{a.textContent=old},3000);
+  },true);
+}
+
 // ---------- file analysis ----------
 const tick=()=>new Promise(r=>setTimeout(r,0));
 function setProg(p){$('prog').hidden=false;$('prog').firstElementChild.style.width=Math.round(p*100)+'%'}
@@ -896,7 +912,7 @@ $('fileIn').addEventListener('change',async e=>{
 });
 }
 </script>
-<p style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 28px">版本 v6 · 12月14日</p>
+<p id="ver" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 28px">版本 v7 · 12月14日</p>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

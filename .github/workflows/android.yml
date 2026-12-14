@@ -1,7 +1,7 @@
 name: Build Android test app
 on:
   push:
-    paths: ['android/**', '.github/workflows/android.yml']
+    paths: ['android/**', '.github/workflows/android.yml', 'index.html']
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,6 +17,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Bundle the page into the app
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp index.html icon-192.png icon-512.png android/app/src/main/assets/
       - name: Build debug APK
         working-directory: android
         run: gradle assembleDebug --no-daemon --stacktrace
@@ -30,5 +34,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
           git add pitch-app.apk
-          git commit -m "Add Android test APK [skip ci]" || exit 0
+          git commit -m "Update Android test APK (bundled page) [skip ci]" || exit 0
+          git pull --rebase
           git push
