@@ -79,6 +79,10 @@ canvas.lane{display:block;width:100%;height:240px;border-radius:12px;background:
 .vid iframe{width:100%;height:100%;border:0;display:block}
 input[type=text],input[type=url]{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px;flex:1 1 220px}
 .miss{background:#9a8a94}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.presets button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:700 16px "Noto Sans SC",sans-serif;cursor:pointer;padding:6px 10px;text-align:start}
+.presets button small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.presets button[aria-pressed=true]{border-color:var(--acc)}
 a.btn{text-decoration:none}
 [hidden]{display:none!important}
 footer{color:var(--mut);font-size:14px;margin-top:20px}
@@ -150,27 +154,13 @@ footer{color:var(--mut);font-size:14px;margin-top:20px}
 
 <section id="p-kara" hidden>
 <div class="tip">戴耳机唱最准：不戴耳机时，麦克风会把伴奏也听进去。男生唱低八度也算对。</div>
-<div class="seg"><button id="k-a" aria-pressed="true">内置歌曲（按旋律打分）</button><button id="k-b" aria-pressed="false">YouTube 伴奏</button></div>
-<div id="k-song">
+<div id="k-yt">
 <div class="card">
-<div class="ctl">
-<label>歌曲<select id="kSong"></select></label>
-<label>升降调<select id="kShift"></select></label>
-<label>速度<select id="kSpeed"><option value="0.8">慢一点</option><option value="1" selected>正常</option><option value="1.15">快一点</option></select></label>
-<label class="check"><input type="checkbox" id="kGuide" checked> 播放旋律提示</label>
-</div>
-<div class="bar"><button class="btn main" id="kStart">开始跟唱</button><span class="small" id="kStatus">先数一小节拍子，再开始唱。</span></div>
-<canvas class="lane" id="kLane"></canvas>
-<div class="cents" id="kNow" style="margin-top:10px"></div>
-</div>
-<div class="card" id="kResult" hidden></div>
-</div>
-<div id="k-yt" hidden>
-<div class="card">
-<h2>找一首伴奏</h2>
+<h2>选一首伴奏</h2>
+<div class="presets" id="presets"></div>
+<p class="small" style="margin-top:12px">想唱别的歌：在 YouTube 搜「歌名 伴奏」或「歌名 karaoke」，复制视频链接粘贴到下面。</p>
 <div class="bar"><input type="text" id="ytQ" placeholder="歌名，比如 月亮代表我的心"><a class="btn" id="ytGo" href="https://www.youtube.com/results?search_query=%E4%BC%B4%E5%A5%8F" target="_blank" rel="noopener">去 YouTube 搜</a></div>
-<p class="small">在 YouTube 找到带伴奏的视频后，复制它的链接，粘贴到下面。</p>
-<div class="bar"><input type="url" id="ytUrl" placeholder="粘贴 YouTube 链接"><button class="btn" id="ytLoad">载入</button></div>
+<div class="bar"><input type="url" id="ytUrl" placeholder="在这里粘贴 YouTube 伴奏链接" style="font-size:18px;min-height:52px"><button class="btn" id="ytLoad">载入</button></div>
 <p class="small" id="ytMsg"></p>
 <div class="vid" id="ytBox" hidden></div>
 </div>
@@ -210,7 +200,7 @@ footer{color:var(--mut);font-size:14px;margin-top:20px}
 <div class="card" id="fileSing" hidden></div>
 </section>
 
-<footer>说明：单个声音（人声、单个乐器）识别最准；整首歌的调是根据各个音出现的多少来推算的，大调和它的关系小调（比如 C 大调和 A 小调）有时会互相混淆。跟唱打分里，内置歌曲按旋律一个音一个音打分；YouTube 伴奏没有旋律谱，按调和音准打分。别的歌想按旋律打分，需要那首歌的旋律谱，以后可以再加。</footer>
+<footer>说明：单个声音（人声、单个乐器）识别最准；整首歌的调是根据各个音出现的多少来推算的，大调和它的关系小调（比如 C 大调和 A 小调）有时会互相混淆。跟唱打分用 YouTube 伴奏，按歌的调和音准打分；想按原旋律一个音一个音打分，需要那首歌的旋律谱。</footer>
 </main>
 <script>const NOTE_SHARP=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const NOTE_FLAT=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
@@ -469,145 +459,8 @@ $('reset').addEventListener('click',reset);
 keyCard($('liveKey'),chroma);
 
 // ---------- sing-along (跟唱打分) ----------
-const CH={C:[0,4,7],F:[5,9,0],G:[7,11,2],G7:[7,11,2,5]};
-const N=(m,b,l='')=>[m,b,l];
-const twL=['一闪一闪亮晶晶','满天都是小星星','挂在天上放光明','好像许多小眼睛'];
-const twM=[[60,60,67,67,69,69,67],[65,65,64,64,62,62,60],[67,67,65,65,64,64,62],[67,67,65,65,64,64,62]];
-const twLine=i=>twM[i].map((m,k)=>N(m,k===6?2:1,twL[i][k]));
-const odeA=[[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1]];
-const SONGS=[
- {name:'小星星',bpm:96,beats:4,
-  notes:[0,1,2,3,0,1].flatMap(twLine),
-  chords:[['C',2],['C',2],['F',2],['C',2],['F',2],['C',2],['G',2],['C',2],['C',2],['F',2],['C',2],['G',2],['C',2],['F',2],['C',2],['G',2],['C',2],['C',2],['F',2],['C',2],['F',2],['C',2],['G',2],['C',2]]},
- {name:'两只老虎',bpm:110,beats:4,
-  notes:[...[0,1].flatMap(()=>[N(60,1,'两'),N(62,1,'只'),N(64,1,'老'),N(60,1,'虎')]),
-   ...[0,1].flatMap(()=>[N(64,1,'跑'),N(65,1,'得'),N(67,2,'快')]),
-   ...['一只没有眼睛','一只没有尾巴'].flatMap(l=>[N(67,.5,l[0]),N(69,.5,l[1]),N(67,.5,l[2]),N(65,.5,l[3]),N(64,1,l[4]),N(60,1,l[5])]),
-   ...[0,1].flatMap(()=>[N(60,1,'真'),N(55,1,'奇'),N(60,2,'怪')])],
-  chords:[['C',4],['C',4],['C',4],['C',4],['C',4],['C',4],['C',1],['G',1],['C',2],['C',1],['G',1],['C',2]]},
- {name:'生日快乐',bpm:100,beats:3,
-  notes:[N(55,.75,'祝'),N(55,.25,'你'),N(57,1,'生'),N(55,1,'日'),N(60,1,'快'),N(59,2,'乐'),
-   N(55,.75,'祝'),N(55,.25,'你'),N(57,1,'生'),N(55,1,'日'),N(62,1,'快'),N(60,2,'乐'),
-   N(55,.75,'祝'),N(55,.25,'你'),N(67,1,'生'),N(64,1,'日'),N(60,1,'快'),N(59,1,'乐'),N(57,1,''),
-   N(65,.75,'祝'),N(65,.25,'你'),N(64,1,'生'),N(60,1,'日'),N(62,1,'快'),N(60,3,'乐')],
-  chords:[['C',1],['C',3],['G',3],['G',3],['C',3],['C',3],['F',3],['C',2],['G',1],['C',3]]},
- {name:'欢乐颂',bpm:100,beats:4,
-  notes:[...odeA,[64,1.5],[62,.5],[62,2],...odeA,[62,1.5],[60,.5],[60,2],
-   [62,1],[62,1],[64,1],[60,1],[62,1],[64,.5],[65,.5],[64,1],[60,1],[62,1],[64,.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[55,2],
-   ...odeA,[62,1.5],[60,.5],[60,2]].map(([m,b])=>N(m,b)),
-  chords:[['C',4],['G',4],['C',4],['G',4],['C',4],['G',4],['C',4],['G',2],['C',2],['G',4],['C',4],['G',4],['C',2],['G',2],['C',4],['G',4],['C',4],['G',2],['C',2]]},
-];
-const JP=['1','♯1','2','♭3','3','4','♯4','5','♯5','6','♭7','7'];
-$('kSong').innerHTML=SONGS.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');
-{let h='';for(let k=-5;k<=6;k++)h+=`<option value="${k}"${k===0?' selected':''}>${k===0?'原调':(k>0?'升 ':'降 ')+Math.abs(k)}</option>`;$('kShift').innerHTML=h}
-
-const kara={on:false,notes:[],i:0,end:0,t0:0,trail:[],master:null,lo:55,hi:72,song:null};
-const LAT=0.12;
-const fold=d=>((d%12)+18)%12-6;
-
-function blip(time,midi,dur,gain,type='triangle'){
-  const o=ctx.createOscillator(),g=ctx.createGain();
-  o.type=type;o.frequency.value=440*2**((midi-69)/12);
-  g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime(gain,time+0.015);
-  g.gain.exponentialRampToValueAtTime(0.0005,time+Math.max(0.05,dur));
-  o.connect(g);g.connect(kara.master);o.start(time);o.stop(time+dur+0.05);
-}
-function playSong(song,shift,speed,guide){
-  const spb=60/song.bpm/speed,now=ctx.currentTime+0.25,t0=now+song.beats*spb;
-  kara.master=ctx.createGain();kara.master.gain.value=0.7;kara.master.connect(ctx.destination);
-  for(let i=0;i<song.beats;i++)blip(now+i*spb,i===0?96:91,0.08,0.25,'sine');
-  let t=t0;
-  for(const [name,b] of song.chords){
-    const pcs=CH[name],root=((pcs[0]+shift)%12+12)%12;
-    blip(t,36+root+(root<4?12:0),b*spb*0.95,0.28);
-    const voice=pcs.map(p=>55+((p+shift-55)%12+12)%12);
-    for(let k=0;k<b;k++){if(b-k<1&&k>0)break;for(const m of voice)blip(t+k*spb,m,spb*0.9,k===0?0.07:0.045)}
-    t+=b*spb;
-  }
-  t=t0;const notes=[];
-  for(const [m,b,l] of song.notes){
-    const mm=m+shift,dur=b*spb;
-    notes.push({m:mm,start:t,end:t+dur,lyric:l,jp:JP[((m%12)+12)%12],frames:0,devs:[],g:null,c:0});
-    if(guide)blip(t,mm,dur*0.92,0.16,'sine');
-    t+=dur;
-  }
-  kara.notes=notes;kara.i=0;kara.end=t;kara.t0=t0;kara.trail=[];
-  const ms=notes.map(n=>n.m);kara.lo=Math.min(...ms)-2;kara.hi=Math.max(...ms)+2;
-}
-function gradeNote(n){
-  if(!n.frames||n.devs.length/n.frames<0.3){n.g='miss';return}
-  n.c=median(n.devs)*100;const a=Math.abs(n.c);n.g=a<=35?'good':a<=80?'warn':'bad';
-}
-function karaFrame(t,f){
-  const tt=t-LAT,ns=kara.notes;
-  while(kara.i<ns.length&&tt>ns[kara.i].end){gradeNote(ns[kara.i]);kara.i++}
-  const n=ns[kara.i];
-  let m=null,dev=null;
-  if(f){m=12*Math.log2(f/440)+69;const ref=n?n.m:(kara.lo+kara.hi)/2;dev=fold(m-ref);m=ref+dev}
-  kara.trail.push({t:tt,m});while(kara.trail.length&&kara.trail[0].t<tt-6)kara.trail.shift();
-  if(n&&tt>=n.start+0.2*(n.end-n.start)){n.frames++;if(dev!=null)n.devs.push(dev)}
-  if(n&&tt>=n.start-0.05){
-    const c=dev==null?null:Math.round(dev*100);
-    const txt=c==null?'…':Math.abs(c)<=35?'<span class="tg">准</span>':c>0?`<span class="${c>80?'tb':'tw'}">高了 ${c} 音分</span>`:`<span class="${c<-80?'tb':'tw'}">低了 ${-c} 音分</span>`;
-    $('kNow').innerHTML=`唱 ${PCN[((n.m%12)+12)%12]}（${n.jp}）${n.lyric?' · '+esc(n.lyric):''} &nbsp; ${txt}`;
-  }else if(!n)$('kNow').textContent='';
-  else $('kNow').textContent='准备…';
-  drawLane(tt);
-  if(kara.i>=ns.length&&tt>kara.end+0.3)finishKara();
-}
-function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
-function drawLane(tt){
-  const cv=$('kLane'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
-  if(!W)return;
-  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-  const st=getComputedStyle(document.body),ink=st.color;
-  const col={good:'#1fa58f',warn:'#e89a1c',bad:'#e5484d',miss:'#9a8a94'};
-  const px=W*0.22,pps=Math.max(90,W/6),pad=24;
-  const y=m=>H-pad-(m-kara.lo)/(kara.hi-kara.lo)*(H-2*pad-14);
-  const x=t=>px+(t-tt)*pps;
-  g.globalAlpha=0.12;g.fillStyle=ink;
-  for(let m=Math.ceil(kara.lo);m<=kara.hi;m++)g.fillRect(0,y(m),W,1);
-  g.globalAlpha=1;g.font='13px "Noto Sans SC",sans-serif';g.textAlign='left';
-  kara.notes.forEach((n,i)=>{
-    const x0=x(n.start),x1=x(n.end)-2;if(x1<0||x0>W)return;
-    g.fillStyle=n.g?col[n.g]:i===kara.i?'#ff6b57':ink;g.globalAlpha=n.g||i===kara.i?1:0.35;
-    const yy=y(n.m);g.beginPath();g.roundRect?g.roundRect(x0,yy-6,Math.max(4,x1-x0),12,6):g.rect(x0,yy-6,Math.max(4,x1-x0),12);g.fill();
-    g.globalAlpha=0.9;g.fillStyle=ink;g.fillText(n.lyric||n.jp,x0+2,yy+22);
-  });
-  g.globalAlpha=1;g.fillStyle='#ff6b57';
-  for(const p of kara.trail){if(p.m==null)continue;const xx=x(p.t);if(xx<0)continue;g.beginPath();g.arc(xx,y(p.m),3,0,7);g.fill()}
-  g.fillStyle=ink;g.globalAlpha=0.6;g.fillRect(px,0,2,H);g.globalAlpha=1;
-  if(tt<kara.t0){const b=Math.ceil((kara.t0-tt)/(60/kara.song.bpm/kara.speed));g.font='800 40px Sora,sans-serif';g.textAlign='center';g.fillText(String(b),W/2,H/2+14)}
-}
-function finishKara(){
-  if(!kara.on)return;kara.on=false;
-  const ns=kara.notes;for(let i=kara.i;i<ns.length;i++)if(ctx.currentTime-LAT>ns[i].end)gradeNote(ns[i]);
-  if(kara.master){const m=kara.master;m.gain.setTargetAtTime(0,ctx.currentTime,0.05);setTimeout(()=>m.disconnect(),400);kara.master=null}
-  $('kStart').textContent='开始跟唱';$('kStart').classList.remove('on');
-  const done=ns.filter(n=>n.g),cnt={good:0,warn:0,bad:0,miss:0};for(const n of done)cnt[n.g]++;
-  const sc=done.length?Math.round((cnt.good*100+cnt.warn*60)/done.length):null;
-  const el=$('kResult');el.hidden=false;
-  el.innerHTML=`<h2>${esc(kara.song.name)}：得分</h2><div class="score ${sc==null?'':sc>=80?'tg':sc>=60?'tw':'tb'}">${sc==null?'–':sc}</div>
-  <p class="small">${done.length<ns.length?`唱到第 ${done.length} 个音（共 ${ns.length} 个）。`:`共 ${ns.length} 个音。`}准 ${cnt.good}，偏一点 ${cnt.warn}，跑调 ${cnt.bad}，没唱出来 ${cnt.miss}。</p>
-  <div class="chips">${done.map(n=>{const c=Math.round(n.c);return `<span class="chip ${n.g}">${esc(n.lyric||n.jp)} ${n.g==='miss'?'–':(c>0?'+':'')+c}</span>`}).join('')}</div>
-  <div class="legend"><span><i class="good"></i>准（±35 音分）</span><span><i class="warn"></i>偏一点</span><span><i class="bad"></i>跑调（差将近半音以上）</span><span><i class="miss"></i>没唱出来</span></div>`;
-  $('kStatus').textContent='唱完了，可以再来一遍，或者换个调试试。';
-  drawLane(ctx.currentTime-LAT);
-}
-$('kStart').addEventListener('click',async()=>{
-  if(kara.on){finishKara();return}
-  const ok=running||await start({aec:true});if(!ok){$('kStatus').textContent='麦克风打不开，看上面的提示。';return}
-  const song=SONGS[+$('kSong').value],speed=+$('kSpeed').value;
-  kara.song=song;kara.speed=speed;
-  playSong(song,+$('kShift').value,speed,$('kGuide').checked);
-  kara.on=true;$('kResult').hidden=true;
-  $('kStart').textContent='停止';$('kStart').classList.add('on');$('kStatus').textContent='跟着拍子唱，看圆点是不是落在横条上。';
-});
-// mode switch
-function kmode(yt){$('k-a').setAttribute('aria-pressed',!yt);$('k-b').setAttribute('aria-pressed',yt);$('k-song').hidden=yt;$('k-yt').hidden=!yt}
-$('k-a').addEventListener('click',()=>kmode(false));$('k-b').addEventListener('click',()=>kmode(true));
-
+const kara={on:false};function finishKara(){}function karaFrame(){}
+const PRESETS=[['真心英雄','成龙 等','TVlcohm5Pr4'],['朋友','周华健','XKo8o_1iKD8'],['月亮代表我的心','邓丽君','9l4gJ5shON4'],['后来','刘若英','b_6ZJOzXNjw'],['童话','光良','gqb8gOda-fY']];
 // YouTube backing tracks
 let ytOn=false;
 function ytId(s){
@@ -615,15 +468,19 @@ function ytId(s){
   if(!m&&/^[A-Za-z0-9_-]{11}$/.test(s))m=[0,s];return m?m[1]:null;
 }
 $('ytQ').addEventListener('input',()=>{$('ytGo').href='https://www.youtube.com/results?search_query='+encodeURIComponent(($('ytQ').value.trim()+' 伴奏').trim())});
-$('ytLoad').addEventListener('click',()=>{
-  const id=ytId($('ytUrl').value);
+function loadYT(id){
   if(!id){$('ytMsg').textContent='这个链接看不懂，请复制 YouTube 视频页面的链接（比如 youtube.com/watch?v=… 或 youtu.be/…）。';return}
   const f=document.createElement('iframe');
   f.src='https://www.youtube.com/embed/'+id+'?playsinline=1&rel=0';
   f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title='YouTube 伴奏';
   const box=$('ytBox');box.replaceChildren(f);box.hidden=false;
-  $('ytMsg').textContent='载入好了。如果视频显示不能嵌入播放，换一个伴奏视频试试。';
-});
+  $('ytMsg').textContent='载入好了。先点「开始打分」，再点视频播放。如果视频显示不能嵌入播放，换一个伴奏试试。';
+}
+$('ytLoad').addEventListener('click',()=>{for(const b of $('presets').children)b.setAttribute('aria-pressed','false');loadYT(ytId($('ytUrl').value))});
+$('presets').innerHTML=PRESETS.map(([n,a],i)=>`<button data-i="${i}" aria-pressed="false">${n}<small>${a} · 伴奏</small></button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  for(const x of $('presets').children)x.setAttribute('aria-pressed',x===b?'true':'false');
+  const p=PRESETS[+b.dataset.i];$('keySel3').value='auto';tracker=new Tracker();renderYT();loadYT(p[2]);});
 function renderYT(){
   const manual=chosenKey($('keySel3'));const key=manual||keyFromNotes(tracker.notes);
   const r=renderSing(tracker.notes,key,!manual);
