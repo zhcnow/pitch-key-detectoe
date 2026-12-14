@@ -1,0 +1,18 @@
+{
+  "name": "音调识别 · 跟唱打分",
+  "short_name": "音调识别",
+  "description": "实时识别音高和调，跟着伴奏唱歌打分、给评语，录下来生成修音版。",
+  "lang": "zh-CN",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b0f22",
+  "theme_color": "#ff6b57",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
