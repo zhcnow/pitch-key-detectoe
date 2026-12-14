@@ -66,6 +66,8 @@ button:focus-visible,select:focus-visible,label.btn:focus-within{outline:3px sol
 .chip{border-radius:10px;padding:4px 9px;font:600 14px Sora,"Noto Sans SC",sans-serif;color:#fff}
 .good{background:var(--good)}.warn{background:var(--warn)}.bad{background:var(--bad)}
 .tg{color:var(--good)}.tw{color:var(--warn)}.tb{color:var(--bad)}
+.nchart{width:100%;height:auto;display:block;margin-top:6px}.nchart text{fill:var(--mut);font:12px "Noto Sans SC",sans-serif}.nchart .g{fill:var(--good)}.nchart .w{fill:var(--warn)}.nchart .b{fill:var(--bad)}.nchart .band{fill:var(--good);opacity:.12}.nchart .ax{stroke:var(--line);stroke-width:1}
+.nrows{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:14px;margin-top:8px}.nrows .bar{position:relative;height:10px;background:var(--line);border-radius:5px}.nrows .bar i{position:absolute;top:0;height:100%;border-radius:5px}.nrows .bar b{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--mut)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut);margin-top:10px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px}
@@ -203,11 +205,26 @@ footer{color:var(--mut);font-size:14px;margin-top:20px}
 <p style="margin-top:14px"><label for="recStr">修音强度 <strong id="recStrV">70%</strong></label><br><input type="range" id="recStr" min="0" max="100" value="70" style="width:100%"></p>
 <p><label for="recRev">混响 <strong id="recRevV">30%</strong></label><br><input type="range" id="recRev" min="0" max="100" value="30" style="width:100%"></p>
 <p class="small">修音会把每个音往最近的调内音拉；100% 是完全拉准，70% 保留一点你自己的味道。另外会去掉句子之间的杂音、调一下音色、压一下忽大忽小，再加一点混响。</p>
+<h3 style="margin-top:16px">合并伴奏（可选）</h3>
+<p class="small">YouTube 的声音网页拿不到，所以要用你手机里的伴奏文件（mp3、m4a 等），最好和视频是同一个伴奏。文件只在手机上处理，不会上传。</p>
+<p><label class="btn">选择伴奏文件<input type="file" id="bgIn" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac,.ogg"></label> <span class="small" id="bgName"></span></p>
+<div id="bgCtl" hidden>
+<p><label for="bgVol">伴奏音量 <strong id="bgVolV">50%</strong></label><br><input type="range" id="bgVol" min="0" max="100" value="50" style="width:100%"></p>
+<p><label for="bgOff">对齐：伴奏从录音第 <strong id="bgOffV">0.0</strong> 秒开始</label><br><input type="range" id="bgOff" min="-30" max="30" step="0.1" value="0" style="width:100%"></p>
+<p class="small" id="bgAuto"></p>
+<div class="bar"><button class="btn" id="bgM1">-0.1 秒</button><button class="btn" id="bgP1">+0.1 秒</button><button class="btn" id="bgAutoBtn" hidden>用自动对齐</button></div>
+</div>
 <div class="bar"><button class="btn main" id="recGo">生成优化版</button></div>
 <div class="prog" id="recProg" hidden><i></i></div>
 <p class="small" id="recMsg"></p>
 <div id="recOut" hidden><p style="margin:10px 0 4px">优化版</p><audio id="recOpt" controls preload="auto" style="width:100%"></audio>
 <p><a class="btn" id="recOptDl" download="我的优化版.wav">下载优化版</a></p></div>
+<div id="mixOut" hidden>
+<p style="margin:14px 0 4px">原声 + 伴奏</p><audio id="mixOrig" controls preload="auto" style="width:100%"></audio>
+<p><a class="btn" id="mixOrigDl" download="原声加伴奏.wav">下载原声 + 伴奏</a></p>
+<p style="margin:14px 0 4px">优化版 + 伴奏</p><audio id="mixOpt" controls preload="auto" style="width:100%"></audio>
+<p><a class="btn" id="mixOptDl" download="优化版加伴奏.wav">下载优化版 + 伴奏</a></p>
+</div>
 </div>
 </div>
 </div>
@@ -400,7 +417,16 @@ function toWav(x,R){
   for(let i=0;i<n;i++){const s=Math.max(-1,Math.min(1,x[i]));v.setInt16(44+i*2,s<0?s*32768:s*32767,true)}
   return buf;
 }
-if(typeof module!=='undefined')module.exports={yin,rms,noteInfo,fft,spectralPeaks,tuningOffset,chromaFromPeaks,estimateKey,keyName,relName,inScale,jianpu,pearson,trackPitch,correctionRatios,psola,noiseGate,toWav};
+function toWav2(l,r,R){
+  const n=l.length,buf=new ArrayBuffer(44+n*4),v=new DataView(buf);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  ws(0,'RIFF');v.setUint32(4,36+n*4,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);
+  v.setUint32(24,R,true);v.setUint32(28,R*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,n*4,true);
+  const q=s=>{s=Math.max(-1,Math.min(1,s));return s<0?s*32768:s*32767};
+  for(let i=0;i<n;i++){v.setInt16(44+i*4,q(l[i]),true);v.setInt16(46+i*4,q(r[i]),true)}
+  return buf;
+}
+if(typeof module!=='undefined')module.exports={yin,rms,noteInfo,fft,spectralPeaks,tuningOffset,chromaFromPeaks,estimateKey,keyName,relName,inScale,jianpu,pearson,trackPitch,correctionRatios,psola,noiseGate,toWav,toWav2};
 </script>
 <script>
 {
@@ -443,6 +469,36 @@ function keyFromNotes(notes){
   if(notes.length<6)return null;const ch=new Float64Array(12);for(const n of notes)ch[n.pc]+=n.dur;
   return estimateKey(ch).best;
 }
+// target = nearest in-key note (or nearest semitone if no key yet); dev in cents
+function targetOf(n,key){
+  const m=n.near+n.cents/100;let best=Math.round(m);
+  if(key){let bd=1e9;for(let c=Math.round(m)-2;c<=Math.round(m)+2;c++){if(!inScale(((c%12)+12)%12,key))continue;const d=Math.abs(c-m);if(d<bd){bd=d;best=c}}}
+  return {tgt:best,dev:(m-best)*100};
+}
+const nn=m=>PCN[((m%12)+12)%12]+(Math.floor(m/12)-1);
+function noteChart(notes,key){
+  if(!notes.length)return '';
+  const pts=notes.map(n=>({...targetOf(n,key),g:grade(n,key)}));
+  const B=Math.ceil(pts.length/120),bars=[];
+  for(let i=0;i<pts.length;i+=B){const s=pts.slice(i,i+B);const dev=s.reduce((a,p)=>a+p.dev,0)/s.length;
+    const g=s.some(p=>p.g==='bad')?'b':Math.abs(dev)>25?'w':'g';bars.push({dev,g})}
+  const W=640,H=200,L=40,T=10,PH=H-T-24,mid=T+PH/2,sc=PH/2/100,bw=(W-L-6)/bars.length;
+  const y=v=>mid-Math.max(-100,Math.min(100,v))*sc;
+  let s=`<svg class="nchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="每个音和目标音的偏差">`;
+  s+=`<rect class="band" x="${L}" y="${y(25)}" width="${W-L-6}" height="${y(-25)-y(25)}"/>`;
+  for(const v of [100,50,0,-50,-100])s+=`<line class="ax" x1="${L}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v>0?'+':''}${v}</text>`;
+  bars.forEach((b,i)=>{const y0=y(0),y1=y(b.dev);s+=`<rect class="${b.g}" x="${(L+i*bw+bw*0.15).toFixed(1)}" y="${Math.min(y0,y1).toFixed(1)}" width="${Math.max(1,bw*0.7).toFixed(1)}" height="${Math.max(1,Math.abs(y1-y0)).toFixed(1)}"/>`});
+  s+=`<text x="${L}" y="${H-6}">开头</text><text x="${W-6}" y="${H-6}" text-anchor="end">结尾</text><text x="${(L+W)/2}" y="${H-6}" text-anchor="middle">${B>1?`每条 = ${B} 个音的平均`:'每条 = 一个音'}</text></svg>`;
+  // per-note summary: the notes sung most, average offset each
+  const by=new Map();for(const p of pts){const o=by.get(p.tgt)||{n:0,s:0};o.n++;o.s+=p.dev;by.set(p.tgt,o)}
+  const rows=[...by.entries()].sort((a,b)=>b[1].n-a[1].n).slice(0,10).sort((a,b)=>b[0]-a[0]);
+  let r='<div class="nrows">';
+  for(const [m,o] of rows){const d=o.s/o.n,w=Math.min(50,Math.abs(d)/2),cls=Math.abs(d)<=10?'good':Math.abs(d)<=25?'warn':'bad';
+    r+=`<span>${nn(m)}</span><span class="bar"><i class="${cls}" style="${d>=0?'left:50%':'right:50%'};width:${w}%"></i><b></b></span><span class="${Math.abs(d)<=10?'tg':Math.abs(d)<=25?'tw':'tb'}">${d>=0?'+':''}${Math.round(d)}（${o.n} 次）</span>`}
+  r+='</div>';
+  return `<h3 style="margin-top:14px">每个音和目标音的对比</h3><p class="small">柱子往上是唱高了，往下是唱低了，单位是音分（100 音分 = 半音）。绿色带是 ±25 音分，算唱准。目标音是离你唱的最近的调内音。</p>${s}
+  <h3 style="margin-top:14px">每个音平均偏多少</h3><p class="small">你唱得最多的几个音，中间竖线是正好，往右偏高、往左偏低。</p>${r}`;
+}
 // end-of-song feedback (评语), computed locally
 function review(notes,key){
   if(notes.length<8)return '<h2>评语</h2><p class="small">唱的音还太少，多唱几句再停，就能看到评语。</p>';
@@ -483,7 +539,7 @@ function review(notes,key){
   if(worst>=0&&ps[worst]!=null&&best-ps[worst]>0.12){lines.push(`${names[worst]}部分最弱（准确率 ${Math.round(ps[worst]*100)}%）。`);
     tips.push(worst===2?'后面变差：可能是累了或气不够，练整首之前先把后半段单独多唱几遍，注意换气位置。':worst===0?'开头较弱：开口前先听两小节伴奏，在心里找到第一个音再开口。':'中间较弱：把中间那几句单独拿出来慢慢唱，唱准了再接上整首。')}
   if(!tips.length)tips.push('唱得很稳！可以试试更难的歌，或者换高一点的调来挑战自己。');
-  return `<h2>评语</h2><p>${lines.join('')}</p><p class="small" style="margin-top:10px">练习建议：</p><ul>${tips.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  return `<h2>评语</h2><p>${lines.join('')}</p><p class="small" style="margin-top:10px">练习建议：</p><ul>${tips.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>${noteChart(notes,key)}`;
 }
 function grade(n,key){if(key&&!inScale(n.pc,key))return 'bad';return Math.abs(n.cents)>25?'warn':'good'}
 function renderSing(notes,key,auto,box){
@@ -630,7 +686,7 @@ keyCard($('liveKey'),chroma);
 const kara={on:false};function finishKara(){}function karaFrame(){}
 const PRESETS=[['真心英雄','成龙 等','TVlcohm5Pr4'],['朋友','周华健','XKo8o_1iKD8'],['月亮代表我的心','邓丽君','9l4gJ5shON4'],['后来','刘若英','b_6ZJOzXNjw'],['童话','光良','gqb8gOda-fY']];
 // YouTube backing tracks
-let ytOn=false;
+let ytOn=false,ytPlaying=false;
 function ytId(s){
   s=String(s).trim();let m=s.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);
   if(!m&&/^[A-Za-z0-9_-]{11}$/.test(s))m=[0,s];return m?m[1]:null;
@@ -664,6 +720,9 @@ window.addEventListener('message',e=>{
   if(!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin))return;
   let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(x){return}
   if(!d)return;const st=d.event==='onStateChange'?d.info:(d.event==='infoDelivery'&&d.info?d.info.playerState:undefined);
+  if(st===1)ytPlaying=true;else if(st!==undefined)ytPlaying=false;
+  const ct=d.event==='infoDelivery'&&d.info?d.info.currentTime:undefined;
+  if(rec&&ytPlaying&&rec.anchor==null&&typeof ct==='number')rec.anchor=rec.len/rec.R-ct;
   if(st===0&&ytOn){ytOn=false;stop();$('ytMsg').textContent='歌放完了，分数和评语在下面。'}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stop()});
@@ -679,7 +738,7 @@ function recStart(){
   recStop(true);if(!$('recOn').checked||!ctx||!micSrc)return;
   const sp=ctx.createScriptProcessor(4096,1,1),z=ctx.createGain();z.gain.value=0;
   const D=ctx.sampleRate>32000?2:1,R=Math.round(ctx.sampleRate/D);
-  const r={sp,z,D,R,chunks:[],len:0,max:R*REC_MAX_S,full:false};
+  const r={sp,z,D,R,chunks:[],len:0,max:R*REC_MAX_S,full:false,anchor:null};
   sp.onaudioprocess=e=>{if(rec!==r||r.full)return;const x=e.inputBuffer.getChannelData(0),n=Math.floor(x.length/D),o=new Int16Array(n);
     for(let i=0;i<n;i++){let s=0;for(let j=0;j<D;j++)s+=x[i*D+j];s/=D;o[i]=Math.max(-32768,Math.min(32767,Math.round(s*32767)))}
     r.chunks.push(o);r.len+=n;if(r.len>=r.max){r.full=true;$('ytMsg').textContent='录音到 6 分钟了，后面只打分不录音。'}};
@@ -691,12 +750,13 @@ function recStop(discard){
   if(discard||r.len<r.R*1)return;
   const x=new Float32Array(Math.min(r.len,r.max));let p=0;
   for(const c of r.chunks){for(let i=0;i<c.length&&p<x.length;i++)x[p++]=c[i]/32768}
-  recData={x,R:r.R};showRec();
+  recData={x,R:r.R,anchor:r.anchor};showRec();
 }
 function setUrl(audio,link,buf){const u=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));recUrls.push(u);audio.src=u;link.href=u}
 function showRec(){
   for(const u of recUrls)URL.revokeObjectURL(u);recUrls=[];
-  const {x,R}=recData;$('recBox').hidden=false;$('recOut').hidden=true;$('recMsg').textContent='';
+  const {x,R}=recData;$('recBox').hidden=false;$('recOut').hidden=true;$('mixOut').hidden=true;$('recMsg').textContent='';recData.opt=null;
+  if(recData.anchor!=null){$('bgAutoBtn').hidden=false;setOff(recData.anchor);$('bgAuto').textContent=`自动对齐：视频在录音第 ${recData.anchor.toFixed(1)} 秒开始播（只在伴奏文件和视频是同一版本、从头开始时准）。不准的话拖一下或用 ±0.1 秒微调。`}else{$('bgAutoBtn').hidden=true;$('bgAuto').textContent='没检测到视频开始播放的时间，请手动对齐：伴奏开头比录音晚就往右拖。'}
   const s=Math.round(x.length/R);$('recInfo').textContent=`录到 ${Math.floor(s/60)} 分 ${s%60} 秒的人声。`;
   setUrl($('recOrig'),$('recOrigDl'),toWav(x,R));
 }
@@ -704,6 +764,35 @@ function makeImpulse(ac,R,sec){const n=Math.round(R*sec),b=ac.createBuffer(1,n,R
   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)*(i<R*0.01?i/(R*0.01):1);return b}
 $('recStr').addEventListener('input',()=>$('recStrV').textContent=$('recStr').value+'%');
 $('recRev').addEventListener('input',()=>$('recRevV').textContent=$('recRev').value+'%');
+let bgBuf=null;
+function setOff(v){v=Math.max(-30,Math.min(30,Math.round(v*10)/10));$('bgOff').value=v;$('bgOffV').textContent=v.toFixed(1)}
+$('bgOff').addEventListener('input',()=>setOff(+$('bgOff').value));
+$('bgM1').addEventListener('click',()=>setOff(+$('bgOff').value-0.1));$('bgP1').addEventListener('click',()=>setOff(+$('bgOff').value+0.1));
+$('bgAutoBtn').addEventListener('click',()=>{if(recData&&recData.anchor!=null)setOff(recData.anchor)});
+$('bgVol').addEventListener('input',()=>$('bgVolV').textContent=$('bgVol').value+'%');
+$('bgIn').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f||!recData)return;
+  $('bgName').textContent='正在读取 '+f.name+' …';
+  try{const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const ab=await f.arrayBuffer();
+    const ac=new OAC(2,1,recData.R);bgBuf=await new Promise((ok,no)=>{const p=ac.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no)});
+    if(bgBuf.duration>720){bgBuf=null;throw {message:'文件太长（超过 12 分钟）'}}
+    $('bgName').textContent=`${f.name}（${Math.round(bgBuf.duration)} 秒）`;$('bgCtl').hidden=false;
+    $('recGo').textContent='生成优化版和带伴奏的版本';
+  }catch(x){bgBuf=null;$('bgCtl').hidden=true;$('bgName').textContent='这个文件读不了（'+(x&&x.message||'格式不支持')+'），换一个 mp3 或 m4a 试试。'}
+});
+// mix a mono voice with the backing (stereo), offset = when the backing starts in the recording (s)
+async function mixWith(v,R){
+  const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext,off=+$('bgOff').value,bv=+$('bgVol').value/100;
+  const len=v.length+Math.round(R*1.5),ac=new OAC(2,len,R);
+  const vb=ac.createBuffer(1,v.length,R);vb.getChannelData(0).set(v);
+  const vs=ac.createBufferSource();vs.buffer=vb;const vg=ac.createGain();vg.gain.value=Math.min(1,2*(1-bv));vs.connect(vg);vg.connect(ac.destination);vs.start(0);
+  const bs=ac.createBufferSource();bs.buffer=bgBuf;const bg=ac.createGain();bg.gain.value=Math.min(1,2*bv)*0.8;bs.connect(bg);bg.connect(ac.destination);
+  if(off>=0)bs.start(off);else if(-off<bgBuf.duration)bs.start(0,-off);
+  const out=await ac.startRendering(),a=out.getChannelData(0),b=out.getChannelData(1);
+  let pk=0;for(let i=0;i<len;i++)pk=Math.max(pk,Math.abs(a[i]),Math.abs(b[i]));const g=pk>0?0.9/pk:1;
+  const l=new Float32Array(len),r=new Float32Array(len);for(let i=0;i<len;i++){l[i]=a[i]*g;r[i]=b[i]*g}
+  return toWav2(l,r,R);
+}
 let recBusy=false;
 $('recGo').addEventListener('click',async()=>{
   if(!recData||recBusy)return;recBusy=true;$('recGo').disabled=true;$('recOut').hidden=true;
@@ -732,7 +821,12 @@ $('recGo').addEventListener('click',async()=>{
       src.start();const out=await ac.startRendering();y=Float32Array.from(out.getChannelData(0));
     }
     let pk=0;for(let i=0;i<y.length;i++)pk=Math.max(pk,Math.abs(y[i]));if(pk>0){const g=0.9/pk;for(let i=0;i<y.length;i++)y[i]*=g}
-    prog(1);setUrl($('recOpt'),$('recOptDl'),toWav(y,R));$('recOut').hidden=false;
+    setUrl($('recOpt'),$('recOptDl'),toWav(y,R));$('recOut').hidden=false;
+    if(bgBuf){$('recMsg').textContent='正在合并伴奏…';prog(0.9);await tick();
+      let pk=0;for(let i=0;i<x.length;i++)pk=Math.max(pk,Math.abs(x[i]));const xo=new Float32Array(x.length),gx=pk>0?0.9/pk:1;for(let i=0;i<x.length;i++)xo[i]=x[i]*gx;
+      setUrl($('mixOrig'),$('mixOrigDl'),await mixWith(xo,R));await tick();
+      setUrl($('mixOpt'),$('mixOptDl'),await mixWith(y,R));$('mixOut').hidden=false}else $('mixOut').hidden=true;
+    prog(1);
     $('recMsg').textContent=key?`按 ${keyName(key)} 修音。听着不自然可以把修音强度调低再生成一次。`:'还没认出调，只把每个音拉到最近的半音。';
   }catch(e){$('recMsg').textContent='生成失败了（'+(e&&e.message||e)+'），可以再试一次。'}
   finally{recBusy=false;$('recGo').disabled=false;setTimeout(()=>{$('recProg').hidden=true},600)}
@@ -802,7 +896,7 @@ $('fileIn').addEventListener('change',async e=>{
 });
 }
 </script>
-<p style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 28px">版本 v5 · 12月14日</p>
+<p style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 28px">版本 v6 · 12月14日</p>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
