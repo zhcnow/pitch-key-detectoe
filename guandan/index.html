@@ -3835,7 +3835,7 @@ const GD = window.GD;
 const T = window.I18N.T;
 const $app = document.getElementById('app');
 const PREFIX = 'gdhyj-tz7-';
-const VERSION = 'v3 · 2026-12-15';
+const VERSION = 'v3.1 · 2026-12-15';
 const IN_APP = !!window.GDBT;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const team = s => s % 2;
@@ -3845,10 +3845,10 @@ const IS_LAN_PAGE = !!window.GD_LAN;          // 通过房主热点打开的网�
 const HAS_LAN = IN_APP && !!window.GDLAN;     // 安卓 App 能开热点房间
 // 玩家人数统计（Supabase）：填好项目地址和公开的 anon key 才会发送；空着时什么都不发，首页也不显示。
 // 只发匿名的手机随机编号；排行榜的名字只有玩家勾选后才发。
-const STATS = { url: '', key: '' };
+const STATS = { url: 'https://yfiglrmgxttthuaslqeq.supabase.co', key: 'sb_publishable_qnM7YAKUokN5qXQxg4RVPg_Ba5YQwnk' };
 const STATS_URL = STATS.url && STATS.key ? STATS.url.replace(/\/+$/, '') : '';
 function sbFetch(path, body) {
-  return fetch(STATS_URL + path, { method: 'POST', keepalive: true, headers: { apikey: STATS.key, Authorization: 'Bearer ' + STATS.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(body || {}) });
+  return fetch(STATS_URL + path, { method: 'POST', keepalive: true, headers: Object.assign({ apikey: STATS.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, /^sb_/.test(STATS.key) ? {} : { Authorization: 'Bearer ' + STATS.key }), body: JSON.stringify(body || {}) });
 }
 const INVITE = (() => { const m = /[?&]room=(\d{4})(?!\d)/.exec(location.search || ''); return m ? m[1] : null; })();
 
@@ -4229,7 +4229,7 @@ function statsSend(ev, extra) {
 }
 function statsLoad() {
   if (!STATS_URL || IS_LAN_PAGE) return;
-  try { sbFetch('/rest/v1/rpc/gd_summary', {}).then(r => r.json()).then(j => { S.stats = j; if (S.screen === 'home') render(); }).catch(() => { }); } catch (e) { }
+  try { sbFetch('/rest/v1/rpc/gd_summary', {}).then(r => r.ok ? r.json() : null).then(j => { if (!j || typeof j.players !== 'number') return; S.stats = j; if (S.screen === 'home') render(); }).catch(() => { }); } catch (e) { }
 }
 function statsResult(v) {
   if (!S.board || !v.result || S.mode === 'local') return;
