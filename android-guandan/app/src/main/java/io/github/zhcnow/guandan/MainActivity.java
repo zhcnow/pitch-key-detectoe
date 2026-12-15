@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
     }
 
     private void prepare() {
-        if (adapter == null) { emit("error", "msg", "这台手机没有蓝牙"); return; }
+        if (adapter == null) { emit("error", "code", "nobt"); return; }
         List<String> miss = new ArrayList<>();
         if (Build.VERSION.SDK_INT >= 23)
             for (String p : neededPerms()) if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) miss.add(p);
@@ -142,13 +142,13 @@ public class MainActivity extends Activity {
     private void ensureOn() {
         if (adapter.isEnabled()) { emit("ready"); return; }
         try { startActivityForResult(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE), REQ_ENABLE); }
-        catch (Exception e) { emit("error", "msg", "请先在系统设置里打开蓝牙"); }
+        catch (Exception e) { emit("error", "code", "turnon"); }
     }
 
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         if (code != REQ_PERM) return;
-        for (int r : res) if (r != PackageManager.PERMISSION_GRANTED) { emit("error", "msg", "没有蓝牙权限，蓝牙对战用不了。可以在系统设置里给这个 App 打开「附近的设备」权限"); return; }
+        for (int r : res) if (r != PackageManager.PERMISSION_GRANTED) { emit("error", "code", "noperm"); return; }
         ensureOn();
     }
 
@@ -156,7 +156,7 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int code, int result, Intent data) {
         if (code == REQ_ENABLE) {
             if (adapter != null && adapter.isEnabled()) emit("ready");
-            else emit("error", "msg", "蓝牙没打开");
+            else emit("error", "code", "btoff");
         }
         super.onActivityResult(code, result, data);
     }
@@ -172,7 +172,7 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) { }
         String name = "";
         try { name = adapter.getName(); } catch (Exception ignored) { }
-        emit("status", "msg", "蓝牙房间已开，手机名：" + name + "。让朋友在列表里选这台手机。");
+        emit("status", "code", "hosting", "arg", name == null ? "" : name);
         new Thread(() -> acceptLoop(true), "bt-accept-i").start();
         new Thread(() -> acceptLoop(false), "bt-accept-s").start();
     }
@@ -189,7 +189,7 @@ public class MainActivity extends Activity {
                 addConn(sock);
             }
         } catch (IOException e) {
-            if (hosting && insecure) emit("status", "msg", "蓝牙房间出错：" + e.getMessage());
+            if (hosting && insecure) emit("status", "code", "hosterr", "arg", String.valueOf(e.getMessage()));
         }
     }
 
@@ -207,15 +207,15 @@ public class MainActivity extends Activity {
                     BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
                     if (d != null) emitDevice(d, d.getBondState() == BluetoothDevice.BOND_BONDED);
                 } else if (BluetoothAdapter.ACTION_DISCOVERY_FINISHED.equals(i.getAction())) {
-                    emit("status", "msg", "搜索结束。没看到房主的话，让房主重新创建房间，再点「重新搜索」。");
+                    emit("status", "code", "scandone");
                 }
             }
         };
         IntentFilter f = new IntentFilter(BluetoothDevice.ACTION_FOUND);
         f.addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED);
         registerReceiver(scanReceiver, f);
-        try { adapter.startDiscovery(); emit("status", "msg", "正在搜索附近的手机…"); }
-        catch (Exception e) { emit("error", "msg", "搜索失败：" + e.getMessage()); }
+        try { adapter.startDiscovery(); emit("status", "code", "scanning"); }
+        catch (Exception e) { emit("error", "code", "scanfail", "arg", String.valueOf(e.getMessage())); }
     }
 
     private void emitDevice(BluetoothDevice d, boolean bonded) {
@@ -233,7 +233,7 @@ public class MainActivity extends Activity {
         stopScan();
         new Thread(() -> {
             BluetoothDevice dev;
-            try { dev = adapter.getRemoteDevice(addr); } catch (Exception e) { emit("error", "msg", "设备地址不对"); return; }
+            try { dev = adapter.getRemoteDevice(addr); } catch (Exception e) { emit("error", "code", "badaddr"); return; }
             BluetoothSocket sock = null;
             try {
                 sock = dev.createInsecureRfcommSocketToServiceRecord(UUID_INSECURE);
@@ -245,7 +245,7 @@ public class MainActivity extends Activity {
                     sock.connect();
                 } catch (IOException e2) {
                     try { if (sock != null) sock.close(); } catch (IOException ignored) { }
-                    emit("error", "msg", "连不上这台手机。确认它已经点了「创建蓝牙房间」，再试一次。");
+                    emit("error", "code", "connfail");
                     return;
                 }
             }

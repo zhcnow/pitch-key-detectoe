@@ -297,10 +297,11 @@ function Game(opts) {
   this.prevOrder = null;
   this.phase = 'idle';
   this.winner = null;
-  this.log = [];
 }
 Game.prototype.lv = function () { return this.levels[this.levelTeam]; };
-Game.prototype.say = function (t) { this.log.push(t); if (this.log.length > 30) this.log.shift(); this.msg = t; };
+// 消息是结构化的：[{k: 中文模板, a: 参数}]，各人手机按自己的语言显示
+Game.prototype.say = function (parts) { this.msg = parts; };
+const P = (k, ...a) => ({ k, a });
 Game.prototype.startRound = function () {
   this.roundNo++;
   const deck = shuffle(Array.from({ length: 108 }, (_, i) => i), this.rnd);
@@ -311,14 +312,14 @@ Game.prototype.startRound = function () {
   this.result = null;
   this.tribute = null;
   const lv = this.lv();
-  this.say('第' + this.roundNo + '局开始，打' + rname(lv));
+  this.say([P('第{0}局开始，打{1}', this.roundNo, { r: lv })]);
   const f = this.prevOrder;
   if (!f) { this.lead(Math.floor(this.rnd() * 4)); return; }
   // 进贡
   const double = team(f[0]) === team(f[1]);
   const givers = double ? [f[2], f[3]] : [f[3]];
   let bigJ = 0; for (const g of givers) for (const id of this.hands[g]) if (card(id).r === 17) bigJ++;
-  if (bigJ >= 2) { this.say('抗贡！' + givers.map(g => this.names[g]).join('、') + '手里有两个大王，不用进贡'); this.lead(f[0]); return; }
+  if (bigJ >= 2) { this.say([P('抗贡！{0}手里有两个大王，不用进贡', { ns: givers })]); this.lead(f[0]); return; }
   const tr = givers.map(g => ({ from: g, card: aiTribute(this.hands[g], lv) }));
   if (double) {
     const [a, b] = tr; const va = cval(a.card, lv), vb = cval(b.card, lv);
@@ -331,7 +332,7 @@ Game.prototype.startRound = function () {
   }
   this.tribute = tr;
   this.phase = 'return';
-  this.say(tr.map(t => this.names[t.from] + '进贡' + cardText(t.card) + '给' + this.names[t.to]).join('；') + '，等待还贡');
+  this.say(tr.map(t => P('{0}进贡{1}给{2}', { n: t.from }, { c: t.card }, { n: t.to })).concat([P('等待还贡')]));
 };
 Game.prototype.lead = function (s) {
   this.phase = 'play'; this.turn = s; this.last = null; this.passed = [];
@@ -357,7 +358,7 @@ Game.prototype.act = function (s, a) {
     if (this.tribute.every(t => t.ret !== null)) {
       const f = this.prevOrder;
       const first = this.tribute.find(t => t.to === f[0]);
-      this.say(this.tribute.map(t => this.names[t.to] + '还贡' + cardText(t.ret)).join('；') + '。' + this.names[first.from] + '先出');
+      this.say(this.tribute.map(t => P('{0}还贡{1}', { n: t.to }, { c: t.ret })).concat([P('{0}先出', { n: first.from })]));
       this.lead(first.from);
     }
     return null;
@@ -389,8 +390,7 @@ Game.prototype.act = function (s, a) {
   if (isBomb(combo)) this.bombs = (this.bombs || 0) + 1;
   if (!this.hands[s].length) {
     this.finished.push(s);
-    const place = ['头游', '二游', '三游', '末游'][this.finished.length - 1];
-    this.say(this.names[s] + ' 出完了，' + place);
+    this.say([P('{0} 出完了，{1}', { n: s }, { p: this.finished.length - 1 })]);
     if (this.checkRoundEnd()) return null;
   }
   this.advance(s);
@@ -403,7 +403,7 @@ Game.prototype.advance = function (s) {
   if (others.every(t => this.passed.indexOf(t) >= 0)) {
     let nxt;
     if (this.active(L)) nxt = L;
-    else if (this.active(partner(L))) { nxt = partner(L); this.say(this.names[nxt] + ' 接风'); }
+    else if (this.active(partner(L))) { nxt = partner(L); this.say([P('{0} 接风', { n: nxt })]); }
     else nxt = this.nextActive(L);
     this.lead(nxt);
     return;
@@ -425,11 +425,11 @@ Game.prototype.checkRoundEnd = function () {
   let text;
   let gameOver = false;
   if (wasLevelTeam === W && this.levels[W] === 14) {
-    if (up >= 2) { gameOver = true; text = '过A成功！'; }
+    if (up >= 2) { gameOver = true; text = [P('过A成功！')]; }
     else {
       this.aFails[W]++;
-      text = '打A没过（队友末游），第' + this.aFails[W] + '次';
-      if (this.aFails[W] >= 3) { this.levels[W] = 2; this.aFails[W] = 0; text += '，三次没过，回到2'; }
+      text = [P('打A没过（队友末游），第{0}次', this.aFails[W])];
+      if (this.aFails[W] >= 3) { this.levels[W] = 2; this.aFails[W] = 0; text.push(P('三次没过，回到2')); }
     }
   } else {
     if (wasLevelTeam !== W && this.levels[wasLevelTeam] === 14) {
@@ -437,14 +437,14 @@ Game.prototype.checkRoundEnd = function () {
       if (this.aFails[wasLevelTeam] >= 3) { this.levels[wasLevelTeam] = 2; this.aFails[wasLevelTeam] = 0; }
     }
     this.levels[W] = Math.min(14, this.levels[W] + up);
-    text = (up === 3 ? '双上' : up === 2 ? '' : '') + '升' + up + '级，打' + rname(this.levels[W]);
+    text = (up === 3 ? [P('双上')] : []).concat([P('升{0}级，打{1}', up, { r: this.levels[W] })]);
   }
   this.levelTeam = W;
   this.prevOrder = order;
   this.result = { order, team: W, up, old, levels: this.levels.slice(), text, gameOver };
   this.phase = gameOver ? 'gameover' : 'roundend';
   if (gameOver) this.winner = W;
-  this.say((W === 0 ? this.names[0] + '/' + this.names[2] : this.names[1] + '/' + this.names[3]) + ' 赢了这局，' + text);
+  this.say([P('{0} 赢了这局', { ns: W === 0 ? [0, 2] : [1, 3] })].concat(text));
   return true;
 };
 // 给某个座位看的画面数据（只含自己的手牌）

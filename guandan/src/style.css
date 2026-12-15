@@ -74,3 +74,15 @@ input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid rgba(25
  .pos1{top:28%}.pos3{top:28%}.pa1,.pa3{top:30%}.pa2{top:64px}.msg{top:46%}
  .pl .av{width:38px;height:38px}
 }
+.langs{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}
+.langs button{padding:6px 10px;font-size:13px}
+.card.wild::after{content:attr(data-w)}
+.card.jk.jkl{writing-mode:horizontal-tb;font-size:.9em}
+.dots{display:flex;gap:5px;justify-content:center;margin:6px 0}
+.dots span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}
+.dots span.on{background:#e9b44c}
+.tut p{line-height:1.65;margin:8px 0;font-size:15px}
+.tno{font-size:12px;opacity:.6}
+.tex{margin:12px 0;padding:10px;background:rgba(0,0,0,.2);border-radius:12px}
+.mini.big .card{width:40px;height:57px;margin-left:-12px;font-size:16px}
+.mini.big .card:first-child{margin-left:0}
