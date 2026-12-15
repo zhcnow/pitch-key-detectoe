@@ -21,6 +21,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
@@ -42,7 +43,8 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingPerm;
     private ValueCallback<Uri[]> fileCb;
     private OutputStream saveOut;
-    private String saveName;
+    private String saveName, saveMime, shareTitle;
+    private File shareFile;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -136,7 +138,18 @@ public class MainActivity extends Activity {
                 String name = o.optString("name", "录音.wav").replaceAll("[\\\\/:*?\"<>|]", "_");
                 String mime = o.optString("mime", "audio/wav");
                 saveName = name;
-                if (Build.VERSION.SDK_INT >= 29) {
+                saveMime = mime;
+                shareFile = null;
+                if (o.optBoolean("share", false)) {
+                    // file to hand to another app (WeChat, Instagram…) through the system share menu
+                    File dir = new File(getCacheDir(), "share");
+                    dir.mkdirs();
+                    File[] old = dir.listFiles();
+                    if (old != null) for (File f : old) f.delete();
+                    shareFile = new File(dir, name);
+                    shareTitle = o.optString("title", "Share");
+                    saveOut = new FileOutputStream(shareFile);
+                } else if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues cv = new ContentValues();
                     cv.put(MediaStore.Downloads.DISPLAY_NAME, name);
                     cv.put(MediaStore.Downloads.MIME_TYPE, mime);
@@ -152,7 +165,17 @@ public class MainActivity extends Activity {
                 saveOut.write(Base64.decode(o.optString("data"), Base64.DEFAULT));
             } else if ("end".equals(op) && saveOut != null) {
                 closeSave();
-                Toast.makeText(this, "已保存：下载/音调识别/" + saveName, Toast.LENGTH_LONG).show();
+                if (shareFile != null) {
+                    Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", shareFile);
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType(saveMime);
+                    send.putExtra(Intent.EXTRA_STREAM, uri);
+                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(send, shareTitle));
+                    shareFile = null;
+                } else {
+                    Toast.makeText(this, "已保存：下载/音调识别/" + saveName, Toast.LENGTH_LONG).show();
+                }
             }
         } catch (Exception e) {
             closeSave();
