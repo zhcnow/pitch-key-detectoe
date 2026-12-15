@@ -1087,7 +1087,7 @@ $('fbRate').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   for(const x of $('fbRate').children)x.setAttribute('aria-pressed',String(x===b));$('fbMsg').textContent=''});
 $('fbSend').addEventListener('click',()=>{const t=$('fbText').value.trim();
   if(!fbR&&!t){$('fbMsg').textContent=T('先点「满意」或「不满意」，或者写几句话。');return}
-  const item={r:fbR,t,song:songTitle||'',lang:LANG,app:!!IS_APP,v:'v13',at:new Date().toISOString()};
+  const item={r:fbR,t,song:songTitle||'',lang:LANG,app:!!IS_APP,v:'v14',at:new Date().toISOString()};
   if(STATS.feedback&&statsOn())supaPost('sing_feedback',{rating:fbR==='up'||fbR==='down'?fbR:null,message:t?t.slice(0,1000):null,song:songTitle?String(songTitle).slice(0,80):null,lang:String(LANG).slice(0,5),version:IS_APP?'v14-app':'v14'},true).catch(()=>{});
   try{const a=JSON.parse(localStorage.getItem('feedback')||'[]');a.push(item);localStorage.setItem('feedback',JSON.stringify(a.slice(-50)))}catch(e){}
   $('fbText').value='';fbR='';for(const x of $('fbRate').children)x.setAttribute('aria-pressed','false');
