@@ -127,8 +127,8 @@ code{word-break:break-all}
 <p class="sub">唱歌、弹琴或放一首歌给它听：实时看到正在发出的音和偏差，估出这首歌是什么调，还能检查你唱歌有没有跑调。</p>
 
 <div class="tabs" role="tablist">
-<button role="tab" id="t-kara" aria-selected="true">跟唱打分</button>
-<button role="tab" id="t-range" aria-selected="false">测音域</button>
+<button role="tab" id="t-range" aria-selected="true">测音域</button>
+<button role="tab" id="t-kara" aria-selected="false">跟唱打分</button>
 <button role="tab" id="t-live" aria-selected="false">实时识别</button>
 <button role="tab" id="t-sing" aria-selected="false">跑调检测</button>
 <button role="tab" id="t-file" aria-selected="false">分析音频文件</button>
@@ -148,7 +148,7 @@ code{word-break:break-all}
 <span class="small" id="status">点「开始听」，允许使用麦克风。</span>
 </div>
 
-<section id="p-range" hidden>
+<section id="p-range">
 <div class="card">
 <h2>测测你的音域</h2>
 <p class="small">选一个开始。我先弹一个音，你跟着唱「啊——」并唱住；唱对了就换下一个更低（或更高）的音，直到唱不到为止。戴耳机测更准。</p>
@@ -233,7 +233,7 @@ code{word-break:break-all}
 </div>
 </section>
 
-<section id="p-kara">
+<section id="p-kara" hidden>
 <div class="tip">戴耳机唱最准：不戴耳机时，麦克风会把伴奏也听进去。男生唱低八度也算对。</div>
 <div id="k-yt">
 <div class="card">
@@ -562,8 +562,8 @@ function jpLabel(pc,k){const d=jianpu(pc,k);if(LANG==='zh')return '简谱 '+d;co
   return (LANG==='en'?'Solfège: ':'Solfejo: ')+m[1]+['do','re','mi','fa','sol','la',LANG==='en'?'ti':'si'][+m[2]-1]}
 
 // tabs
-const tabs=['kara','range','live','sing','file'];
-let curTab='kara';
+const tabs=['range','kara','live','sing','file'];
+let curTab='range';
 function show(t){if(t!=='range'&&RG.dir)rgFinish(true);curTab=t;for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t}$('micbar').hidden=t==='file'||t==='kara'||t==='range'}
 for(const x of tabs)$('t-'+x).addEventListener('click',()=>{show(x);if(x==='live')keyCard($('liveKey'),chroma);if(x==='sing')renderSingPanel();if(x==='kara')renderYT()});
 
@@ -1182,8 +1182,8 @@ $('fbRate').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   for(const x of $('fbRate').children)x.setAttribute('aria-pressed',String(x===b));$('fbMsg').textContent=''});
 $('fbSend').addEventListener('click',()=>{const t=$('fbText').value.trim();
   if(!fbR&&!t){$('fbMsg').textContent=T('先点「满意」或「不满意」，或者写几句话。');return}
-  const item={r:fbR,t,song:songTitle||'',lang:LANG,app:!!IS_APP,v:'v14e',at:new Date().toISOString()};
-  if(STATS.feedback&&statsOn())supaPost('sing_feedback',{rating:fbR==='up'||fbR==='down'?fbR:null,message:t?t.slice(0,1000):null,song:songTitle?String(songTitle).slice(0,80):null,lang:String(LANG).slice(0,5),version:IS_APP?'v14e-app':'v14e'},true).catch(()=>{});
+  const item={r:fbR,t,song:songTitle||'',lang:LANG,app:!!IS_APP,v:'v14f',at:new Date().toISOString()};
+  if(STATS.feedback&&statsOn())supaPost('sing_feedback',{rating:fbR==='up'||fbR==='down'?fbR:null,message:t?t.slice(0,1000):null,song:songTitle?String(songTitle).slice(0,80):null,lang:String(LANG).slice(0,5),version:IS_APP?'v14f-app':'v14f'},true).catch(()=>{});
   try{const a=JSON.parse(localStorage.getItem('feedback')||'[]');a.push(item);localStorage.setItem('feedback',JSON.stringify(a.slice(-50)))}catch(e){}
   $('fbText').value='';fbR='';for(const x of $('fbRate').children)x.setAttribute('aria-pressed','false');
   $('fbMsg').textContent=T('谢谢！已经记下了。')});
@@ -1538,7 +1538,7 @@ function applyLang(){
     if(!$('yReview').hidden)$('yReview').innerHTML=review(tracker.notes,k3);if(!$('sReview').hidden)$('sReview').innerHTML=review(tracker.notes,k1)}
 }
 $('lang').addEventListener('change',()=>{LANG=$('lang').value;try{localStorage.setItem('lang',LANG)}catch(e){}applyLang()});
-show('kara');applyLang();statsVisit();
+show('range');applyLang();statsVisit();
 }
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
