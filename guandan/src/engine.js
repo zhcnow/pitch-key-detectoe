@@ -217,16 +217,23 @@ function cost(c, hand, lv) {
   k += wildsIn(c.cards, lv) * 14;
   return k;
 }
-function aiTribute(hand, lv) { // 进贡：最大的牌（逢人配除外）
-  let best = null;
-  for (const id of hand) { if (isWild(id, lv)) continue; if (best === null || cval(id, lv) > cval(best, lv)) best = id; }
-  return best;
+function aiTribute(hand, lv) { // 进贡：最大的牌（逢人配除外）；同样大的几张里，挑最不影响同花顺的花色
+  let top = -1;
+  for (const id of hand) { if (isWild(id, lv)) continue; top = Math.max(top, cval(id, lv)); }
+  const cands = hand.filter(id => !isWild(id, lv) && cval(id, lv) === top);
+  const near = id => { const c = card(id); if (c.r >= 16) return 0; let k = 0; for (const o of hand) { if (o === id) continue; const d = card(o); if (d.s === c.s && d.r < 16 && Math.abs(d.r - c.r) <= 4) k++; } return k; };
+  cands.sort((a, b) => near(a) - near(b));
+  return cands[0] === undefined ? null : cands[0];
 }
-function canReturn(id, lv) { const c = card(id); return c.r <= 10 && !isWild(id, lv); }
+// 还贡：10或以下，级牌（任何花色）不能还
+function canReturn(id, lv) { const c = card(id); return c.r <= 10 && c.r !== lv; }
 function aiReturn(hand, lv) {
   const cnt = natCount(hand, lv);
   const ok = hand.filter(id => canReturn(id, lv));
-  const pool = ok.length ? ok : hand.filter(id => !isWild(id, lv));
+  const pool0 = ok.length ? ok : hand.filter(id => !isWild(id, lv));
+  // 不还级牌（级牌比A还大），有别的牌就不用它
+  const nolv = pool0.filter(id => card(id).r !== lv);
+  const pool = nolv.length ? nolv : pool0;
   pool.sort((a, b) => (cnt[card(a).r] === 1 ? 0 : 1) - (cnt[card(b).r] === 1 ? 0 : 1) || cval(a, lv) - cval(b, lv));
   return pool[0];
 }
@@ -241,7 +248,14 @@ function aiPlay(hand, lv, ctx) {
   if (!cur) {
     let cands = all.filter(c => !isBomb(c) && wildsIn(c.cards, lv) === 0);
     if (!cands.length) cands = all.filter(c => !isBomb(c));
+    // 普通牌都要拆炸弹（手里基本只剩炸弹）：直接出最小的炸弹
+    if (cands.length && cands.every(c => cost(c, hand, lv) >= 40)) { const bs = all.filter(isBomb).sort((a, b) => power(a) - power(b)); if (bs.length) return { cards: bs[0].cards, combo: bs[0] }; }
     if (!cands.length) cands = all.slice();
+    // 队友只剩一张：出最小的单张让队友走
+    if (ctx.partnerCards === 1 && ctx.nextOppCards > 1) {
+      const sg = cands.filter(c => c.type === 'single').sort((a, b) => (cost(a, hand, lv) >= 40) - (cost(b, hand, lv) >= 40) || a.key - b.key);
+      if (sg.length) return { cards: sg[0].cards, combo: sg[0] };
+    }
     const cnt = natCount(hand, lv);
     let best = null, bs = -1e9;
     for (const c of cands) {
@@ -261,14 +275,13 @@ function aiPlay(hand, lv, ctx) {
   }
   const beat = all.filter(c => beats(c, cur));
   if (!beat.length) return null;
-  const normal = beat.filter(c => !isBomb(c));
+  const normal = beat.filter(c => !isBomb(c) && cost(c, hand, lv) < 40); // 不拆炸弹去跟普通牌
   const oppLeft = ctx.seatCards[ctx.curSeat];
   if (normal.length) {
     normal.sort((a, b) => (a.key + cost(a, hand, lv)) - (b.key + cost(b, hand, lv)));
     const c = normal[0];
     const cc = cost(c, hand, lv);
     const urgent = oppLeft <= 6 || myN <= 6;
-    if (cc >= 40 && !urgent) return null;
     if (c.key >= 15 && cur.key <= 10 && myN > 12 && !urgent && Math.random() < 0.6) return null;
     if (wildsIn(c.cards, lv) && !urgent && c.key >= 14) return null;
     return { cards: c.cards, combo: c };
@@ -319,11 +332,13 @@ Game.prototype.startRound = function () {
   const double = team(f[0]) === team(f[1]);
   const givers = double ? [f[2], f[3]] : [f[3]];
   let bigJ = 0; for (const g of givers) for (const id of this.hands[g]) if (card(id).r === 17) bigJ++;
-  if (bigJ >= 2) { this.say([P('抗贡！{0}手里有两个大王，不用进贡', { ns: givers })]); this.lead(f[0]); return; }
+  if (bigJ >= 2) { this.say([givers.length > 1 ? P('抗贡！{0}手里一共有两个大王，不用进贡', { ns: givers }) : P('抗贡！{0}手里有两个大王，不用进贡', { n: givers[0] })]); this.lead(f[0]); return; }
   const tr = givers.map(g => ({ from: g, card: aiTribute(this.hands[g], lv) }));
   if (double) {
     const [a, b] = tr; const va = cval(a.card, lv), vb = cval(b.card, lv);
-    if (va > vb) { a.to = f[0]; b.to = f[1]; } else { b.to = f[0]; a.to = f[1]; }
+    // 大的给头游；一样大时，头游的下家（逆时针下一位）给头游
+    const aFirst = va > vb || (va === vb && a.from === (f[0] + 1) % 4);
+    if (aFirst) { a.to = f[0]; b.to = f[1]; } else { b.to = f[0]; a.to = f[1]; }
   } else tr[0].to = f[0];
   for (const t of tr) {
     this.hands[t.from] = this.hands[t.from].filter(id => id !== t.card);
@@ -351,14 +366,15 @@ Game.prototype.act = function (s, a) {
     if (!t) return '你不用还贡';
     if (this.hands[s].indexOf(a.card) < 0) return '没有这张牌';
     const okList = this.hands[s].filter(id => canReturn(id, lv));
-    if (okList.length && !canReturn(a.card, lv)) return '还贡要还10或以下的牌';
+    if (okList.length && !canReturn(a.card, lv)) return card(a.card).r === lv ? '级牌不能用来还贡' : '还贡要还10或以下的牌';
+    if (!okList.length && isWild(a.card, lv) && this.hands[s].some(id => !isWild(id, lv))) return '逢人配不能用来还贡';
     this.hands[s] = this.hands[s].filter(id => id !== a.card);
     this.hands[t.from].push(a.card);
     t.ret = a.card;
     if (this.tribute.every(t => t.ret !== null)) {
       const f = this.prevOrder;
       const first = this.tribute.find(t => t.to === f[0]);
-      this.say(this.tribute.map(t => P('{0}还贡{1}', { n: t.to }, { c: t.ret })).concat([P('{0}先出', { n: first.from })]));
+      this.say(this.tribute.map(t => P('{0}进贡{1}，{2}还{3}', { n: t.from }, { c: t.card }, { n: t.to }, { c: t.ret })).concat([P('{0}先出', { n: first.from })]));
       this.lead(first.from);
     }
     return null;
@@ -432,12 +448,16 @@ Game.prototype.checkRoundEnd = function () {
       if (this.aFails[W] >= 3) { this.levels[W] = 2; this.aFails[W] = 0; text.push(P('三次没过，回到2')); }
     }
   } else {
+    const aText = [];
     if (wasLevelTeam !== W && this.levels[wasLevelTeam] === 14) {
       this.aFails[wasLevelTeam]++;
-      if (this.aFails[wasLevelTeam] >= 3) { this.levels[wasLevelTeam] = 2; this.aFails[wasLevelTeam] = 0; }
+      const L = wasLevelTeam;
+      aText.push(P('{0}打A没过（对方拿了头游），第{1}次', { ns: [L, L + 2] }, this.aFails[L]));
+      if (this.aFails[L] >= 3) { this.levels[L] = 2; this.aFails[L] = 0; aText.push(P('三次没过，回到2')); }
     }
+    const atA = this.levels[W] === 14;
     this.levels[W] = Math.min(14, this.levels[W] + up);
-    text = (up === 3 ? [P('双上')] : []).concat([P('升{0}级，打{1}', up, { r: this.levels[W] })]);
+    text = (up === 3 ? [P('双上')] : []).concat([atA ? P('已经在A，下一局打A') : P(up === 1 ? '升1级，打{1}' : '升{0}级，打{1}', up, { r: this.levels[W] })], aText);
   }
   this.levelTeam = W;
   this.prevOrder = order;
@@ -473,6 +493,7 @@ Game.prototype.aiAction = function (s) {
   const ctx = {
     cur, curSeat, isPartner: curSeat >= 0 && team(curSeat) === team(s),
     seatCards: this.hands.map(h => h.length),
+    partnerCards: this.active(partner(s)) ? this.hands[partner(s)].length : 0,
     nextOppCards: this.hands[this.nextActive(s)].length + (team(this.nextActive(s)) === team(s) ? 99 : 0)
   };
   const p = aiPlay(this.hands[s], lv, ctx);

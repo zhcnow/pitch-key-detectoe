@@ -9,8 +9,12 @@ cat src/style.css
 printf '</style></head><body><div id="app"></div>\n<script>\n'
 cat npm/node_modules/peerjs/dist/peerjs.min.js | sed 's#//\# sourceMappingURL=.*##'
 printf '\n</script>\n<script>\n'
+cat npm/node_modules/qrcode-generator/qrcode.js
+printf '\n'
 cat src/i18n.js
+cat src/i18n_more.js
 cat src/tutorial.js
+cat src/tutorial_more.js
 cat src/engine.js
 printf '\n</script>\n<script>\n'
 cat src/app.js

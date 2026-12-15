@@ -15,7 +15,11 @@ import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import android.content.ContentValues;
 import android.os.Bundle;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -31,6 +35,8 @@ import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -96,6 +102,8 @@ public class MainActivity extends Activity {
         BluetoothManager bm = (BluetoothManager) getSystemService(Context.BLUETOOTH_SERVICE);
         adapter = bm != null ? bm.getAdapter() : null;
         web.addJavascriptInterface(new Bridge(), "GDBT");
+        web.addJavascriptInterface(new LanBridge(), "GDLAN");
+        web.addJavascriptInterface(new AppBridge(), "GDAPP");
         web.loadUrl(START);
     }
 
@@ -109,7 +117,114 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         stopAll();
+        if (lan != null) lan.stop();
         super.onDestroy();
+    }
+
+    // ---------- 热点模式：小服务器，苹果手机用浏览器连进来 ----------
+    private LanServer lan;
+
+    private void emitLan(String e, int id, String text) {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("e", e); o.put("id", id);
+            if (text != null) o.put("text", text);
+            final String js = "window.gdlan_on&&window.gdlan_on(" + JSONObject.quote(o.toString()) + ")";
+            runOnUiThread(() -> web.evaluateJavascript(js, null));
+        } catch (Exception ignored) { }
+    }
+
+    private byte[] lanPage() throws IOException {
+        InputStream in = getAssets().open("index.html");
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        byte[] buf = new byte[16384]; int n;
+        while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+        in.close();
+        String html = new String(b.toByteArray(), StandardCharsets.UTF_8);
+        html = html.replaceFirst("<head>", "<head><script>window.GD_LAN=1</script>");
+        return html.getBytes(StandardCharsets.UTF_8);
+    }
+
+    private class LanBridge {
+        @JavascriptInterface
+        public String start() {
+            try {
+                if (lan == null) {
+                    lan = new LanServer(lanPage(), new LanServer.Listener() {
+                        public void onConn(int id) { emitLan("conn", id, null); }
+                        public void onData(int id, String text) { emitLan("data", id, text); }
+                        public void onClosed(int id) { emitLan("closed", id, null); }
+                        public void onError(String msg) { }
+                    });
+                }
+                int port = lan.start(8080);
+                runOnUiThread(() -> getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
+                return info(port);
+            } catch (Exception e) {
+                return "{\"error\":" + JSONObject.quote(String.valueOf(e.getMessage())) + "}";
+            }
+        }
+        @JavascriptInterface
+        public String ips() { return info(lan != null ? lan.port : 0); }
+        @JavascriptInterface
+        public void send(int id, String text) { if (lan != null) lan.send(id, text); }
+        @JavascriptInterface
+        public void stop() {
+            if (lan != null) { lan.stop(); lan = null; }
+            runOnUiThread(() -> getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
+        }
+        private String info(int port) {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("port", port);
+                o.put("ips", new org.json.JSONArray(LanServer.localIps()));
+                return o.toString();
+            } catch (Exception e) { return "{}"; }
+        }
+    }
+
+    // ---------- 分享战绩图 / 文字 ----------
+    private class AppBridge {
+        @JavascriptInterface
+        public void shareText(String text) {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_TEXT, text);
+                    startActivity(Intent.createChooser(i, null));
+                } catch (Exception ignored) { }
+            });
+        }
+        @JavascriptInterface
+        public boolean shareImage(String b64, String text) {
+            try {
+                byte[] png = Base64.decode(b64, Base64.DEFAULT);
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Images.Media.DISPLAY_NAME, "guandan-" + System.currentTimeMillis() + ".png");
+                cv.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                if (Build.VERSION.SDK_INT >= 29) cv.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Guandan");
+                else if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 9);
+                    return false;
+                }
+                final Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                if (uri == null) return false;
+                OutputStream o = getContentResolver().openOutputStream(uri);
+                o.write(png); o.close();
+                runOnUiThread(() -> {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("image/png");
+                        i.putExtra(Intent.EXTRA_STREAM, uri);
+                        if (text != null) i.putExtra(Intent.EXTRA_TEXT, text);
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(i, null));
+                    } catch (Exception ignored) { }
+                });
+                return true;
+            } catch (Exception e) { return false; }
+        }
     }
 
     // ---------- 回到网页 ----------
