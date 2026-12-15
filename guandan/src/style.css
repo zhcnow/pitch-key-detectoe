@@ -5,6 +5,7 @@ button{font:inherit;border:0;border-radius:12px;padding:10px 16px;background:#e9
 button.ghost{background:rgba(255,255,255,.12);color:#f4efe6}
 button.red{background:#d9534f;color:#fff}
 button:disabled{opacity:.35}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;width:100%}
 .home{overflow:auto;padding:22px 18px 40px;max-width:520px;margin:0 auto;width:100%}
 .logo{font-size:34px;font-weight:800;letter-spacing:4px;text-align:center;margin:10px 0 2px;color:#e9b44c}

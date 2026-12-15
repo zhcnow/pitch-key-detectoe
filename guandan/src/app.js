@@ -4,7 +4,7 @@ const GD = window.GD;
 const T = window.I18N.T;
 const $app = document.getElementById('app');
 const PREFIX = 'gdhyj-tz7-';
-const VERSION = 'v3.1 · 2026-12-15';
+const VERSION = 'v3.2 · 2026-12-15';
 const IN_APP = !!window.GDBT;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const team = s => s % 2;
@@ -398,7 +398,7 @@ function statsSend(ev, extra) {
 }
 function statsLoad() {
   if (!STATS_URL || IS_LAN_PAGE) return;
-  try { sbFetch('/rest/v1/rpc/gd_summary', {}).then(r => r.ok ? r.json() : null).then(j => { if (!j || typeof j.players !== 'number') return; S.stats = j; if (S.screen === 'home') render(); }).catch(() => { }); } catch (e) { }
+  try { sbFetch('/rest/v1/rpc/gd_summary', {}).then(r => r.ok ? r.json() : null).then(j => { if (!j || typeof j.players !== 'number') return; S.stats = j; if (S.screen !== 'home') return; const box = document.getElementById('statsbox'); if (box) box.innerHTML = statsHTML(); else render(); }).catch(() => { }); } catch (e) { }
 }
 function statsResult(v) {
   if (!S.board || !v.result || S.mode === 'local') return;
@@ -537,7 +537,12 @@ function statsHTML() {
    ${top.length ? `<div class="board"><h4>${T('今日战绩榜')}</h4>${top.map((x, i) => `<div class="r"><span>${i + 1}. ${esc(String(x.name || '').slice(0, 8))}</span><span>${T('赢 {0} 场', esc(x.wins || 0))} · ${T('最多领先 {0} 级', esc(x.best || 0))}</span></div>`).join('')}</div>` : ''}</div>`;
 }
 function renderHome() {
-  const nameBox = `<div class="box"><h3>${T('你的名字')}</h3><input id="nm" maxlength="8" placeholder="${esc(T('输入名字'))}" value="${esc(S.name)}">
+  const ae = document.activeElement, keep = ae && ae.id === 'nm' ? [ae.selectionStart, ae.selectionEnd] : null;
+  renderHome0();
+  if (keep) { const n = document.getElementById('nm'); if (n) { try { n.focus({ preventScroll: true }); n.setSelectionRange(keep[0], keep[1]); } catch (e) { } } }
+}
+function renderHome0() {
+  const nameBox = `<div class="box"><h3>${T('你的名字')}</h3><input id="nm" type="text" autocomplete="nickname" enterkeyhint="done" placeholder="${esc(T('输入名字'))}" value="${esc(S.name)}">
    ${STATS_URL ? `<label class="chk"><input type="checkbox" id="board" ${S.board ? 'checked' : ''}> ${T('打完一场后，把我的名字和级数放上首页的战绩榜')}</label>` : ''}</div>`;
   if (IS_LAN_PAGE) {
     $app.innerHTML = `<div class="home">${langBar()}
@@ -552,7 +557,7 @@ function renderHome() {
   }
   $app.innerHTML = `<div class="home">${langBar()}
   <div class="logo">${T('掼蛋 · 好友局')}</div><div class="sub">${T('四人两队 · 两副牌 · 打2到A')}</div>
-  ${statsHTML()}
+  <div id="statsbox" style="display:contents">${statsHTML()}</div>
   ${nameBox}
   ${S.invite ? `<div class="box hl"><h3>${T('朋友邀请你进房间 {0}', esc(S.invite))}</h3><div class="note" style="margin:0 0 10px">${T('填好名字，点下面的按钮就进去了。')}</div><button data-a="ijoin" style="width:100%">${T('进房间 {0}', esc(S.invite))}</button></div>` : ''}
   <div class="box"><h3>${T('单机练习')}</h3><button data-a="local" style="width:100%">${T('和三个电脑打')}</button></div>
@@ -580,7 +585,15 @@ function renderHome() {
 }
 function bindHome() {
   const nm = document.getElementById('nm');
-  if (nm) nm.oninput = () => { S.name = nm.value; };
+  if (nm) {
+    // 不用 maxlength：拼音输入时还没选字的字母也算长度，会把输入堵住
+    let comp = false;
+    const cut = () => { const a = Array.from(nm.value); if (a.length > 8) { nm.value = a.slice(0, 8).join(''); } S.name = nm.value; };
+    nm.addEventListener('compositionstart', () => { comp = true; });
+    nm.addEventListener('compositionend', () => { comp = false; cut(); });
+    nm.oninput = () => { if (comp) S.name = nm.value; else cut(); };
+    nm.onblur = () => { comp = false; cut(); };
+  }
   const bd = document.getElementById('board');
   if (bd) bd.onchange = () => { S.board = bd.checked; try { localStorage.setItem('gd_board', bd.checked ? '1' : '0'); } catch (e) { } };
 }
