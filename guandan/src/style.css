@@ -1,0 +1,76 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:#0f2a2e;color:#f4efe6;user-select:none;-webkit-user-select:none}
+#app{height:100%;display:flex;flex-direction:column}
+button{font:inherit;border:0;border-radius:12px;padding:10px 16px;background:#e9b44c;color:#2a1d05;font-weight:700;cursor:pointer}
+button.ghost{background:rgba(255,255,255,.12);color:#f4efe6}
+button.red{background:#d9534f;color:#fff}
+button:disabled{opacity:.35}
+input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;width:100%}
+.home{overflow:auto;padding:22px 18px 40px;max-width:520px;margin:0 auto;width:100%}
+.logo{font-size:34px;font-weight:800;letter-spacing:4px;text-align:center;margin:10px 0 2px;color:#e9b44c}
+.sub{text-align:center;opacity:.7;margin-bottom:18px;font-size:14px}
+.box{background:rgba(255,255,255,.07);border-radius:16px;padding:14px;margin:12px 0}
+.box h3{margin:0 0 10px;font-size:16px}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.note{font-size:13px;opacity:.75;line-height:1.5;margin-top:8px}
+.rules{font-size:14px;line-height:1.7}
+.rules b{color:#e9b44c}
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(0,0,0,.82);padding:10px 18px;border-radius:20px;z-index:99;font-size:15px;pointer-events:none;max-width:85%;text-align:center}
+/* 大厅 */
+.lobby{padding:18px;max-width:520px;margin:0 auto;width:100%;overflow:auto}
+.code{font-size:40px;font-weight:800;letter-spacing:8px;text-align:center;color:#e9b44c}
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.seat{border-radius:14px;padding:12px;min-height:84px;background:rgba(255,255,255,.07);border:2px solid transparent}
+.seat.t0{border-color:#4cb3e9}.seat.t1{border-color:#e9734c}
+.seat .nm{font-weight:700;font-size:16px}
+.seat .tg{font-size:12px;opacity:.7}
+.seat button{padding:6px 10px;font-size:13px;margin-top:6px}
+.dev{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid rgba(255,255,255,.1)}
+/* 牌桌 */
+.table{flex:1;position:relative;background:radial-gradient(ellipse at 50% 40%,#1d5a52 0%,#123c3a 60%,#0d2a2c 100%);overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-size:13px;background:rgba(0,0,0,.25)}
+.top .lv b{color:#e9b44c;font-size:16px}
+.top button{padding:5px 10px;font-size:13px}
+.pl{position:absolute;display:flex;flex-direction:column;align-items:center;font-size:12px;z-index:2}
+.pl .av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;border:2px solid rgba(255,255,255,.4);background:#244}
+.pl.t0 .av{background:#1e4f6a}.pl.t1 .av{background:#6a341e}
+.pl.turn .av{box-shadow:0 0 0 4px #e9b44c,0 0 18px #e9b44c}
+.pl .cnt{margin-top:3px;background:rgba(0,0,0,.4);border-radius:8px;padding:1px 7px}
+.pl .cnt.warn{background:#d9534f}
+.pl .bd{color:#e9b44c;font-weight:700}
+.pos1{right:6px;top:34%}.pos2{left:50%;top:8px;transform:translateX(-50%)}.pos3{left:6px;top:34%}
+.play{position:absolute;display:flex;align-items:center;justify-content:center;min-height:40px;z-index:1}
+.play .pass{font-size:18px;opacity:.75;font-weight:700}
+.play .ct{font-size:11px;color:#e9b44c;margin-right:4px}
+.pa0{left:0;right:0;bottom:6px}.pa1{right:66px;top:36%}.pa2{left:0;right:0;top:92px}.pa3{left:66px;top:36%}
+.msg{position:absolute;left:10%;right:10%;top:52%;text-align:center;font-size:13px;opacity:.85}
+.mini{display:flex}
+.mini .card{width:28px;height:40px;margin-left:-14px;font-size:12px;padding:1px 2px;border-radius:5px}
+.mini .card:first-child{margin-left:0}
+/* 牌 */
+.card{background:#fbf8f1;color:#1d1d1d;border-radius:7px;border:1px solid #9c9686;position:relative;font-weight:800;line-height:1;padding:3px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.card.red{color:#c8281e}
+.card .su{display:block;font-size:.95em}
+.card.lv{background:#fff3cf}
+.card.wild::after{content:"配";position:absolute;right:2px;bottom:2px;font-size:10px;background:#c8281e;color:#fff;border-radius:4px;padding:1px 2px}
+.card.jk{writing-mode:vertical-rl;font-size:.85em;letter-spacing:-1px}
+.card.jk.big{color:#c8281e}
+.hand{position:relative;padding:6px 6px 4px;background:rgba(0,0,0,.22)}
+.cols{display:flex;justify-content:center;align-items:flex-end;position:relative}
+.col{position:relative;flex:none}
+.col .card{position:absolute;left:0}
+.col .card.sel{background:#cfe6ff;border-color:#2f7de1;transform:translateY(-10px)}
+.bar{display:flex;gap:8px;justify-content:center;padding:6px 8px 10px;min-height:52px;align-items:center;background:rgba(0,0,0,.22)}
+.bar button{min-width:76px}
+.bar .tip{font-size:14px;opacity:.85}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlg{background:#173c3c;border-radius:16px;padding:16px;width:100%;max-width:420px;max-height:90%;overflow:auto}
+.dlg h3{margin:0 0 10px;color:#e9b44c}
+.dlg .r{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.dlg .btns{display:flex;gap:10px;margin-top:14px}
+.dlg .btns button{flex:1}
+@media (orientation:landscape) and (max-height:500px){
+ .pos1{top:28%}.pos3{top:28%}.pa1,.pa3{top:30%}.pa2{top:64px}.msg{top:46%}
+ .pl .av{width:38px;height:38px}
+}

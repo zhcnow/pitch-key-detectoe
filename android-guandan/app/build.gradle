@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'io.github.zhcnow.guandan'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'io.github.zhcnow.guandan'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        // 固定的测试签名，这样以后的新版本可以直接覆盖安装
+        fixed {
+            storeFile rootProject.file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.fixed }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }

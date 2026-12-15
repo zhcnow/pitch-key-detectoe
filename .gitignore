@@ -2,3 +2,7 @@ android/app/src/main/assets/
 android/.gradle/
 android/app/build/
 android/build/
+android-guandan/app/src/main/assets/
+android-guandan/.gradle/
+android-guandan/app/build/
+android-guandan/build/
