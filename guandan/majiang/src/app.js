@@ -1,8 +1,8 @@
 (function () {
 'use strict';
-const M = window.MJ, Game = window.MJGame, T = window.I18N.T;
+const M = window.MJ, Game = window.MJGame, LZG = window.LZGame, L = window.LZ, T = window.I18N.T;
 const $app = document.getElementById('app');
-const VERSION = 'v1.0 · 2026-12-16';
+const VERSION = 'v1.1 · 2026-12-16';
 const BOTS = [1, 2, 3];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const AI_NAMES = { zh: ['电脑阿强', '电脑小美', '电脑阿福'], en: ['Bot Max', 'Bot Mia', 'Bot Zoe'], pt: ['Robô Max', 'Robô Mia', 'Robô Zoe'], sr: ['Bot Maks', 'Bot Mila', 'Bot Zoja'], ms: ['Bot Amir', 'Bot Mei', 'Bot Siti'] };
@@ -11,6 +11,9 @@ const S = { screen: 'home', mode: MODES.indexOf(localStorage.getItem('mj_mode'))
 const MODE_NAME = { xz: '四川血战到底', lz: '兰州麻将' };
 function loadScores(mode) { try { const a = JSON.parse(localStorage.getItem('mj_scores_' + mode)); if (Array.isArray(a) && a.length === 4) return a; } catch (e) { } return [0, 0, 0, 0]; }
 function saveScores() { if (!S.game) return; try { localStorage.setItem('mj_scores_' + S.game.mode, JSON.stringify(S.game.scores)); } catch (e) { } }
+function getLzOpt() { try { return L.norm(JSON.parse(localStorage.getItem('mj_lzopt') || '{}')); } catch (e) { return L.norm({}); } }
+function setLzOpt(k, v) { const o = getLzOpt(); o[k] = v; try { localStorage.setItem('mj_lzopt', JSON.stringify(L.norm(o))); } catch (e) { } }
+const isLZ = () => S.game && S.game.mode === 'lz';
 function getUnit() { const n = parseFloat(localStorage.getItem('mj_unit')); return isFinite(n) && n > 0 ? n : 0; }
 const fmtNum = n => String(Math.round(n * 100) / 100);
 const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmtNum(Math.abs(n));
@@ -26,6 +29,7 @@ const LT = ['E', 'S', 'W', 'N', 'R', 'G', ''];
 // 一张牌。cls: sm / md / lg / hot / sel …
 function tileHTML(t, cls, extra) {
   const s = M.suit(t); let k = 'tl ' + (cls || '');
+  if (isLZ() && S.screen === 'game' && S.game.J[t] && !/back/.test(cls || '')) k += ' fei';
   if (s === 3) {
     const i = t - 27; k += ' h' + (i === 4 ? ' red' : i === 5 ? ' grn' : i === 6 ? ' wht' : '');
     const lt = window.I18N.lang !== 'zh' && LT[i] ? `<span class="lt">${LT[i]}</span>` : '';
@@ -66,13 +70,14 @@ function renderHome() {
    <div class="logo">${T('麻将 · 好友局')}</div><div class="sub">${T('四个人打 · 两种玩法，点一下就换')}</div>
    <div class="mode2">
      <button data-a="mode" data-m="xz" class="${m === 'xz' ? '' : 'ghost'}">${T('四川血战到底')}<small>${T('108张 · 换三张 · 定缺 · 胡了接着打')}</small></button>
-     <button data-a="mode" data-m="lz" class="${m === 'lz' ? '' : 'ghost'}">${T('兰州麻将')}<small>${T('136张 · 有风牌 · 一家胡就结束')}</small></button>
+     <button data-a="mode" data-m="lz" class="${m === 'lz' ? '' : 'ghost'}">${T('兰州麻将')}<small>${T('136张 · 有风牌 · 规则可选')}</small></button>
    </div>
-   ${m === 'lz' ? `<div class="note" style="margin:-4px 0 10px">${T('兰州各地玩法不太一样。这里用最常见的：不能吃，只能碰和杠；没有赖子（飞）；不用报听。')}</div>` : `<div class="note" style="margin:-4px 0 10px">${T('按现在手机上最流行的血战到底规则做的。')}</div>`}
+   ${m === 'lz' ? `<div class="note" style="margin:-4px 0 10px">${T('按兰州麻将的常见规则做的。各地玩法不一样，下面的「玩法设置」9项都能改，打之前大家先说好。')}</div>` : `<div class="note" style="margin:-4px 0 10px">${T('按现在手机上最流行的血战到底规则做的。')}</div>`}
    <div class="box"><h3>${T('你的名字')}</h3><input id="nm" type="text" autocomplete="nickname" enterkeyhint="done" placeholder="${esc(T('输入名字'))}" value="${esc(S.name)}"></div>
    <div class="box"><h3>${T('单机练习')} · ${T(MODE_NAME[m])}</h3><button data-a="start" style="width:100%">${T('和三个电脑打')}</button>
      <div class="note">${T('我的积分')}：<b>${sc[0]}</b> ${sc.some(x => x) ? `· <a href="#" data-a="reset" style="color:#e9b44c">${T('清零')}</a>` : ''}</div>
      <div class="note">${T('联网对战和蓝牙对战会在下一版加上。')}</div></div>
+   ${m === 'lz' ? optsHTML() : ''}
    <div class="box"><h3>💰 ${T('记分结算')}</h3><div class="row" style="align-items:center"><span style="flex:0 0 auto">${T('每分算多少')}</span><input id="munit" inputmode="decimal" maxlength="7" placeholder="0" value="${getUnit() || ''}"></div>
      <div class="note">${T('只记分，不收钱、不转钱。算分规则在新手教程最后一页。')}</div></div>
    <div class="box"><h3 data-a="rules" style="cursor:pointer">${T('规则说明')} · ${T(MODE_NAME[m])} ${S.showRules ? '▲' : '▼'}</h3>${S.showRules ? rulesHTML() : ''}</div>
@@ -84,6 +89,28 @@ function renderHome() {
   if (nm) { let comp = false; const cut = () => { const a = Array.from(nm.value); if (a.length > 8) nm.value = a.slice(0, 8).join(''); S.name = nm.value; try { localStorage.setItem('gd_name', S.name); } catch (e) { } };
     nm.addEventListener('compositionstart', () => { comp = true; }); nm.addEventListener('compositionend', () => { comp = false; cut(); });
     nm.oninput = () => { if (comp) S.name = nm.value; else cut(); }; nm.onblur = () => { comp = false; cut(); }; }
+}
+// 兰州玩法设置：9组，每组点一个
+const OPT_UI = [
+  ['shuai', '甩牌', [[true, '甩牌'], [false, '不甩牌']]],
+  ['baoting', '听牌', [[true, '报听'], [false, '悄悄胡']]],
+  ['zfb', '中发白', [[true, '开启'], [false, '关闭']]],
+  ['hsf', '黑三风', [[true, '开启'], [false, '关闭']]],
+  ['qd', '七对', [[true, '开启'], [false, '关闭']]],
+  ['jiang', '将牌', [['none', '无将牌'], ['147h', '一四七硬将'], ['147r', '一四七软将'], ['258h', '二五八硬将'], ['258r', '二五八软将'], ['369h', '三六九硬将'], ['369r', '三六九软将']]],
+  ['zui', '嘴子（飞）', [['none', '无嘴子'], ['xj', '小鸡飞'], ['jd', '鸡蛋双飞'], ['sy', '三幺飞'], ['sj', '三九飞']]],
+  ['chi', '吃碰', [['two', '两报'], ['three', '三报'], ['mq', '门清']]],
+  ['hu', '胡牌', [['one', '胡一次'], ['two', '胡两次'], ['all', '胡到底']]]
+];
+const OPT_NOTE = { two: '不能吃，能碰、能杠', three: '能吃、能碰、能杠', mq: '不能吃、不能碰、不能杠', one: '有人自摸一次就结束', two_h: '自摸两次就结束', all: '一直打到牌摸完', xj: '幺鸡（一条）当飞', jd: '幺鸡、一筒当飞', sy: '幺鸡、一万、一筒当飞', sj: '九万、九条、九筒当飞', h: '必须用这几张做将，胡了翻番', r: '用这几张做将就翻番' };
+function optsHTML() {
+  const o = getLzOpt();
+  const notes = [];
+  const z = o.zui !== 'none' ? T(OPT_NOTE[o.zui]) : ''; if (z) notes.push(z);
+  if (o.jiang !== 'none') notes.push(T(OPT_NOTE[o.jiang.slice(-1)]));
+  notes.push(T(OPT_NOTE[o.chi]), T(OPT_NOTE[o.hu === 'two' ? 'two_h' : o.hu]));
+  return `<div class="box"><h3>${T('玩法设置')}</h3>${OPT_UI.map(([k, lab, ch]) => `<div class="opt"><div class="ol">${T(lab)}</div><div class="seg">${ch.map(([v, n]) => `<button data-a="lzopt" data-k="${k}" data-v="${String(v)}" class="${o[k] === v ? '' : 'ghost'}">${T(n)}</button>`).join('')}</div></div>`).join('')}
+   <div class="note">${notes.map(esc).join(' · ')}</div><div class="note">${T('改了下一局生效。')}</div></div>`;
 }
 function rulesHTML() { const R = window.MJ_RULES[S.mode]; return '<div class="rules">' + (R[window.I18N.lang] || R.en).map(p => '<p>' + p + '</p>').join('') + '</div>'; }
 function renderTutorial() {
@@ -101,7 +128,7 @@ function renderTutorial() {
 // ---------- 牌桌 ----------
 let botT = null;
 function startGame() {
-  if (!S.game || S.game.mode !== S.mode) S.game = new Game({ mode: S.mode, scores: loadScores(S.mode) });
+  if (!S.game || S.game.mode !== S.mode) S.game = S.mode === 'lz' ? new LZG({ scores: loadScores('lz'), getOpts: getLzOpt }) : new Game({ mode: S.mode, scores: loadScores(S.mode) });
   else S.game.deal();
   S.sel = -1; S.swapSel = new Set(); S.screen = 'game'; S.menu = false; S.logN = 0; S.fast = false; S.swapShown = false;
   render(); tick();
@@ -109,6 +136,7 @@ function startGame() {
 function tick() {
   clearTimeout(botT); const g = S.game; if (!g || S.screen !== 'game' || S.menu) return;
   if (g.phase === 'over') { saveScores(); return; }
+  if (g.phase === 'shuai') { if (BOTS.some(p => !g.shuaiDone[p])) botT = setTimeout(() => { g.aiStep(BOTS); after(); }, 300); return; }
   if (g.phase === 'swap' || g.phase === 'que') {
     const pend = g.phase === 'swap' ? BOTS.some(p => !g.swapSel[p]) : BOTS.some(p => g.que[p] == null);
     if (pend) botT = setTimeout(() => { g.aiStep(BOTS); after(); }, 300);
@@ -116,11 +144,16 @@ function tick() {
   }
   const w = g.wait; if (!w) return;
   const botNeed = w.type === 'claim' ? Object.keys(w.opts).some(k => +k !== 0 && !w.ans[k]) : w.p !== 0;
+  // 兰州：报听以后手牌不能动，没有胡和杠可选时自动打出摸到的牌
+  if (!botNeed && g.mode === 'lz' && w.type === 'discard' && g.ting[0] && g.drawn != null) {
+    const o = g.selfOpts(0); if (!o.hu && !o.agang.length && !o.bgang.length) botT = setTimeout(() => { if (g.discard(0, g.drawn)) { S.sel = -1; after(); } }, 650);
+    return;
+  }
   if (!botNeed) return;
   const meOut = !g.alive(0);
   botT = setTimeout(() => { g.aiStep(BOTS); after(); }, meOut ? 260 : (w.type === 'claim' ? 450 : 700));
 }
-const ACT = { peng: '碰', mgang: '杠', agang: '暗杠', bgang: '补杠', hu: '胡' };
+const ACT = { peng: '碰', mgang: '杠', agang: '暗杠', bgang: '补杠', hu: '胡', chi: '吃', ting: '报听' };
 function after() {
   const g = S.game;
   // 别人碰杠胡时提示一下
@@ -142,17 +175,19 @@ function oppHTML(p, pos) {
   const g = S.game; const w = g.won[p];
   const turn = g.phase === 'play' && g.wait && (g.wait.type === 'discard' ? g.wait.p === p : g.wait.opts && g.wait.opts[p] && !g.wait.ans[p]);
   const q = g.mode === 'xz' && g.que[p] != null && g.phase !== 'swap' && g.phase !== 'que' ? `<span class="bdg que">${T('缺{0}', T(SUITN[g.que[p]]))}</span>` : '';
-  const won = w ? `<span class="bdg won">${T('已胡')}</span>` : '';
+  const lz = g.mode === 'lz';
+  const won = lz ? (w ? `<span class="bdg won">${T('胡')}×${w}</span>` : '') + (g.ting[p] ? `<span class="bdg ting">${T('已报听')}</span>` : '') : w ? `<span class="bdg won">${T('已胡')}</span>` : '';
   const ld = g.lastDiscard && g.lastDiscard.p === p && g.wait && g.wait.type === 'claim' ? g.discards[p].length - 1 : -1;
   return `<div class="op ${pos}"><div class="who ${turn ? 'turn' : ''}"><div class="av">${w ? '★' : '🙂'}</div><span>${esc(nameOf(p))}</span></div>
-    <div class="who">${q}${won}${w ? '' : `<span class="bdg">${T('{0}张', g.hands[p].length)}</span>`}</div>
-    ${meldsHTML(p, 'sm')}
-    ${w && w.tile != null ? `<div class="who">${T('胡')} ${tileHTML(w.tile, 'sm hot')}</div>` : ''}
+    <div class="who">${q}${won}${w && !lz ? '' : `<span class="bdg">${T('{0}张', g.hands[p].length)}</span>`}</div>
+    ${meldsHTML(p, 'sm')}${lz ? shuaiHTML(p) : ''}
+    ${!lz && w && w.tile != null ? `<div class="who">${T('胡')} ${tileHTML(w.tile, 'sm hot')}</div>` : ''}
     <div class="dis">${g.discards[p].map((t, i) => tileHTML(t, 'sm' + (i === ld ? ' hot' : ''))).join('')}</div></div>`;
 }
+function shuaiHTML(p) { const s = S.game.shuai[p]; return s.length ? `<div class="shp">${T('甩')}：${tilesHTML(s, 'sm')}</div>` : ''; }
 function meldsHTML(p, size) {
   const ms = S.game.melds[p]; if (!ms.length) return '';
-  return `<div class="mlds">${ms.map(m => `<div class="mld">${m.t === 'agang' ? tileHTML(m.tile, size + ' back') + tileHTML(m.tile, size) + tileHTML(m.tile, size) + tileHTML(m.tile, size + ' back') : tilesHTML(new Array(m.t === 'peng' ? 3 : 4).fill(m.tile), size)}</div>`).join('')}</div>`;
+  return `<div class="mlds">${ms.map(m => `<div class="mld">${m.t === 'chi' ? tilesHTML(m.tiles, size) : m.t === 'agang' ? tileHTML(m.tile, size + ' back') + tileHTML(m.tile, size) + tileHTML(m.tile, size) + tileHTML(m.tile, size + ' back') : tilesHTML(new Array(m.t === 'peng' ? 3 : 4).fill(m.tile), size)}</div>`).join('')}</div>`;
 }
 // 我的手牌显示顺序：缺的那门放最后，刚摸的牌单独放右边
 function myView() {
@@ -167,7 +202,7 @@ function myTurn() { const g = S.game; return g.phase === 'play' && g.wait && g.w
 function tingHTML(hand) {
   const g = S.game; if (!g.alive(0) || g.phase !== 'play') return '';
   if (hand.length % 3 !== 1 || !g.queOK(0, hand)) return '';
-  const ws = M.waits(hand, g.mode, g.melds[0].length, g.mode === 'xz' ? g.que[0] : null);
+  const ws = g.mode === 'lz' ? L.waits(hand, g.meldN(0), g.O) : M.waits(hand, g.mode, g.melds[0].length, g.mode === 'xz' ? g.que[0] : null);
   return ws.length ? `<div class="ting">${T('听')}：${tilesHTML(ws, 'sm')}</div>` : '';
 }
 function renderGame() {
@@ -178,6 +213,8 @@ function renderGame() {
   const handH = v.tiles.map((t, i) => {
     let c = '';
     if (g.phase === 'swap') c = S.swapSel.has(i) ? 'sel' : '';
+    else if (g.phase === 'shuai') c = S.swapSel.has(i) ? 'sel' : (!g.shuaiDone[0] && L.SHUAI_OK.indexOf(t) < 0 ? 'dim' : '');
+    else if (g.mode === 'lz' && g.ting[0] && myTurn() && i !== v.drawnAt) c = 'dim';
     else if (i === S.sel) c = 'sel';
     if (i === v.drawnAt) c += ' drawn';
     if (que != null && M.suit(t) === que && g.phase === 'play') c += ' queT';
@@ -188,7 +225,12 @@ function renderGame() {
   if (g.wait && g.wait.type === 'claim') last = `<div class="last">${tileHTML(g.wait.tile, 'lg hot')}<span>${esc(nameOf(g.wait.from))} ${g.wait.rob ? T('补杠') : T('打出')}</span></div>`;
   else if (g.lastDiscard && g.phase === 'play') last = `<div class="last" style="opacity:.7">${tileHTML(g.lastDiscard.t, 'md')}<span>${esc(nameOf(g.lastDiscard.p))}</span></div>`;
   let bar = '', extra = '';
-  if (g.phase === 'swap') {
+  if (g.phase === 'shuai') {
+    if (!g.shuaiDone[0]) {
+      const n = S.swapSel.size;
+      bar = `<span class="tip">${T('甩牌：可以甩幺九和字牌，张数要是3的倍数')}</span><button data-a="shuaihelp" class="ghost">${T('帮我选')}</button><button data-a="shuainone" class="ghost">${T('不甩')}</button><button data-a="shuaiok" ${n && n % 3 === 0 ? '' : 'disabled'}>${T('甩这{0}张', n)}</button>`;
+    } else bar = `<span class="tip">${T('等其他人甩牌…')}</span>`;
+  } else if (g.phase === 'swap') {
     if (!g.swapSel[0]) {
       const sel = [...S.swapSel].map(i => v.tiles[i]); const ok = sel.length === 3 && new Set(sel.map(M.suit)).size === 1;
       bar = `<span class="tip">${T('换三张：选同一门的3张牌')}</span><button data-a="swaphelp" class="ghost">${T('帮我选')}</button><button data-a="swapok" ${ok ? '' : 'disabled'}>${T('确定')}</button>`;
@@ -204,14 +246,19 @@ function renderGame() {
       bar = `<span class="tip">${T('你已经胡了，其他人接着打')}</span><button data-a="fast">${T('直接看结果')}</button>`;
     } else if (myTurn()) {
       const o = g.selfOpts(0);
+      const selT = S.sel >= 0 ? v.tiles[S.sel] : null;
+      const canTing = g.mode === 'lz' && o.ting && selT != null && o.ting.indexOf(selT) >= 0;
       bar = (o.hu ? `<button data-a="zimo" class="hu">${T('胡')}</button>` : '') +
         o.agang.concat(o.bgang).map(t => `<button data-a="gang" data-t="${t}" class="ghost">${T('杠')} ${esc(tileName(t))}</button>`).join('') +
-        `<button data-a="hint" class="ghost">${T('提示')}</button><button data-a="discard" ${S.sel >= 0 ? '' : 'disabled'}>${T('出牌')}</button>`;
-      if (mustQue) extra = `<div class="ting" style="color:#c9a6ff">${T('先把缺的{0}打完', T(SUITN[que]))}</div>`;
+        (g.mode === 'lz' && g.ting[0] ? `<button data-a="discard" data-drawn="1">${T('打出摸到的牌')}</button>` :
+        (canTing ? `<button data-a="ting" class="hu">${T('报听')}</button>` : '') + `<button data-a="hint" class="ghost">${T('提示')}</button><button data-a="discard" class="${canTing ? 'ghost' : ''}" ${S.sel >= 0 ? '' : 'disabled'}>${canTing ? T('不报听，出牌') : T('出牌')}</button>`);
+      if (g.mode === 'lz' && o.ting && o.ting.length && !canTing) extra = `<div class="ting" style="color:#7fd47f">${T('能报听了：选一张打出去就听牌')}</div>`;
+      if (extra) { }
+      else if (mustQue) extra = `<div class="ting" style="color:#c9a6ff">${T('先把缺的{0}打完', T(SUITN[que]))}</div>`;
       else if (S.sel >= 0) { const h2 = g.hands[0].slice(); h2.splice(h2.indexOf(v.tiles[S.sel]), 1); extra = tingHTML(h2).replace('class="ting">', 'class="ting">' + T('打这张') + ' · '); }
     } else if (w && w.type === 'claim' && w.opts[0] && !w.ans[0]) {
-      const L = { hu: ['胡', 'hu'], gang: ['杠', 'ghost'], peng: ['碰', 'ghost'], pass: ['过', 'ghost'] };
-      bar = `<span class="ctile">${tileHTML(w.tile, 'md hot')}</span>` + w.opts[0].map(a => `<button data-a="claim" data-c="${a}" class="${L[a][1]}">${T(L[a][0])}</button>`).join('');
+      const LB = { hu: ['胡', 'hu'], gang: ['杠', 'ghost'], peng: ['碰', 'ghost'], pass: ['过', 'ghost'] };
+      bar = `<span class="ctile">${tileHTML(w.tile, 'md hot')}</span>` + w.opts[0].map(a => a === 'chi' ? w.chi[0].map((two, k) => `<button data-a="claim" data-c="chi" data-k="${k}" class="ghost">${T('吃')} ${M.sortTiles(two.concat([w.tile])).map(x => M.num(x)).join('')}</button>`).join('') : `<button data-a="claim" data-c="${a}" class="${LB[a][1]}">${T(LB[a][0])}</button>`).join('');
     } else bar = `<span class="tip">${w && w.type === 'discard' ? T('等{0}…', esc(nameOf(w.p))) : T('等其他人…')}</span>`;
     if (!extra) extra = tingHTML(g.hands[0]);
   }
@@ -227,18 +274,21 @@ function renderGame() {
      <div class="ctr"><div class="wallc">${T('剩{0}张', g.wall.length)}</div>${last}</div>
      <div class="medis"><div class="dis">${g.discards[0].map((t, i) => tileHTML(t, 'sm' + (g.wait && g.wait.type === 'claim' && g.wait.from === 0 && i === g.discards[0].length - 1 ? ' hot' : ''))).join('')}</div></div>
    </div>
-   <div class="mymld"><div class="who ${myTurn() ? 'turn' : ''}" style="font-size:12px">${esc(nameOf(0))} ${myQ}${g.won[0] ? `<span class="bdg won">${T('已胡')}</span>` : ''}</div>${meldsHTML(0, 'md')}</div>
+   <div class="mymld"><div class="who ${myTurn() ? 'turn' : ''}" style="font-size:12px">${esc(nameOf(0))} ${myQ}${g.mode === 'lz' ? (g.won[0] ? `<span class="bdg won">${T('胡')}×${g.won[0]}</span>` : '') + (g.ting[0] ? `<span class="bdg ting">${T('已报听')}</span>` : '') + (g.bath[0] ? `<span class="bdg bath">${T('洗澡')}</span>` : '') : g.won[0] ? `<span class="bdg won">${T('已胡')}</span>` : ''}</div>${meldsHTML(0, 'md')}${g.mode === 'lz' ? shuaiHTML(0) : ''}</div>
    ${extra}
    <div class="mjhand">${handH}</div>
    <div class="bar mjbar">${bar}</div>${g.phase === 'over' ? overHTML() : ''}${menu}`;
 }
 function overHTML() {
   const g = S.game, r = g.result; const u = getUnit(); const sep = window.I18N.lang === 'zh' ? '、' : ', ';
-  const title = r.won[0] ? T('你胡牌了！') : r.draw ? T('流局：牌摸完了，没人胡') : T('这局结束了');
+  const lz = g.mode === 'lz';
+  const title = lz ? (r.draw ? T('荒庄：牌摸完了，没人胡') : r.huang ? T('牌摸完了，这局结束') : r.won[0] ? T('你胡牌了！') : T('这局结束了')) : r.won[0] ? T('你胡牌了！') : r.draw ? T('流局：牌摸完了，没人胡') : T('这局结束了');
+  const winsH = lz && r.wins.length ? `<div class="wins">${r.wins.map(w => `<div>${esc(nameOf(w.p))} ${tileHTML(w.tile, 'sm')} ${esc(w.zimo ? T('自摸') : T('胡 {0} 的牌', nameOf(w.from)))} · ${esc(w.names.filter(x => x !== '自摸').map(fanName).join(sep))} · ×${w.mult}</div>`).join('')}</div>` : '';
   const rows = [0, 1, 2, 3].map(p => {
     const w = r.won[p];
     let info = '';
-    if (w) info = (w.zimo ? T('自摸') : T('胡 {0} 的牌', nameOf(w.from))) + ' · ' + w.names.filter(x => x !== '自摸').map(fanName).join(sep) + ' · ' + (g.mode === 'xz' ? T('{0}番 ×{1}', w.fan, w.mult) : '×' + w.mult);
+    if (lz) info = '';
+    else if (w) info = (w.zimo ? T('自摸') : T('胡 {0} 的牌', nameOf(w.from))) + ' · ' + w.names.filter(x => x !== '自摸').map(fanName).join(sep) + ' · ' + (g.mode === 'xz' ? T('{0}番 ×{1}', w.fan, w.mult) : '×' + w.mult);
     else if (r.chk && r.chk.pig.indexOf(p) >= 0) info = T('花猪：缺的那门没打完');
     else if (r.chk && r.chk.ting.indexOf(p) >= 0) info = T('听牌了');
     else if (r.chk) info = T('没听牌');
@@ -249,7 +299,7 @@ function overHTML() {
   const agg = {}; r.ledger.forEach(l => { const k = l.from + '>' + l.to + '>' + l.why; agg[k] = (agg[k] || 0) + l.amt; });
   const lines = Object.keys(agg).map(k => { const [f, t, why] = k.split('>'); return `<div>${esc(nameOf(+f))} → ${esc(nameOf(+t))}：${agg[k]}${u ? ' (' + fmtNum(agg[k] * u) + ')' : ''} · ${esc(T(why))}</div>`; }).join('');
   return `<div class="ov"><div class="dlg res"><h3>${title}</h3>
-    <div class="r"><b>${T('玩家')}</b><b>${T('本局得分')}</b><b>${T('总分')}</b></div>${rows}
+    ${winsH}<div class="r"><b>${T('玩家')}</b><b>${T('本局得分')}</b><b>${T('总分')}</b></div>${rows}
     ${lines ? `<h4 style="margin:8px 0 0">${T('谁给谁')}</h4><div class="ledg">${lines}</div>` : ''}
     ${u ? `<div class="note">${T('每分算多少')}：${fmtNum(u)} · ${T('只记分，不收钱、不转钱。算分规则在新手教程最后一页。')}</div>` : ''}
     <div class="btns"><button data-a="home" class="ghost">${T('回首页')}</button><button data-a="again">${T('再来一局')}</button></div></div></div>`;
@@ -278,25 +328,37 @@ document.addEventListener('click', e => {
     case 'menu': S.menu = true; clearTimeout(botT); render(); break;
     case 'menux': if (e.target === b || b.tagName === 'BUTTON') { S.menu = false; render(); tick(); } break;
     case 'redeal': S.menu = false; startGame(); break;
+    case 'lzopt': { const k = b.dataset.k; let v = b.dataset.v; if (v === 'true') v = true; else if (v === 'false') v = false; setLzOpt(k, v); render(); break; }
+    case 'shuaihelp': { const v = myView(); const pick = L.aiShuai(g.hands[0], g.O); const s = new Set(); pick.forEach(t => { for (let i = 0; i < v.tiles.length; i++) if (v.tiles[i] === t && !s.has(i)) { s.add(i); break; } }); S.swapSel = s; if (!pick.length) toast(T('现在甩牌没好处，建议不甩')); render(); break; }
+    case 'shuainone': if (g.doShuai(0, [])) { S.swapSel = new Set(); after(); } break;
+    case 'shuaiok': { const v = myView(); if (g.doShuai(0, [...S.swapSel].map(i => v.tiles[i]))) { S.swapSel = new Set(); after(); } else toast(T('甩牌：可以甩幺九和字牌，张数要是3的倍数')); break; }
+    case 'ting': { if (!myTurn() || S.sel < 0) break; const t = myView().tiles[S.sel]; if (g.discard(0, t, true)) { S.sel = -1; after(); } break; }
     case 'swaphelp': { const v = myView(); const pick = M.aiSwap(g.hands[0]); const s = new Set(); pick.forEach(t => { for (let i = 0; i < v.tiles.length; i++) if (v.tiles[i] === t && !s.has(i)) { s.add(i); break; } }); S.swapSel = s; render(); break; }
     case 'swapok': { const v = myView(); const ts = [...S.swapSel].map(i => v.tiles[i]); if (g.swap(0, ts)) { S.swapSel = new Set(); after(); } else toast(T('要选同一门的3张牌')); break; }
     case 'que': if (g.setQue(0, +b.dataset.s)) after(); break;
     case 'zimo': if (g.hu(0)) { S.sel = -1; after(); } break;
     case 'gang': if (g.gang(0, +b.dataset.t)) { S.sel = -1; after(); } break;
-    case 'hint': { if (!myTurn()) break; const t = M.aiDiscard(g.hands[0], g.melds[0].length, g.mode, g.mode === 'xz' ? g.que[0] : null, g.visible()); const v = myView(); S.sel = v.tiles.lastIndexOf(t); render(); break; }
-    case 'discard': doDiscard(); break;
-    case 'claim': if (g.answer(0, b.dataset.c)) after(); break;
+    case 'hint': { if (!myTurn()) break; if (g.mode === 'lz') { const o = g.selfOpts(0); let t; if (o.ting.length) { let bn = -1; o.ting.forEach(x => { const h = g.hands[0].slice(); h.splice(h.indexOf(x), 1); const n = L.waits(h, g.meldN(0), g.O).length; if (n > bn) { bn = n; t = x; } }); } else t = L.aiDiscard(g.hands[0], g.meldN(0), g.O, g.visible()); S.sel = myView().tiles.lastIndexOf(t); render(); break; }
+      const t = M.aiDiscard(g.hands[0], g.melds[0].length, g.mode, g.mode === 'xz' ? g.que[0] : null, g.visible()); const v = myView(); S.sel = v.tiles.lastIndexOf(t); render(); break; }
+    case 'discard': if (b.dataset.drawn && g.drawn != null) { if (g.discard(0, g.drawn)) { S.sel = -1; after(); } break; } doDiscard(); break;
+    case 'claim': if (g.answer(0, b.dataset.c, +(b.dataset.k || 0))) after(); break;
     case 'fast': { clearTimeout(botT); let k = 0; while (g.phase !== 'over' && k++ < 5000) { if (!g.aiStep(BOTS)) break; } S.logN = g.log.length; after(); break; }
   }
 });
 function tapTile(i) {
   const g = S.game; if (!g) return;
+  if (g.phase === 'shuai' && !g.shuaiDone[0]) {
+    const t = myView().tiles[i]; if (L.SHUAI_OK.indexOf(t) < 0) { toast(T('甩牌：可以甩幺九和字牌，张数要是3的倍数')); return; }
+    if (S.swapSel.has(i)) S.swapSel.delete(i); else S.swapSel.add(i);
+    render(); return;
+  }
   if (g.phase === 'swap' && !g.swapSel[0]) {
     if (S.swapSel.has(i)) S.swapSel.delete(i);
     else { if (S.swapSel.size >= 3) S.swapSel.delete([...S.swapSel][0]); S.swapSel.add(i); }
     render(); return;
   }
   if (!myTurn()) return;
+  if (g.mode === 'lz' && g.ting[0] && i !== myView().drawnAt) { toast(T('报听以后只能打摸到的牌')); return; }
   if (S.sel === i) return doDiscard();
   S.sel = i; render();
 }

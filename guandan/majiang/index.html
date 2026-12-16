@@ -154,6 +154,15 @@ input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid rgba(25
 .ledg{max-height:150px;overflow:auto;font-size:12px;margin-top:6px;background:rgba(0,0,0,.2);border-radius:8px;padding:6px 8px}
 .ledg div{padding:1px 0}
 @media (orientation:landscape) and (max-height:500px){.tl.sm{--z:.44}.mjhand{min-height:54px;padding-top:6px}}
+/* 兰州：嘴子（飞）、报听、洗澡、甩牌、玩法设置 */
+.tl.fei::after{content:"飞";position:absolute;left:calc(1px*var(--z));top:calc(1px*var(--z));font-size:calc(9px*var(--z));line-height:1;background:#c62828;color:#fff;border-radius:3px;padding:1px 2px;font-weight:700}
+.tl.sm.fei::after{font-size:6px;padding:0 1px}
+.tl.dim{opacity:.45}
+.bdg.ting{background:#1f7a3a}.bdg.bath{background:#2f6fc0}
+.shp{display:flex;align-items:center;gap:2px;flex-wrap:wrap;font-size:11px;opacity:.85}
+.opt{margin:6px 0}.opt .ol{font-size:12px;opacity:.85;margin-bottom:3px}
+.opt .seg{display:flex;flex-wrap:wrap;gap:4px}.opt .seg button{padding:5px 9px;font-size:12px;min-height:0;flex:0 0 auto}
+.wins{margin:6px 0;font-size:13px}.wins div{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.08)}
 </style></head><body><div id="app"></div>
 <script>
 // 三种语言：中文（默认）、English、Português。词典以中文原文为键。
@@ -557,7 +566,68 @@ const W = {
   '点炮': ['Win on discard', 'Vitória no descarte', 'Pobeda na bačenu', 'Menang atas buangan'],
   '花猪': ['Flower pig', 'Porco florido', 'Cvetna svinja', 'Babi bunga'],
   '查叫': ['Not ready', 'Não pronto', 'Nije spreman', 'Belum sedia'],
-  '退杠钱': ['Kong points returned', 'Devolução de Kong', 'Vraćeni poeni Konga', 'Pulang mata Kong']
+  '退杠钱': ['Kong points returned', 'Devolução de Kong', 'Vraćeni poeni Konga', 'Pulang mata Kong'],
+  '136张 · 有风牌 · 规则可选': ['136 tiles · winds and dragons · rules you choose', '136 peças · ventos e dragões · regras à escolha', '136 pločica · vetrovi i zmajevi · pravila po izboru', '136 jubin · angin dan naga · peraturan boleh pilih'],
+  '按兰州麻将的常见规则做的。各地玩法不一样，下面的「玩法设置」9项都能改，打之前大家先说好。': ['Uses common Lanzhou rules. Groups play differently, so all 9 items under Rule settings can be changed. Agree on them before you play.', 'Usa as regras comuns de Lanzhou. Cada grupo joga de um jeito, então os 9 itens em Ajustes de regras podem ser mudados. Combinem antes de jogar.', 'Koristi uobičajena lanžouska pravila. Grupe igraju različito, pa se svih 9 stavki u Podešavanju pravila može menjati. Dogovorite se pre igre.', 'Guna peraturan biasa Lanzhou. Setiap kumpulan berbeza, jadi kesemua 9 perkara di Tetapan peraturan boleh ditukar. Setuju dahulu sebelum bermain.'],
+  '玩法设置': ['Rule settings', 'Ajustes de regras', 'Podešavanje pravila', 'Tetapan peraturan'],
+  '甩牌': ['Throw-out', 'Descarte inicial', 'Izbacivanje', 'Buang awal'],
+  '不甩牌': ['No throw-out', 'Sem descarte inicial', 'Bez izbacivanja', 'Tiada buang awal'],
+  '听牌': ['Ready hand', 'Mão pronta', 'Spremna ruka', 'Tangan sedia'],
+  '报听': ['Declare ready', 'Anunciar pronto', 'Najavi spremnost', 'Umum sedia'],
+  '悄悄胡': ['Silent win', 'Vitória silenciosa', 'Tiha pobeda', 'Menang senyap'],
+  '中发白': ['Three dragons', 'Três dragões', 'Tri zmaja', 'Tiga naga'],
+  '黑三风': ['Three winds', 'Três ventos', 'Tri vetra', 'Tiga angin'],
+  '开启': ['On', 'Ligado', 'Uključeno', 'Hidup'],
+  '将牌': ['Pair tiles', 'Peças do par', 'Pločice para', 'Jubin pasangan'],
+  '无将牌': ['Any pair', 'Qualquer par', 'Bilo koji par', 'Mana-mana pasangan'],
+  '一四七硬将': ['1-4-7 pair, required', 'Par 1-4-7, obrigatório', 'Par 1-4-7, obavezan', 'Pasangan 1-4-7, wajib'],
+  '一四七软将': ['1-4-7 pair, bonus', 'Par 1-4-7, bônus', 'Par 1-4-7, bonus', 'Pasangan 1-4-7, bonus'],
+  '二五八硬将': ['2-5-8 pair, required', 'Par 2-5-8, obrigatório', 'Par 2-5-8, obavezan', 'Pasangan 2-5-8, wajib'],
+  '二五八软将': ['2-5-8 pair, bonus', 'Par 2-5-8, bônus', 'Par 2-5-8, bonus', 'Pasangan 2-5-8, bonus'],
+  '三六九硬将': ['3-6-9 pair, required', 'Par 3-6-9, obrigatório', 'Par 3-6-9, obavezan', 'Pasangan 3-6-9, wajib'],
+  '三六九软将': ['3-6-9 pair, bonus', 'Par 3-6-9, bônus', 'Par 3-6-9, bonus', 'Pasangan 3-6-9, bonus'],
+  '嘴子（飞）': ['Wild tiles (Fei)', 'Coringas (Fei)', 'Džokeri (Fei)', 'Jubin liar (Fei)'],
+  '无嘴子': ['No wild tiles', 'Sem coringa', 'Bez džokera', 'Tiada jubin liar'],
+  '小鸡飞': ['Little chicken', 'Pintinho', 'Pile', 'Anak ayam'],
+  '鸡蛋双飞': ['Chicken and egg', 'Galinha e ovo', 'Kokoška i jaje', 'Ayam dan telur'],
+  '三幺飞': ['Three ones', 'Três uns', 'Tri jedinice', 'Tiga satu'],
+  '三九飞': ['Three nines', 'Três noves', 'Tri devetke', 'Tiga sembilan'],
+  '吃碰': ['Claims', 'Chamadas', 'Uzimanje', 'Tuntutan'],
+  '两报': ['Pong and Kong', 'Pong e Kong', 'Pong i Kong', 'Pong dan Kong'],
+  '三报': ['Chow, Pong, Kong', 'Chow, Pong, Kong', 'Chow, Pong, Kong', 'Chow, Pong, Kong'],
+  '门清': ['Closed hand', 'Mão fechada', 'Zatvorena ruka', 'Tangan tertutup'],
+  '胡牌': ['Ending', 'Fim', 'Kraj', 'Penamat'],
+  '胡一次': ['1 self-draw', '1 auto-compra', '1 samoizvlačenje', '1 ambil sendiri'],
+  '胡两次': ['2 self-draws', '2 auto-compras', '2 samoizvlačenja', '2 ambil sendiri'],
+  '胡到底': ['Play to the end', 'Até o fim', 'Do kraja', 'Hingga habis'],
+  '不能吃，能碰、能杠': ['No Chow; Pong and Kong allowed', 'Sem Chow; Pong e Kong valem', 'Bez Chow; Pong i Kong dozvoljeni', 'Tiada Chow; Pong dan Kong boleh'],
+  '能吃、能碰、能杠': ['Chow, Pong and Kong allowed', 'Chow, Pong e Kong valem', 'Chow, Pong i Kong dozvoljeni', 'Chow, Pong dan Kong boleh'],
+  '不能吃、不能碰、不能杠': ['No Chow, no Pong, no Kong', 'Sem Chow, Pong nem Kong', 'Bez Chow, Pong i Konga', 'Tiada Chow, Pong atau Kong'],
+  '有人自摸一次就结束': ['Ends at the first self-draw win', 'Termina na primeira vitória por auto-compra', 'Kraj na prvoj pobedi samoizvlačenjem', 'Tamat pada menang ambil sendiri pertama'],
+  '自摸两次就结束': ['Ends at the second self-draw win', 'Termina na segunda vitória por auto-compra', 'Kraj na drugoj pobedi samoizvlačenjem', 'Tamat pada menang ambil sendiri kedua'],
+  '一直打到牌摸完': ['Play until the wall runs out', 'Joga até acabar a muralha', 'Igra dok se zid ne potroši', 'Main sehingga dinding habis'],
+  '幺鸡（一条）当飞': ['1 Bamboo is wild', '1 de Bambu é coringa', '1 Bambus je džoker', '1 Buluh ialah liar'],
+  '幺鸡、一筒当飞': ['1 Bamboo and 1 Dot are wild', '1 de Bambu e 1 de Círculos são coringas', '1 Bambus i 1 Krug su džokeri', '1 Buluh dan 1 Bulatan ialah liar'],
+  '幺鸡、一万、一筒当飞': ['1 Bamboo, 1 Character, 1 Dot are wild', '1 de Bambu, 1 de Caracteres e 1 de Círculos são coringas', '1 Bambus, 1 Znak i 1 Krug su džokeri', '1 Buluh, 1 Aksara dan 1 Bulatan ialah liar'],
+  '九万、九条、九筒当飞': ['The three 9s are wild', 'Os três 9 são coringas', 'Tri devetke su džokeri', 'Tiga 9 ialah liar'],
+  '必须用这几张做将，胡了翻番': ['Your pair must be one of these; the win is doubled', 'O par tem que ser um destes; a vitória dobra', 'Par mora biti jedan od ovih; pobeda se duplira', 'Pasangan mesti salah satu ini; kemenangan digandakan'],
+  '用这几张做将就翻番': ['A pair of these doubles the win', 'Um par destes dobra a vitória', 'Par od ovih duplira pobedu', 'Pasangan daripada ini menggandakan kemenangan'],
+  '改了下一局生效。': ['Changes apply from the next game.', 'As mudanças valem a partir da próxima partida.', 'Izmene važe od sledeće partije.', 'Perubahan berkuat kuasa pada permainan seterusnya.'],
+  '已报听': ['Ready declared', 'Pronto anunciado', 'Najavio spremnost', 'Sudah umum sedia'],
+  '甩': ['Thrown', 'Descartado', 'Izbačeno', 'Dibuang'],
+  '甩牌：可以甩幺九和字牌，张数要是3的倍数': ['Throw-out: you may throw 1s, 9s, winds and dragons, in a multiple of 3', 'Descarte inicial: pode descartar 1, 9, ventos e dragões, em múltiplos de 3', 'Izbacivanje: možeš izbaciti 1, 9, vetrove i zmajeve, u broju deljivom sa 3', 'Buang awal: boleh buang 1, 9, angin dan naga, dalam gandaan 3'],
+  '不甩': ['Skip', 'Pular', 'Preskoči', 'Langkau'],
+  '甩这{0}张': ['Throw these {0}', 'Descartar estas {0}', 'Izbaci ovih {0}', 'Buang {0} ini'],
+  '等其他人甩牌…': ['Waiting for the others to throw out…', 'Esperando os outros descartarem…', 'Čeka se da ostali izbace…', 'Menunggu yang lain membuang…'],
+  '打出摸到的牌': ['Discard the drawn tile', 'Descartar a peça comprada', 'Baci izvučenu pločicu', 'Buang jubin yang diambil'],
+  '不报听，出牌': ['Discard without declaring', 'Descartar sem anunciar', 'Baci bez najave', 'Buang tanpa umum'],
+  '能报听了：选一张打出去就听牌': ['You can declare ready: pick a tile whose discard leaves you ready', 'Você pode anunciar pronto: escolha uma peça cujo descarte deixa a mão pronta', 'Možeš da najaviš spremnost: izaberi pločicu posle koje je ruka spremna', 'Anda boleh umum sedia: pilih jubin yang jika dibuang tangan menjadi sedia'],
+  '吃': ['Chow', 'Chow', 'Chow', 'Chow'],
+  '洗澡': ['Bath', 'Banho', 'Kupanje', 'Mandi'],
+  '荒庄：牌摸完了，没人胡': ['Dead hand: the wall ran out and nobody won', 'Mão morta: a muralha acabou e ninguém ganhou', 'Mrtva ruka: zid je potrošen i niko nije pobedio', 'Tangan mati: dinding habis dan tiada yang menang'],
+  '牌摸完了，这局结束': ['The wall ran out, the game is over', 'A muralha acabou, a partida terminou', 'Zid je potrošen, partija je gotova', 'Dinding habis, permainan tamat'],
+  '现在甩牌没好处，建议不甩': ['Throwing out does not help this hand, so skipping is better', 'Descartar não ajuda esta mão, melhor pular', 'Izbacivanje ne pomaže ovoj ruci, bolje preskoči', 'Membuang tidak membantu tangan ini, lebih baik langkau'],
+  '报听以后只能打摸到的牌': ['After declaring ready you can only discard the tile you drew', 'Depois de anunciar pronto só pode descartar a peça comprada', 'Posle najave možeš baciti samo izvučenu pločicu', 'Selepas umum sedia anda hanya boleh buang jubin yang diambil'],
 };
 for (const k in W) {
   G.I18N.D[k] = [W[k][0], W[k][1]];
@@ -571,7 +641,7 @@ const X = {
   suits: '1m 5m 9m', bam: '1s 5s 9s', dot: '1p 5p 9p', winds: 'E S W N', drag: 'Z F B',
   win: '1m 2m 3m 4s 4s 4s 6p 7p 8p 2p 3p 4p 9m 9m', seq: '3m 4m 5m', tri: '7s 7s 7s', pair: '9p 9p',
   qd: '1m 1m 3m 3m 5s 5s 7s 7s 2p 2p 6p 6p 9p 9p',
-  lzwin: '1m 2m 3m E S W Z F B 6p 7p 8p 5s 5s', hei: 'E S N', zfb: 'Z F B'
+  lzwin: '1m 2m 3m E S W Z F B 6p 7p 8p 5s 5s', hei: 'E S N', zfb: 'Z F B', sh: '1m 9s N', jhei: '1s E S'
 };
 const XZ = {
  zh: [
@@ -642,54 +712,69 @@ const XZ = {
 };
 const LZ = {
  zh: [
-  { t: '兰州麻将是什么', p: ['甘肃兰州一带的打法。4个人打，136张牌：万、条、筒各1到9，加上东南西北、中发白，每张都有4张。', '谁先胡牌谁赢，一家胡了这局就结束。'] },
+  { t: '兰州麻将是什么', p: ['甘肃兰州一带的打法。4个人打，136张牌：万、条、筒各1到9，加上东南西北、中发白，每种4张。', '兰州各家玩法不一样。首页「玩法设置」有9项可以选，打之前大家先说好。这个教程按默认设置讲，每页会说哪里可以改。'] },
   { t: '认牌', p: ['万、条、筒的认法和血战到底一样。', '风牌：东、南、西、北。', '箭牌：中（红字）、发（绿字）、白（一个空方框）。'], ex: [{ c: X.suits, cap: '万子' }, { c: X.bam, cap: '条子' }, { c: X.dot, cap: '筒子' }, { c: X.winds, cap: '东南西北' }, { c: X.drag, cap: '中、发、白' }] },
-  { t: '胡牌的样子', p: ['和别的麻将一样：4组面子加1对将。面子是顺子（同一门连着三张）或刻子（三张一样）。', '兰州特别的地方：任意三张不一样的风牌（比如东南北）算一组，叫「黑三风」；中发白三张也算一组。'], ex: [{ c: X.hei, cap: '黑三风：三张不同的风牌' }, { c: X.zfb, cap: '中发白' }, { c: X.lzwin, cap: '胡：顺子、黑三风、中发白、顺子，加一对将' }] },
-  { t: '七对', p: ['7个对子也能胡，叫「七对」。'], ex: [{ c: X.qd, cap: '七对' }] },
-  { t: '摸牌、打牌、碰、杠', p: ['轮到你：先摸一张，再打一张。点一张牌它会跳起来，再点一次就打出去。', '只能碰和杠，不能吃。别人打的牌你有两张一样的可以碰，有三张一样的可以杠。自己摸到4张一样的可以暗杠。'] },
-  { t: '胡牌', p: ['自摸或者点炮都能胡。', '一张牌有几个人都能胡时，只算离打牌的人最近的那一家（按出牌顺序）。', '有人胡了，这局就结束，马上算分。'] },
-  { t: '各地规则不一样', p: ['兰州麻将各家玩法差别很大：有的地方可以吃牌；有的有「飞」（赖子，可以当任何牌用）；有的要先「报听」才能胡；杠的算分也不一样。', '这个 App 用的是最常见的简单版：不能吃，没有飞，不用报听，杠不另算分。'] },
-  { t: '最后一步：怎么算分', p: ['底分是1分。每有一组黑三风或中发白，分数翻一倍；七对也翻一倍。', '自摸：另外三家每家付 2×倍数。点炮：打出这张牌的人一个人付 3×倍数。', '例子：手里有两组风牌（翻两倍，×4），自摸，另外三家每家付8分。', '首页「记分结算」里可以填每分算多少钱。App 只记分，不收钱、不转钱。'] }
+  { t: '胡牌的样子', p: ['4组面子加1对将。面子是顺子（同一门连着三张）或刻子（三张一样）。', '兰州特别的地方：任意三张不一样的风牌（比如东南北）算一组，叫「黑三风」；中发白三张也算一组。每有一组，分数翻一倍。这两样在设置里都能关掉。'], ex: [{ c: X.hei, cap: '黑三风：三张不同的风牌' }, { c: X.zfb, cap: '中发白' }, { c: X.lzwin, cap: '胡：顺子、黑三风、中发白、顺子，加一对将' }] },
+  { t: '七对', p: ['7个对子也能胡，叫「七对」，分数翻一倍。设置里可以关掉。'], ex: [{ c: X.qd, cap: '七对' }] },
+  { t: '甩牌', p: ['开局每人先拿13张，然后甩牌：可以把不要的一万、九万、一条、九条、一筒、九筒和字牌甩出去，张数必须是3的倍数，也可以不甩。', '甩掉的每3张算你已经有了一组面子，所以手里少3张也能胡。大家甩完，庄家摸牌、出牌。', '设置里选「不甩牌」就没有这一步。'], ex: [{ c: X.sh, cap: '能甩的牌：幺九和字牌，3张一组' }] },
+  { t: '摸牌、打牌、吃碰杠', p: ['轮到你：先摸一张，再打一张。点一张牌它会跳起来，再点一次就打出去。', '默认是「两报」：不能吃，能碰、能杠。设置里选「三报」可以吃上家打的牌；选「门清」就不能吃、不能碰、不能杠。', '杠了以后补摸一张。杠不另算分。'] },
+  { t: '报听', p: ['默认要先「报听」才能胡。打出一张后手里就听牌了，可以选那张牌点「报听」。', '报听以后：手牌不能再动，只能打摸到的牌；不能吃、不能碰、不能明杠，暗杠和续杠只在不改变听的牌时可以；你打的牌别人不能胡，报听时打的那一张除外；你刚打出的牌，这一圈别人再打同样的，你不能胡。', '设置里选「悄悄胡」就不用报听，听牌了直接胡。'] },
+  { t: '洗澡', p: ['能报听的时候点了「不报听，出牌」，打出去的又是能听的牌，就进入「洗澡」。', '洗澡时不能用刚摸到的那张牌报听，要打手里别的牌才能报听。', '吃、碰、杠，或者打出一张不是刚摸到的牌，就出洗澡。'] },
+  { t: '将牌和嘴子（飞）', p: ['将牌（默认无）：可选一四七、二五八、三六九。硬将：必须用这几张做将，胡了翻番，而且不能单调将（只听那张将牌）。软将：用这几张做将就翻番。', '嘴子（默认无）：选了以后，飞牌可以顶替一张字牌去凑黑三风或中发白，一组最多一张；别的时候就是普通牌。小鸡飞：幺鸡（一条）。鸡蛋双飞：幺鸡和一筒。三幺飞：幺鸡、一万、一筒。三九飞：九万、九条、九筒。牌上有红色「飞」字。'], ex: [{ c: X.jhei, cap: '小鸡飞：幺鸡顶一张风牌，算一组黑三风' }] },
+  { t: '胡牌和结束', p: ['自摸或点炮都能胡。没有一炮多响：几家都能胡时，离打牌的人最近的那家胡（截胡）。点炮胡了以后，打牌的人的下家接着摸牌。', '结束（默认「胡一次」）：有人自摸一次就结束，点炮胡了照样算分，接着打。「胡两次」：自摸两次结束。「胡到底」：一直打到牌摸完。牌摸完还没结束叫「荒庄」。', '庄家：第一局随机。胡一次时，庄家自摸或荒庄就连庄，否则下家当庄；胡两次、胡到底每局换庄。'] },
+  { t: '最后一步：怎么算分', p: ['底分1分。每一个「翻番」分数×2：每组中发白、每组黑三风、七对、将牌（硬将总是翻，软将用对了才翻）。有几个翻番就乘几次2。', '自摸：另外三家每家付 2×倍数。点炮：打这张牌的人一个人付 3×倍数。杠不算分，荒庄不算分。', '例子：一组黑三风加一组中发白，×4。自摸：三家每家付8分，一共赢24分。点炮：放炮的人付12分。', '首页「记分结算」里可以填每分算多少钱。App 只记分，不收钱、不转钱。'] }
  ],
  en: [
-  { t: 'What is Lanzhou Mahjong', p: ['The way it is played around Lanzhou in Gansu. 4 players, 136 tiles: Characters, Bamboo and Dots 1 to 9, plus the four winds and three dragons, four of each.', 'The first player to win takes the round, and the round ends right there.'] },
+  { t: 'What is Lanzhou Mahjong', p: ['The way it is played around Lanzhou in Gansu. 4 players, 136 tiles: Characters, Bamboo and Dots 1 to 9, plus the four winds and three dragons, four of each.', 'Groups in Lanzhou play differently. Rule settings on the home page has 9 items you can choose; agree on them before you play. This tutorial follows the default settings and says on each page what you can change.'] },
   { t: 'Know the tiles', p: ['Characters, Bamboo and Dots look the same as in Bloody Battle.', 'Winds: East 东, South 南, West 西, North 北.', 'Dragons: Red 中, Green 发, White 白 (an empty frame).'], ex: [{ c: X.suits, cap: 'Characters' }, { c: X.bam, cap: 'Bamboo' }, { c: X.dot, cap: 'Dots' }, { c: X.winds, cap: 'East, South, West, North' }, { c: X.drag, cap: 'Red, Green, White' }] },
-  { t: 'What a winning hand looks like', p: ['As in other mahjong: 4 sets plus 1 pair. A set is a run (three in a row in one suit) or three of a kind.', 'Special in Lanzhou: any three different winds (like East, South, North) count as a set, and so do Red, Green and White together.'], ex: [{ c: X.hei, cap: 'Three different winds' }, { c: X.zfb, cap: 'Red, Green, White' }, { c: X.lzwin, cap: 'Win: run, winds, dragons, run, plus a pair' }] },
-  { t: 'Seven pairs', p: ['Seven pairs is also a win.'], ex: [{ c: X.qd, cap: 'Seven pairs' }] },
-  { t: 'Draw, discard, Pong, Kong', p: ['On your turn you draw one tile, then discard one. Tap a tile to lift it, tap it again to discard it.', 'Only Pong and Kong, no Chow. Two matching tiles let you Pong a discard, three let you Kong it. Four you drew yourself make a concealed Kong.'] },
-  { t: 'Winning', p: ['You can win by self-draw or on a discard.', 'If several players could win on the same discard, only the one closest in turn order after the discarder wins.', 'As soon as someone wins, the round ends and is scored.'] },
-  { t: 'Local rules differ', p: ['Lanzhou groups play this very differently. Some allow Chow, some use wild tiles, some require you to declare ready before you can win, and Kong scoring varies.', 'This app uses the most common simple version: no Chow, no wild tiles, no declaring ready, no extra points for Kongs.'] },
-  { t: 'Last step: scoring', p: ['The base is 1 point. Each set of three winds or of the three dragons doubles it. Seven pairs also doubles it.', 'Self-draw: each of the other three pays 2 × the multiplier. Win on discard: the discarder alone pays 3 × the multiplier.', 'Example: two wind sets (doubled twice, ×4) and a self-draw: each of the other three pays 8.', 'Set how much a point is worth under Score tally on the home page. The app only keeps score. It never takes or sends money.'] }
+  { t: 'What a winning hand looks like', p: ['4 sets plus 1 pair. A set is a run (three in a row in one suit) or three of a kind.', 'Special in Lanzhou: any three different winds (like East, South, North) count as a set, and so do Red, Green and White together. Each such set doubles the score. Both can be turned off in the settings.'], ex: [{ c: X.hei, cap: 'Three different winds' }, { c: X.zfb, cap: 'Red, Green, White' }, { c: X.lzwin, cap: 'Win: run, winds, dragons, run, plus a pair' }] },
+  { t: 'Seven pairs', p: ['Seven pairs also wins and doubles the score. It can be turned off in the settings.'], ex: [{ c: X.qd, cap: 'Seven pairs' }] },
+  { t: 'Throw-out', p: ['Everyone first gets 13 tiles, then may throw out unwanted 1s and 9s of each suit and honor tiles, in a multiple of 3. You may also throw nothing.', 'Every 3 thrown tiles count as a set you already have, so you can win with 3 fewer tiles in hand. Once everyone is done, the dealer draws and discards.', 'Choose No throw-out in the settings to skip this step.'], ex: [{ c: X.sh, cap: 'Tiles you may throw: 1s, 9s and honors, 3 at a time' }] },
+  { t: 'Draw, discard, Chow, Pong, Kong', p: ['On your turn, draw one and discard one. Tap a tile to lift it, tap again to discard.', 'The default is Pong and Kong: no Chow. Choose Chow, Pong, Kong in the settings to Chow the discard of the player before you; Closed hand allows no Chow, Pong or Kong.', 'After a Kong you draw a replacement. Kongs score nothing extra.'] },
+  { t: 'Declare ready', p: ['By default you must declare ready before you can win. When a discard leaves your hand ready, select that tile and tap Declare ready.', 'After declaring: your hand is fixed and you can only discard the tile you draw; no Chow, Pong or open Kong, and a concealed or added Kong only if it keeps the same waits; others cannot win on your discards, except the one you declared with; if someone discards the same tile you just discarded, you cannot win on it this round.', 'Choose Silent win in the settings to win without declaring.'] },
+  { t: 'Bath', p: ['If you could declare ready but tap Discard without declaring, and the tile you discard is one that would have left you ready, you go into Bath.', 'In Bath you cannot declare ready by discarding the tile you just drew; you have to discard another tile from your hand to declare.', 'A Chow, Pong or Kong, or discarding a tile other than the one you just drew, ends the Bath.'] },
+  { t: 'Pair tiles and wild tiles (Fei)', p: ['Pair tiles (default: any pair): choose 1-4-7, 2-5-8 or 3-6-9. Required: your pair must be one of them, the win is doubled, and you cannot win waiting only on the pair tile. Bonus: a pair of them doubles the win.', 'Wild tiles (default: none): a wild tile can stand in for one honor tile to make three winds or three dragons, at most one per set; otherwise it is a normal tile. Little chicken: 1 Bamboo. Chicken and egg: 1 Bamboo and 1 Dot. Three ones: 1 Bamboo, 1 Character, 1 Dot. Three nines: the three 9s. Wild tiles show a red 飞 mark.'], ex: [{ c: X.jhei, cap: 'Little chicken: 1 Bamboo stands in for a wind, making three winds' }] },
+  { t: 'Winning and the end of a game', p: ['Win by self-draw or on a discard. Only one player can win on a discard: the one nearest after the discarder. After a win on a discard, the player after the discarder draws next.', 'Ending (default 1 self-draw): the game ends at the first self-draw win; a win on a discard still scores and play goes on. 2 self-draws: ends at the second. Play to the end: until the wall runs out. A game that ends with the wall empty is a dead hand.', 'Dealer: random in the first game. With 1 self-draw, the dealer stays after winning by self-draw or a dead hand, otherwise the next player deals. With the other two endings the dealer moves every game.'] },
+  { t: 'Last step: scoring', p: ['The base is 1 point. Each doubling multiplies it by 2: each three-dragon set, each three-wind set, Seven pairs, and pair tiles (always with Required, only when used with Bonus). Several doublings multiply together.', 'Self-draw: each of the other three pays 2 × the multiplier. Win on a discard: the discarder alone pays 3 × the multiplier. Kongs and dead hands score nothing.', 'Example: one three-wind set and one three-dragon set, ×4. Self-draw: each of the other three pays 8, 24 in total. On a discard: the discarder pays 12.', 'Set how much a point is worth under Scoring on the home page. The app only keeps scores; it takes and moves no money.'] }
  ],
  pt: [
-  { t: 'O que é o Mahjong de Lanzhou', p: ['O jeito de jogar da região de Lanzhou, em Gansu. 4 jogadores, 136 peças: Caracteres, Bambu e Círculos de 1 a 9, mais os quatro ventos e os três dragões, quatro de cada.', 'Quem ganhar primeiro leva a rodada, e ela termina ali.'] },
+  { t: 'O que é o Mahjong de Lanzhou', p: ['O jeito de jogar da região de Lanzhou, em Gansu. 4 jogadores, 136 peças: Caracteres, Bambu e Círculos de 1 a 9, mais os quatro ventos e os três dragões, quatro de cada.', 'Cada grupo de Lanzhou joga de um jeito. Ajustes de regras, na página inicial, tem 9 itens para escolher; combinem antes de jogar. Este tutorial segue os ajustes padrão e diz em cada página o que dá para mudar.'] },
   { t: 'Conheça as peças', p: ['Caracteres, Bambu e Círculos são iguais aos da Batalha Sangrenta.', 'Ventos: Leste 东, Sul 南, Oeste 西, Norte 北.', 'Dragões: Vermelho 中, Verde 发, Branco 白 (moldura vazia).'], ex: [{ c: X.suits, cap: 'Caracteres' }, { c: X.bam, cap: 'Bambu' }, { c: X.dot, cap: 'Círculos' }, { c: X.winds, cap: 'Leste, Sul, Oeste, Norte' }, { c: X.drag, cap: 'Vermelho, Verde, Branco' }] },
-  { t: 'Como é uma mão vencedora', p: ['Como em outros mahjongs: 4 grupos e 1 par. Grupo é uma sequência ou uma trinca igual.', 'Especial de Lanzhou: três ventos diferentes quaisquer contam como grupo, e os três dragões juntos também.'], ex: [{ c: X.hei, cap: 'Três ventos diferentes' }, { c: X.zfb, cap: 'Vermelho, Verde, Branco' }, { c: X.lzwin, cap: 'Vitória: sequência, ventos, dragões, sequência e um par' }] },
-  { t: 'Sete pares', p: ['Sete pares também é vitória.'], ex: [{ c: X.qd, cap: 'Sete pares' }] },
-  { t: 'Comprar, descartar, Pong, Kong', p: ['Na sua vez, compre uma peça e descarte uma. Toque para levantar e toque de novo para descartar.', 'Só Pong e Kong, sem Chow. Duas iguais permitem Pong num descarte, três permitem Kong. Quatro compradas por você fazem um Kong escondido.'] },
-  { t: 'Ganhar', p: ['Pode ganhar por auto-compra ou no descarte.', 'Se vários puderem ganhar no mesmo descarte, só ganha o mais próximo na ordem depois de quem descartou.', 'Assim que alguém ganha, a rodada termina e é pontuada.'] },
-  { t: 'As regras locais variam', p: ['Cada grupo de Lanzhou joga de um jeito. Alguns permitem Chow, alguns usam peças coringa, alguns exigem anunciar que está pronto, e o Kong pontua diferente.', 'Este app usa a versão simples mais comum: sem Chow, sem coringa, sem anúncio, sem pontos extras por Kong.'] },
-  { t: 'Último passo: pontuação', p: ['A base é 1 ponto. Cada grupo de três ventos ou dos três dragões dobra. Sete pares também dobra.', 'Auto-compra: cada um dos outros três paga 2 × o multiplicador. Vitória no descarte: só quem descartou paga 3 × o multiplicador.', 'Exemplo: dois grupos de ventos (×4) e auto-compra: cada um dos outros três paga 8.', 'Defina o valor do ponto em Placar na página inicial. O app só marca pontos. Não recebe nem envia dinheiro.'] }
+  { t: 'Como é uma mão vencedora', p: ['4 grupos e 1 par. Grupo é uma sequência (três seguidas do mesmo naipe) ou uma trinca igual.', 'Especial de Lanzhou: três ventos diferentes quaisquer contam como grupo, e os três dragões juntos também. Cada um desses grupos dobra a pontuação. Os dois podem ser desligados nos ajustes.'], ex: [{ c: X.hei, cap: 'Três ventos diferentes' }, { c: X.zfb, cap: 'Vermelho, Verde, Branco' }, { c: X.lzwin, cap: 'Vitória: sequência, ventos, dragões, sequência e um par' }] },
+  { t: 'Sete pares', p: ['Sete pares também é vitória e dobra a pontuação. Pode ser desligado nos ajustes.'], ex: [{ c: X.qd, cap: 'Sete pares' }] },
+  { t: 'Descarte inicial', p: ['Cada um recebe 13 peças e depois pode descartar os 1 e 9 de cada naipe e as peças de honra que não quer, em múltiplos de 3. Também pode não descartar nada.', 'Cada 3 peças descartadas contam como um grupo que você já tem, então dá para ganhar com 3 peças a menos na mão. Quando todos terminam, quem dá as cartas compra e descarta.', 'Escolha Sem descarte inicial nos ajustes para pular esta etapa.'], ex: [{ c: X.sh, cap: 'Peças que pode descartar: 1, 9 e honras, de 3 em 3' }] },
+  { t: 'Comprar, descartar, Chow, Pong, Kong', p: ['Na sua vez, compre uma peça e descarte uma. Toque para levantar e toque de novo para descartar.', 'O padrão é Pong e Kong: sem Chow. Escolha Chow, Pong, Kong nos ajustes para fazer Chow com o descarte de quem joga antes de você; Mão fechada não permite Chow, Pong nem Kong.', 'Depois de um Kong você compra uma peça extra. Kong não vale pontos extras.'] },
+  { t: 'Anunciar pronto', p: ['No padrão você precisa anunciar pronto antes de ganhar. Quando um descarte deixa sua mão pronta, escolha essa peça e toque em Anunciar pronto.', 'Depois de anunciar: a mão fica fixa e você só descarta a peça que comprar; sem Chow, Pong ou Kong aberto, e Kong escondido ou somado só se não mudar as esperas; os outros não ganham com seus descartes, exceto aquele com que anunciou; se alguém descartar a mesma peça que você acabou de descartar, você não ganha com ela nesta volta.', 'Escolha Vitória silenciosa nos ajustes para ganhar sem anunciar.'] },
+  { t: 'Banho', p: ['Se você podia anunciar pronto mas tocou em Descartar sem anunciar, e a peça descartada é uma que deixaria a mão pronta, você entra em Banho.', 'No Banho você não pode anunciar descartando a peça que acabou de comprar; tem que descartar outra peça da mão para anunciar.', 'Um Chow, Pong ou Kong, ou descartar uma peça que não é a recém-comprada, encerra o Banho.'] },
+  { t: 'Peças do par e coringas (Fei)', p: ['Peças do par (padrão: qualquer par): escolha 1-4-7, 2-5-8 ou 3-6-9. Obrigatório: o par tem que ser uma delas, a vitória dobra, e não vale ganhar esperando só a peça do par. Bônus: um par delas dobra a vitória.', 'Coringas (padrão: nenhum): o coringa pode substituir uma peça de honra para formar três ventos ou três dragões, no máximo um por grupo; fora isso é peça normal. Pintinho: 1 de Bambu. Galinha e ovo: 1 de Bambu e 1 de Círculos. Três uns: 1 de Bambu, 1 de Caracteres, 1 de Círculos. Três noves: os três 9. Coringas têm a marca vermelha 飞.'], ex: [{ c: X.jhei, cap: 'Pintinho: o 1 de Bambu substitui um vento e forma três ventos' }] },
+  { t: 'Vitória e fim da partida', p: ['Ganhe por auto-compra ou no descarte. Só um ganha no mesmo descarte: o mais próximo depois de quem descartou. Depois de uma vitória no descarte, quem vem depois de quem descartou compra.', 'Fim (padrão 1 auto-compra): a partida termina na primeira vitória por auto-compra; vitória no descarte pontua e o jogo segue. 2 auto-compras: termina na segunda. Até o fim: até a muralha acabar. Se a muralha acaba antes, é mão morta.', 'Quem dá as cartas: sorteado na primeira partida. Com 1 auto-compra, continua se ganhar por auto-compra ou houver mão morta, senão passa ao próximo. Nos outros dois modos passa a cada partida.'] },
+  { t: 'Último passo: pontuação', p: ['A base é 1 ponto. Cada dobra multiplica por 2: cada grupo de três dragões, cada grupo de três ventos, Sete pares e peças do par (sempre no Obrigatório, só se usadas no Bônus). Várias dobras se multiplicam.', 'Auto-compra: cada um dos outros três paga 2 × o multiplicador. Vitória no descarte: só quem descartou paga 3 × o multiplicador. Kong e mão morta não pontuam.', 'Exemplo: um grupo de três ventos e um de três dragões, ×4. Auto-compra: cada um dos outros três paga 8, 24 no total. No descarte: quem descartou paga 12.', 'Defina o valor do ponto em Placar, na página inicial. O app só marca pontos; não cobra nem transfere dinheiro.'] }
  ],
  sr: [
-  { t: 'Šta je Lanžou mahjong', p: ['Način igre iz okoline Lanžoua u Gansuu. 4 igrača, 136 pločica: Znakovi, Bambus i Krugovi od 1 do 9, plus četiri vetra i tri zmaja, po četiri.', 'Ko prvi pobedi, uzima rundu, i runda se tu završava.'] },
+  { t: 'Šta je Lanžou mahjong', p: ['Način igre iz okoline Lanžoua u Gansuu. 4 igrača, 136 pločica: Znakovi, Bambus i Krugovi od 1 do 9, plus četiri vetra i tri zmaja, po četiri.', 'Grupe u Lanžouu igraju različito. Podešavanje pravila na početnoj strani ima 9 stavki za izbor; dogovorite se pre igre. Uputstvo prati podrazumevana podešavanja i na svakoj strani kaže šta može da se promeni.'] },
   { t: 'Upoznaj pločice', p: ['Znakovi, Bambus i Krugovi su isti kao u Krvavoj bici.', 'Vetrovi: Istok 东, Jug 南, Zapad 西, Sever 北.', 'Zmajevi: Crveni 中, Zeleni 发, Beli 白 (prazan okvir).'], ex: [{ c: X.suits, cap: 'Znakovi' }, { c: X.bam, cap: 'Bambus' }, { c: X.dot, cap: 'Krugovi' }, { c: X.winds, cap: 'Istok, Jug, Zapad, Sever' }, { c: X.drag, cap: 'Crveni, Zeleni, Beli' }] },
-  { t: 'Kako izgleda dobitna ruka', p: ['Kao u drugim mahjonzima: 4 grupe i 1 par. Grupa je niz ili tri iste.', 'Posebno u Lanžouu: bilo koja tri različita vetra čine grupu, a i tri zmaja zajedno.'], ex: [{ c: X.hei, cap: 'Tri različita vetra' }, { c: X.zfb, cap: 'Crveni, Zeleni, Beli' }, { c: X.lzwin, cap: 'Pobeda: niz, vetrovi, zmajevi, niz i par' }] },
-  { t: 'Sedam parova', p: ['Sedam parova je takođe pobeda.'], ex: [{ c: X.qd, cap: 'Sedam parova' }] },
-  { t: 'Vuci, baci, Pong, Kong', p: ['Na svom potezu vučeš jednu i bacaš jednu. Dodirni da podigneš, dodirni opet da baciš.', 'Samo Pong i Kong, bez Chow. Dve iste ti daju Pong na bačenu, tri Kong. Četiri koje sam izvučeš su skriveni Kong.'] },
-  { t: 'Pobeda', p: ['Možeš da pobediš kad sam izvučeš ili na bačenu pločicu.', 'Ako više igrača može da pobedi na istu bačenu, pobeđuje samo najbliži po redu posle onog ko je bacio.', 'Čim neko pobedi, runda se završava i boduje.'] },
-  { t: 'Lokalna pravila se razlikuju', p: ['Grupe u Lanžouu igraju vrlo različito. Neke dozvoljavaju Chow, neke koriste džokere, neke traže da najaviš spremnost, a Kong se boduje različito.', 'Aplikacija koristi najčešću jednostavnu verziju: bez Chow, bez džokera, bez najave, bez dodatnih poena za Kong.'] },
-  { t: 'Poslednji korak: bodovanje', p: ['Osnova je 1 poen. Svaka grupa od tri vetra ili tri zmaja ga duplira. Sedam parova takođe duplira.', 'Sam izvučeš: svaki od ostale trojice plaća 2 × množilac. Pobeda na bačenu: plaća samo onaj ko je bacio, 3 × množilac.', 'Primer: dve grupe vetrova (×4) i sam izvučeš: svaki od ostale trojice plaća 8.', 'Vrednost poena podesi pod Bodovanje na početnoj strani. Aplikacija samo vodi bodove. Ne prima i ne šalje novac.'] }
+  { t: 'Kako izgleda dobitna ruka', p: ['4 grupe i 1 par. Grupa je niz (tri zaredom iste boje) ili tri iste.', 'Posebno u Lanžouu: bilo koja tri različita vetra čine grupu, a i tri zmaja zajedno. Svaka takva grupa duplira poene. Obe mogu da se isključe u podešavanjima.'], ex: [{ c: X.hei, cap: 'Tri različita vetra' }, { c: X.zfb, cap: 'Crveni, Zeleni, Beli' }, { c: X.lzwin, cap: 'Pobeda: niz, vetrovi, zmajevi, niz i par' }] },
+  { t: 'Sedam parova', p: ['Sedam parova je takođe pobeda i duplira poene. Može da se isključi u podešavanjima.'], ex: [{ c: X.qd, cap: 'Sedam parova' }] },
+  { t: 'Izbacivanje', p: ['Svako prvo dobije 13 pločica, pa može da izbaci nepotrebne 1 i 9 svake boje i počasne pločice, u broju deljivom sa 3. Može i da ne izbaci ništa.', 'Svake 3 izbačene pločice računaju se kao grupa koju već imaš, pa možeš da pobediš sa 3 pločice manje u ruci. Kad svi završe, delilac vuče i baca.', 'Izaberi Bez izbacivanja u podešavanjima da preskočiš ovaj korak.'], ex: [{ c: X.sh, cap: 'Pločice koje možeš izbaciti: 1, 9 i počasne, po 3' }] },
+  { t: 'Vuci, baci, Chow, Pong, Kong', p: ['Na svom potezu vučeš jednu i bacaš jednu. Dodirni da podigneš, dodirni opet da baciš.', 'Podrazumevano je Pong i Kong: bez Chow. Izaberi Chow, Pong, Kong u podešavanjima da uzimaš Chow od igrača pre tebe; Zatvorena ruka ne dozvoljava Chow, Pong ni Kong.', 'Posle Konga vučeš zamensku pločicu. Kong ne donosi dodatne poene.'] },
+  { t: 'Najavi spremnost', p: ['Podrazumevano moraš da najaviš spremnost pre nego što pobediš. Kad posle bacanja ruka postaje spremna, izaberi tu pločicu i dodirni Najavi spremnost.', 'Posle najave: ruka je zaključana i bacaš samo pločicu koju izvučeš; nema Chow, Pong ni otvorenog Konga, a skriveni ili dodati Kong samo ako ne menja čekanja; drugi ne mogu da pobede na tvoje bačene, osim one kojom si najavio; ako neko baci istu pločicu koju si upravo bacio, ne možeš da pobediš na nju u ovom krugu.', 'Izaberi Tiha pobeda u podešavanjima da pobeđuješ bez najave.'] },
+  { t: 'Kupanje', p: ['Ako si mogao da najaviš spremnost ali si dodirnuo Baci bez najave, a bačena pločica je ona posle koje bi ruka bila spremna, ulaziš u Kupanje.', 'U Kupanju ne možeš da najaviš bacajući upravo izvučenu pločicu; moraš da baciš neku drugu iz ruke da bi najavio.', 'Chow, Pong ili Kong, ili bacanje pločice koja nije upravo izvučena, završava Kupanje.'] },
+  { t: 'Pločice para i džokeri (Fei)', p: ['Pločice para (podrazumevano: bilo koji par): izaberi 1-4-7, 2-5-8 ili 3-6-9. Obavezan: par mora biti jedna od njih, pobeda se duplira, i ne možeš da pobediš čekajući samo pločicu para. Bonus: par od njih duplira pobedu.', 'Džokeri (podrazumevano: nema): džoker može da zameni jednu počasnu pločicu da bi se napravila tri vetra ili tri zmaja, najviše jedan po grupi; inače je obična pločica. Pile: 1 Bambus. Kokoška i jaje: 1 Bambus i 1 Krug. Tri jedinice: 1 Bambus, 1 Znak, 1 Krug. Tri devetke: tri 9. Džokeri imaju crvenu oznaku 飞.'], ex: [{ c: X.jhei, cap: 'Pile: 1 Bambus menja jedan vetar i pravi tri vetra' }] },
+  { t: 'Pobeda i kraj partije', p: ['Pobeđuješ kad sam izvučeš ili na bačenu pločicu. Na istu bačenu može da pobedi samo jedan: najbliži posle onog ko je bacio. Posle pobede na bačenu, vuče igrač posle onog ko je bacio.', 'Kraj (podrazumevano 1 samoizvlačenje): partija se završava na prvoj pobedi samoizvlačenjem; pobeda na bačenu se boduje i igra ide dalje. 2 samoizvlačenja: kraj na drugoj. Do kraja: dok se zid ne potroši. Ako se zid potroši pre toga, to je mrtva ruka.', 'Delilac: nasumično u prvoj partiji. Kod 1 samoizvlačenja ostaje ako pobedi samoizvlačenjem ili bude mrtva ruka, inače deli sledeći. U druga dva načina menja se svake partije.'] },
+  { t: 'Poslednji korak: bodovanje', p: ['Osnova je 1 poen. Svako dupliranje množi sa 2: svaka grupa tri zmaja, svaka grupa tri vetra, Sedam parova i pločice para (uvek kod Obaveznog, kod Bonusa samo kad se iskoriste). Više dupliranja se množi.', 'Sam izvučeš: svaki od ostale trojice plaća 2 × množilac. Pobeda na bačenu: plaća samo onaj ko je bacio, 3 × množilac. Kong i mrtva ruka ne donose poene.', 'Primer: jedna grupa tri vetra i jedna tri zmaja, ×4. Samoizvlačenje: svaki od ostale trojice plaća 8, ukupno 24. Na bačenu: onaj ko je bacio plaća 12.', 'Vrednost poena podesi pod Bodovanje na početnoj strani. Aplikacija samo vodi poene; ne naplaćuje i ne prenosi novac.'] }
  ],
  ms: [
-  { t: 'Apa itu Mahjong Lanzhou', p: ['Cara bermain di sekitar Lanzhou, Gansu. 4 pemain, 136 jubin: Aksara, Buluh dan Bulatan 1 hingga 9, serta empat angin dan tiga naga, empat setiap satu.', 'Pemain pertama yang menang memenangi pusingan, dan pusingan tamat di situ.'] },
+  { t: 'Apa itu Mahjong Lanzhou', p: ['Cara bermain di sekitar Lanzhou, Gansu. 4 pemain, 136 jubin: Aksara, Buluh dan Bulatan 1 hingga 9, serta empat angin dan tiga naga, empat setiap satu.', 'Kumpulan di Lanzhou bermain berbeza. Tetapan peraturan di laman utama ada 9 perkara untuk dipilih; setuju dahulu sebelum bermain. Tutorial ini ikut tetapan asal dan setiap halaman menyebut apa yang boleh ditukar.'] },
   { t: 'Kenali jubin', p: ['Aksara, Buluh dan Bulatan sama seperti dalam Pertempuran Berdarah.', 'Angin: Timur 东, Selatan 南, Barat 西, Utara 北.', 'Naga: Merah 中, Hijau 发, Putih 白 (bingkai kosong).'], ex: [{ c: X.suits, cap: 'Aksara' }, { c: X.bam, cap: 'Buluh' }, { c: X.dot, cap: 'Bulatan' }, { c: X.winds, cap: 'Timur, Selatan, Barat, Utara' }, { c: X.drag, cap: 'Merah, Hijau, Putih' }] },
-  { t: 'Rupa tangan menang', p: ['Seperti mahjong lain: 4 set dan 1 pasangan. Set ialah turutan atau tiga yang sama.', 'Istimewa di Lanzhou: mana-mana tiga angin berbeza dikira satu set, begitu juga tiga naga bersama.'], ex: [{ c: X.hei, cap: 'Tiga angin berbeza' }, { c: X.zfb, cap: 'Merah, Hijau, Putih' }, { c: X.lzwin, cap: 'Menang: turutan, angin, naga, turutan dan satu pasangan' }] },
-  { t: 'Tujuh pasangan', p: ['Tujuh pasangan juga menang.'], ex: [{ c: X.qd, cap: 'Tujuh pasangan' }] },
-  { t: 'Ambil, buang, Pong, Kong', p: ['Pada giliran anda, ambil satu dan buang satu. Ketik untuk mengangkat, ketik lagi untuk membuang.', 'Hanya Pong dan Kong, tiada Chow. Dua yang sama membolehkan Pong atas buangan, tiga membolehkan Kong. Empat yang anda ambil sendiri ialah Kong tersembunyi.'] },
-  { t: 'Menang', p: ['Anda boleh menang dengan ambil sendiri atau atas buangan.', 'Jika beberapa pemain boleh menang atas buangan yang sama, hanya yang paling dekat mengikut giliran selepas pembuang yang menang.', 'Sebaik seseorang menang, pusingan tamat dan dikira markah.'] },
-  { t: 'Peraturan tempatan berbeza', p: ['Kumpulan di Lanzhou bermain dengan sangat berbeza. Ada yang benarkan Chow, ada yang guna jubin liar, ada yang wajib umum sedia, dan markah Kong berbeza.', 'Aplikasi ini guna versi ringkas yang paling biasa: tiada Chow, tiada jubin liar, tiada umum sedia, tiada mata tambahan untuk Kong.'] },
-  { t: 'Langkah terakhir: markah', p: ['Asas ialah 1 mata. Setiap set tiga angin atau tiga naga menggandakannya. Tujuh pasangan juga menggandakan.', 'Ambil sendiri: setiap tiga pemain lain membayar 2 × gandaan. Menang atas buangan: hanya pembuang membayar 3 × gandaan.', 'Contoh: dua set angin (×4) dan ambil sendiri: setiap tiga pemain lain membayar 8.', 'Tetapkan nilai satu mata di Kira markah pada halaman utama. Aplikasi hanya menyimpan markah. Ia tidak menerima atau menghantar wang.'] }
+  { t: 'Rupa tangan menang', p: ['4 set dan 1 pasangan. Set ialah turutan (tiga berturut dalam satu sut) atau tiga yang sama.', 'Istimewa di Lanzhou: mana-mana tiga angin berbeza dikira satu set, begitu juga tiga naga bersama. Setiap set begini menggandakan markah. Kedua-duanya boleh dimatikan dalam tetapan.'], ex: [{ c: X.hei, cap: 'Tiga angin berbeza' }, { c: X.zfb, cap: 'Merah, Hijau, Putih' }, { c: X.lzwin, cap: 'Menang: turutan, angin, naga, turutan dan satu pasangan' }] },
+  { t: 'Tujuh pasangan', p: ['Tujuh pasangan juga menang dan menggandakan markah. Boleh dimatikan dalam tetapan.'], ex: [{ c: X.qd, cap: 'Tujuh pasangan' }] },
+  { t: 'Buang awal', p: ['Setiap orang mula-mula dapat 13 jubin, kemudian boleh membuang 1 dan 9 setiap sut serta jubin kehormat yang tidak diperlukan, dalam gandaan 3. Boleh juga tidak membuang apa-apa.', 'Setiap 3 jubin yang dibuang dikira sebagai set yang sudah anda ada, jadi anda boleh menang dengan 3 jubin kurang di tangan. Selepas semua selesai, pemberi ambil dan buang.', 'Pilih Tiada buang awal dalam tetapan untuk melangkau langkah ini.'], ex: [{ c: X.sh, cap: 'Jubin yang boleh dibuang: 1, 9 dan kehormat, 3 setiap kali' }] },
+  { t: 'Ambil, buang, Chow, Pong, Kong', p: ['Pada giliran anda, ambil satu dan buang satu. Ketik untuk mengangkat, ketik lagi untuk membuang.', 'Asalnya Pong dan Kong: tiada Chow. Pilih Chow, Pong, Kong dalam tetapan untuk Chow buangan pemain sebelum anda; Tangan tertutup tidak benarkan Chow, Pong atau Kong.', 'Selepas Kong anda ambil jubin ganti. Kong tiada mata tambahan.'] },
+  { t: 'Umum sedia', p: ['Asalnya anda mesti umum sedia sebelum boleh menang. Apabila satu buangan menjadikan tangan sedia, pilih jubin itu dan ketik Umum sedia.', 'Selepas umum: tangan dikunci dan anda hanya buang jubin yang diambil; tiada Chow, Pong atau Kong terbuka, dan Kong tersembunyi atau tambahan hanya jika menunggu jubin yang sama; orang lain tidak boleh menang atas buangan anda, kecuali buangan semasa umum; jika orang lain membuang jubin sama yang baru anda buang, anda tidak boleh menang atasnya pusingan ini.', 'Pilih Menang senyap dalam tetapan untuk menang tanpa umum.'] },
+  { t: 'Mandi', p: ['Jika anda boleh umum sedia tetapi ketik Buang tanpa umum, dan jubin yang dibuang ialah jubin yang akan menjadikan tangan sedia, anda masuk Mandi.', 'Semasa Mandi anda tidak boleh umum dengan membuang jubin yang baru diambil; anda perlu buang jubin lain dari tangan untuk umum.', 'Chow, Pong atau Kong, atau membuang jubin selain yang baru diambil, menamatkan Mandi.'] },
+  { t: 'Jubin pasangan dan jubin liar (Fei)', p: ['Jubin pasangan (asal: mana-mana pasangan): pilih 1-4-7, 2-5-8 atau 3-6-9. Wajib: pasangan mesti salah satu daripadanya, kemenangan digandakan, dan tidak boleh menang dengan menunggu jubin pasangan sahaja. Bonus: pasangan daripadanya menggandakan kemenangan.', 'Jubin liar (asal: tiada): jubin liar boleh ganti satu jubin kehormat untuk membentuk tiga angin atau tiga naga, paling banyak satu setiap set; selain itu ia jubin biasa. Anak ayam: 1 Buluh. Ayam dan telur: 1 Buluh dan 1 Bulatan. Tiga satu: 1 Buluh, 1 Aksara, 1 Bulatan. Tiga sembilan: tiga 9. Jubin liar ada tanda merah 飞.'], ex: [{ c: X.jhei, cap: 'Anak ayam: 1 Buluh ganti satu angin, jadi tiga angin' }] },
+  { t: 'Menang dan tamat permainan', p: ['Menang dengan ambil sendiri atau atas buangan. Hanya seorang boleh menang atas satu buangan: yang paling dekat selepas pembuang. Selepas menang atas buangan, pemain selepas pembuang mengambil seterusnya.', 'Penamat (asal 1 ambil sendiri): permainan tamat pada menang ambil sendiri pertama; menang atas buangan tetap dikira dan permainan diteruskan. 2 ambil sendiri: tamat pada yang kedua. Hingga habis: sehingga dinding habis. Jika dinding habis dahulu, itu tangan mati.', 'Pemberi: rawak pada permainan pertama. Dengan 1 ambil sendiri, pemberi kekal jika menang ambil sendiri atau tangan mati, jika tidak pemain seterusnya. Dalam dua mod lain pemberi bertukar setiap permainan.'] },
+  { t: 'Langkah terakhir: markah', p: ['Asas ialah 1 mata. Setiap gandaan darab 2: setiap set tiga naga, setiap set tiga angin, Tujuh pasangan dan jubin pasangan (sentiasa bagi Wajib, bagi Bonus hanya jika digunakan). Beberapa gandaan didarab bersama.', 'Ambil sendiri: setiap tiga pemain lain membayar 2 × gandaan. Menang atas buangan: hanya pembuang membayar 3 × gandaan. Kong dan tangan mati tiada markah.', 'Contoh: satu set tiga angin dan satu set tiga naga, ×4. Ambil sendiri: setiap tiga pemain lain bayar 8, jumlah 24. Atas buangan: pembuang bayar 12.', 'Tetapkan nilai satu mata di Kira markah di laman utama. Aplikasi hanya menyimpan markah; tiada wang diambil atau dipindah.'] }
  ]
 };
 const RULES = {
@@ -701,11 +786,11 @@ const RULES = {
   ms: ['<b>Jubin</b>: Aksara, Buluh, Bulatan, 108, tiada angin atau naga.', '<b>Tukar tiga</b>: pada awal setiap orang memberi 3 jubin satu sut, arah rawak.', '<b>Buang sut</b>: setiap orang membuang satu sut penuh dan tidak boleh menang selagi memegangnya.', '<b>Tuntutan</b>: hanya Pong dan Kong, tiada Chow.', '<b>Menang</b>: 4 set + 1 pasangan, atau Tujuh pasangan. Beberapa boleh menang atas satu buangan. Permainan terus sehingga tiga menang atau jubin habis.', '<b>Fan</b>: biasa 1, semua Pong 2, Tujuh pasangan 3, tunggu tunggal 3; satu sut +2, setiap empat sama +1, ambil sendiri / selepas Kong / buangan selepas Kong / rampas Kong / jubin terakhir +1. Maks 6 fan, mata = 2^(fan−1).', '<b>Kong</b>: tersembunyi 2 dari setiap orang, tambahan 1 dari setiap orang, atas buangan 2 dari pembuang.', '<b>Jubin habis</b>: babi bunga bayar 16 kepada setiap orang; yang belum sedia bayar yang sedia markah tertinggi dan pulangkan mata Kong.']
  },
  lz: {
-  zh: ['<b>牌</b>：万、条、筒加东南西北中发白，共136张。', '<b>碰杠</b>：只能碰和杠，不能吃。', '<b>胡牌</b>：4组面子+1对将，或七对。任意三张不同风牌（黑三风）、中发白各算一组。', '<b>点炮</b>：只给离打牌的人最近的一家胡；一家胡了这局结束。', '<b>算分</b>：底分1，每组黑三风或中发白×2，七对×2。自摸三家各付2×倍数；点炮打牌的人付3×倍数。杠不另算分。', '<b>说明</b>：兰州各地玩法不同，这里不吃、没有飞（赖子）、不用报听。'],
-  en: ['<b>Tiles</b>: Characters, Bamboo, Dots plus winds and dragons, 136 in total.', '<b>Claims</b>: Pong and Kong only, no Chow.', '<b>Win</b>: 4 sets + 1 pair, or Seven pairs. Any three different winds, and Red-Green-White, each count as a set.', '<b>On a discard</b>: only the nearest player may win; the round ends at the first win.', '<b>Scoring</b>: base 1, ×2 for each wind or dragon set, ×2 for Seven pairs. Self-draw: each other player pays 2 × multiplier; on a discard the discarder pays 3 × multiplier. No Kong points.', '<b>Note</b>: rules differ across Lanzhou. Here: no Chow, no wild tiles, no declaring ready.'],
-  pt: ['<b>Peças</b>: Caracteres, Bambu, Círculos mais ventos e dragões, 136.', '<b>Chamadas</b>: só Pong e Kong, sem Chow.', '<b>Vitória</b>: 4 grupos + 1 par, ou Sete pares. Três ventos diferentes, e Vermelho-Verde-Branco, contam como grupo.', '<b>No descarte</b>: só o mais próximo pode ganhar; a rodada termina na primeira vitória.', '<b>Pontuação</b>: base 1, ×2 por grupo de ventos ou dragões, ×2 por Sete pares. Auto-compra: cada outro paga 2 × multiplicador; no descarte quem descartou paga 3 × multiplicador. Kong não pontua.', '<b>Nota</b>: as regras variam em Lanzhou. Aqui: sem Chow, sem coringa, sem anúncio.'],
-  sr: ['<b>Pločice</b>: Znakovi, Bambus, Krugovi plus vetrovi i zmajevi, 136.', '<b>Uzimanje</b>: samo Pong i Kong, bez Chow.', '<b>Pobeda</b>: 4 grupe + 1 par, ili Sedam parova. Tri različita vetra, i Crveni-Zeleni-Beli, čine grupu.', '<b>Na bačenu</b>: pobeđuje samo najbliži; runda se završava na prvoj pobedi.', '<b>Bodovanje</b>: osnova 1, ×2 za svaku grupu vetrova ili zmajeva, ×2 za Sedam parova. Sam izvučeš: svaki drugi plaća 2 × množilac; na bačenu onaj ko je bacio plaća 3 × množilac. Kong se ne boduje.', '<b>Napomena</b>: pravila se razlikuju u Lanžouu. Ovde: bez Chow, bez džokera, bez najave.'],
-  ms: ['<b>Jubin</b>: Aksara, Buluh, Bulatan serta angin dan naga, 136.', '<b>Tuntutan</b>: hanya Pong dan Kong, tiada Chow.', '<b>Menang</b>: 4 set + 1 pasangan, atau Tujuh pasangan. Tiga angin berbeza, dan Merah-Hijau-Putih, dikira satu set.', '<b>Atas buangan</b>: hanya yang paling dekat boleh menang; pusingan tamat pada kemenangan pertama.', '<b>Markah</b>: asas 1, ×2 bagi setiap set angin atau naga, ×2 bagi Tujuh pasangan. Ambil sendiri: setiap orang lain bayar 2 × gandaan; atas buangan pembuang bayar 3 × gandaan. Tiada mata Kong.', '<b>Nota</b>: peraturan berbeza di Lanzhou. Di sini: tiada Chow, tiada jubin liar, tiada umum sedia.']
+  zh: ['<b>牌</b>：万、条、筒加东南西北中发白，共136张。', '<b>玩法设置</b>：9项可选，改了下一局生效。下面按默认设置说。', '<b>甩牌</b>：开局可甩幺九和字牌，3张一组，每组算一组面子。', '<b>胡牌</b>：4组面子+1对将，或七对。任意三张不同风牌（黑三风）、中发白各算一组。嘴子可以顶一张字牌凑这两种组。', '<b>报听</b>：先报听才能胡。报听后只打摸到的牌，不吃不碰不明杠；你打的牌别人不能胡，报听那张除外。不报听又打了能听的牌就「洗澡」。', '<b>吃碰</b>：两报（碰、杠）、三报（吃、碰、杠）、门清（都不能）。', '<b>截胡</b>：没有一炮多响，离打牌的人最近的那家胡。', '<b>结束</b>：胡一次、胡两次（按自摸算）或胡到底。', '<b>算分</b>：底分1，每个翻番×2（中发白、黑三风、七对、将牌）。自摸三家各付2×倍数；点炮放炮的人付3×倍数。杠和荒庄不算分。'],
+  en: ['<b>Tiles</b>: Characters, Bamboo, Dots plus winds and dragons, 136 in total.', '<b>Rule settings</b>: 9 items to choose, applied from the next game. Below are the defaults.', '<b>Throw-out</b>: at the start you may throw 1s, 9s and honors, 3 at a time; each 3 counts as a set.', '<b>Win</b>: 4 sets + 1 pair, or Seven pairs. Any three different winds, and Red-Green-White, each count as a set. A wild tile can stand in for one honor in these sets.', '<b>Declare ready</b>: you must declare before you can win. After that you only discard what you draw, with no Chow, Pong or open Kong, and others cannot win on your discards except the declaring one. Skipping a declaration and discarding a ready tile puts you in Bath.', '<b>Claims</b>: Pong and Kong; Chow, Pong, Kong; or Closed hand (none).', '<b>On a discard</b>: only the nearest player after the discarder may win.', '<b>Ending</b>: 1 or 2 self-draw wins, or play to the end.', '<b>Scoring</b>: base 1, ×2 for each doubling (three dragons, three winds, Seven pairs, pair tiles). Self-draw: each other player pays 2 × multiplier; on a discard the discarder pays 3 × multiplier. Kongs and dead hands score nothing.'],
+  pt: ['<b>Peças</b>: Caracteres, Bambu, Círculos mais ventos e dragões, 136.', '<b>Ajustes de regras</b>: 9 itens para escolher, valem a partir da próxima partida. Abaixo, o padrão.', '<b>Descarte inicial</b>: no início pode descartar 1, 9 e honras, de 3 em 3; cada 3 conta como um grupo.', '<b>Vitória</b>: 4 grupos + 1 par, ou Sete pares. Três ventos diferentes, e Vermelho-Verde-Branco, contam como grupo. O coringa pode substituir uma honra nesses grupos.', '<b>Anunciar pronto</b>: precisa anunciar antes de ganhar. Depois só descarta o que comprar, sem Chow, Pong ou Kong aberto, e ninguém ganha com seus descartes exceto o do anúncio. Pular o anúncio e descartar uma peça que deixaria a mão pronta leva ao Banho.', '<b>Chamadas</b>: Pong e Kong; Chow, Pong, Kong; ou Mão fechada (nenhuma).', '<b>No descarte</b>: só o mais próximo depois de quem descartou pode ganhar.', '<b>Fim</b>: 1 ou 2 vitórias por auto-compra, ou até o fim.', '<b>Pontuação</b>: base 1, ×2 por dobra (três dragões, três ventos, Sete pares, peças do par). Auto-compra: cada um dos outros paga 2 × o multiplicador; no descarte quem descartou paga 3 × o multiplicador. Kong e mão morta não pontuam.'],
+  sr: ['<b>Pločice</b>: Znakovi, Bambus, Krugovi plus vetrovi i zmajevi, 136.', '<b>Podešavanje pravila</b>: 9 stavki za izbor, važe od sledeće partije. Ispod su podrazumevana.', '<b>Izbacivanje</b>: na početku možeš da izbaciš 1, 9 i počasne, po 3; svake 3 su jedna grupa.', '<b>Pobeda</b>: 4 grupe + 1 par, ili Sedam parova. Tri različita vetra, i Crveni-Zeleni-Beli, čine grupu. Džoker može da zameni jednu počasnu pločicu u tim grupama.', '<b>Najava spremnosti</b>: moraš da najaviš pre pobede. Posle toga bacaš samo ono što izvučeš, bez Chow, Pong ili otvorenog Konga, i niko ne pobeđuje na tvoje bačene osim one kojom si najavio. Ako preskočiš najavu i baciš pločicu posle koje je ruka spremna, ulaziš u Kupanje.', '<b>Uzimanje</b>: Pong i Kong; Chow, Pong, Kong; ili Zatvorena ruka (ništa).', '<b>Na bačenu</b>: pobeđuje samo najbliži posle onog ko je bacio.', '<b>Kraj</b>: 1 ili 2 pobede samoizvlačenjem, ili do kraja.', '<b>Bodovanje</b>: osnova 1, ×2 za svako dupliranje (tri zmaja, tri vetra, Sedam parova, pločice para). Samoizvlačenje: svaki od ostalih plaća 2 × množilac; na bačenu plaća onaj ko je bacio, 3 × množilac. Kong i mrtva ruka ne donose poene.'],
+  ms: ['<b>Jubin</b>: Aksara, Buluh, Bulatan serta angin dan naga, 136.', '<b>Tetapan peraturan</b>: 9 perkara untuk dipilih, berkuat kuasa pada permainan seterusnya. Di bawah ialah tetapan asal.', '<b>Buang awal</b>: pada awal boleh buang 1, 9 dan kehormat, 3 setiap kali; setiap 3 dikira satu set.', '<b>Menang</b>: 4 set + 1 pasangan, atau Tujuh pasangan. Tiga angin berbeza, dan Merah-Hijau-Putih, dikira satu set. Jubin liar boleh ganti satu kehormat dalam set ini.', '<b>Umum sedia</b>: mesti umum sebelum menang. Selepas itu hanya buang jubin yang diambil, tiada Chow, Pong atau Kong terbuka, dan tiada siapa menang atas buangan anda kecuali buangan semasa umum. Melangkau umum dan membuang jubin yang menjadikan tangan sedia membawa ke Mandi.', '<b>Tuntutan</b>: Pong dan Kong; Chow, Pong, Kong; atau Tangan tertutup (tiada).', '<b>Atas buangan</b>: hanya yang paling dekat selepas pembuang boleh menang.', '<b>Penamat</b>: 1 atau 2 kemenangan ambil sendiri, atau hingga habis.', '<b>Markah</b>: asas 1, ×2 bagi setiap gandaan (tiga naga, tiga angin, Tujuh pasangan, jubin pasangan). Ambil sendiri: setiap pemain lain bayar 2 × gandaan; atas buangan pembuang bayar 3 × gandaan. Kong dan tangan mati tiada markah.']
  }
 };
 G.MJ_TUT = { xz: XZ, lz: LZ };
@@ -1115,14 +1200,390 @@ class Game {
 }
 G.MJGame = Game;
 })(typeof window !== 'undefined' ? window : global);
+// 兰州麻将规则（照 mdgsf.github.io/2017/05/18/vk-lzmj/ 那页写的）：胡牌判断、翻番、听牌、电脑判断。
+// 九组设置都能选：甩牌、报听/悄悄胡、中发白、黑三风、七对、将牌、嘴子、吃碰、胡牌次数。
+(function (G) {
+'use strict';
+const M = G.MJ;
+const DEF = { shuai: true, baoting: true, zfb: true, hsf: true, qd: true, jiang: 'none', zui: 'none', chi: 'two', hu: 'one' };
+const CHOICES = {
+  shuai: [true, false], baoting: [true, false], zfb: [true, false], hsf: [true, false], qd: [true, false],
+  jiang: ['none', '147h', '147r', '258h', '258r', '369h', '369r'],
+  zui: ['none', 'xj', 'jd', 'sy', 'sj'], chi: ['two', 'three', 'mq'], hu: ['one', 'two', 'all']
+};
+// 嘴子：小鸡飞=幺鸡(1条)；鸡蛋双飞=幺鸡、一饼；三幺飞=幺鸡、一万、一饼；三九飞=九万、九条、九饼
+const ZUI = { none: [], xj: [9], jd: [9, 18], sy: [9, 0, 18], sj: [8, 17, 26] };
+const JIANG = { '147': [1, 4, 7], '258': [2, 5, 8], '369': [3, 6, 9] };
+const SHUAI_OK = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33]; // 幺九和字牌可以甩
+function norm(o) {
+  const r = {}; o = o || {};
+  for (const k in DEF) r[k] = CHOICES[k].indexOf(o[k]) >= 0 ? o[k] : DEF[k];
+  return r;
+}
+function jokers(O) { const j = new Array(34).fill(false); ZUI[O.zui].forEach(t => j[t] = true); return j; }
+function jiangSet(O) { return O.jiang === 'none' ? null : JIANG[O.jiang.slice(0, 3)]; }
+const isJiang = (t, js) => !!js && t < 27 && js.indexOf(M.num(t)) >= 0;
+
+// 剩下的牌能不能全拆成面子。返回 [黑三风组数, 中发白组数]（取两者加起来最多的拆法），拆不开返回 null
+// 嘴子只在组黑三风或中发白时顶替一张字牌，一组里最多一张嘴子，其余两张要是真字牌
+function sets(c, O, J) {
+  let i = 0; while (i < 34 && !c[i]) i++;
+  if (i >= 34) return [0, 0];
+  let best = null;
+  const keep = (r, h, z) => { if (!r) return; const v = [r[0] + h, r[1] + z]; if (!best || v[0] + v[1] > best[0] + best[1]) best = v; };
+  if (c[i] >= 3) { c[i] -= 3; keep(sets(c, O, J), 0, 0); c[i] += 3; }
+  if (i < 27 && i % 9 <= 6 && c[i + 1] && c[i + 2]) { c[i]--; c[i + 1]--; c[i + 2]--; keep(sets(c, O, J), 0, 0); c[i]++; c[i + 1]++; c[i + 2]++; }
+  if (O.hsf && i >= 27 && i <= 30) {
+    for (let a = i + 1; a <= 30; a++) for (let b = a + 1; b <= 30; b++) if (c[a] && c[b]) { c[i]--; c[a]--; c[b]--; keep(sets(c, O, J), 1, 0); c[i]++; c[a]++; c[b]++; }
+  }
+  if (O.zfb && i === 31 && c[32] && c[33]) { c[31]--; c[32]--; c[33]--; keep(sets(c, O, J), 0, 1); c[31]++; c[32]++; c[33]++; }
+  if (J[i]) { // 这张当嘴子用
+    c[i]--;
+    if (O.hsf) for (let a = 27; a <= 30; a++) for (let b = a + 1; b <= 30; b++) if (c[a] && c[b]) { c[a]--; c[b]--; keep(sets(c, O, J), 1, 0); c[a]++; c[b]++; }
+    if (O.zfb) for (let a = 31; a <= 33; a++) for (let b = a + 1; b <= 33; b++) if (c[a] && c[b]) { c[a]--; c[b]--; keep(sets(c, O, J), 0, 1); c[a]++; c[b]++; }
+    c[i]++;
+  }
+  return best;
+}
+// 手里的牌（不算已碰杠吃、已甩的）能不能胡。meldN = 碰杠吃的组数 + 甩掉的组数。winTile = 胡的那张（硬将时不能单调将）
+// 返回 null 或 { d: 翻番次数, mult: 2^d, names }
+function evaluate(hand, meldN, O, winTile) {
+  if (hand.length + meldN * 3 !== 14) return null;
+  const c = M.counts(hand); const J = jokers(O); const js = jiangSet(O); const hard = O.jiang.slice(-1) === 'h';
+  let best = null;
+  const take = (d, names) => { if (!best || d > best.d) best = { d, names }; };
+  for (let p = 0; p < 34; p++) if (c[p] >= 2) {
+    const pj = isJiang(p, js);
+    if (hard && !pj) continue;
+    c[p] -= 2;
+    // 硬将不能单调将：胡的那张只能用在将上时不算胡
+    const single = hard && winTile != null && p === winTile && c[p] === 0;
+    const r = single ? null : sets(c, O, J);
+    c[p] += 2;
+    if (!r) continue;
+    const names = []; let d = 0;
+    if (r[0]) { d += r[0]; names.push(r[0] > 1 ? '黑三风×' + r[0] : '黑三风'); }
+    if (r[1]) { d += r[1]; names.push(r[1] > 1 ? '中发白×' + r[1] : '中发白'); }
+    if (hard || pj) { d += 1; names.push('将牌'); }
+    take(d, names.length ? names : ['平胡']);
+  }
+  if (O.qd && meldN === 0 && c.every(x => x % 2 === 0)) take(1, ['七对']);
+  if (!best) return null;
+  return { d: best.d, mult: Math.pow(2, best.d), names: best.names };
+}
+function waits(hand, meldN, O) {
+  const c = M.counts(hand); const out = [];
+  for (let t = 0; t < 34; t++) { if (c[t] >= 4) continue; if (evaluate(hand.concat([t]), meldN, O, t)) out.push(t); }
+  return out;
+}
+// 14 张时：打哪张能听牌
+function tingDiscards(hand, meldN, O) {
+  const out = [];
+  [...new Set(hand)].forEach(t => { const h = hand.slice(); h.splice(h.indexOf(t), 1); if (waits(h, meldN, O).length) out.push(t); });
+  return out;
+}
+// ---------- 电脑 ----------
+function shanten(c, meldN, O) {
+  let best = 8; const need = 4 - meldN; const js = jiangSet(O); const hard = O.jiang.slice(-1) === 'h';
+  const pairOK = t => !hard || isJiang(t, js);
+  function rec(i, m, t, pair) {
+    while (i < 34 && !c[i]) i++;
+    if (i >= 34) { const mm = Math.min(m, need), tt = Math.min(t, need - mm); const s = 2 * (need - mm) - tt - (pair ? 1 : 0); if (s < best) best = s; return; }
+    if (c[i] >= 3) { c[i] -= 3; rec(i, m + 1, t, pair); c[i] += 3; }
+    if (i < 27 && i % 9 <= 6 && c[i + 1] && c[i + 2]) { c[i]--; c[i + 1]--; c[i + 2]--; rec(i, m + 1, t, pair); c[i]++; c[i + 1]++; c[i + 2]++; }
+    if (O.hsf && i >= 27 && i <= 30) for (let a = i + 1; a <= 30; a++) for (let b = a + 1; b <= 30; b++) if (c[a] && c[b]) { c[i]--; c[a]--; c[b]--; rec(i, m + 1, t, pair); c[i]++; c[a]++; c[b]++; }
+    if (O.zfb && i === 31 && c[32] && c[33]) { c[31]--; c[32]--; c[33]--; rec(i, m + 1, t, pair); c[31]++; c[32]++; c[33]++; }
+    if (c[i] >= 2) { c[i] -= 2; if (!pair && pairOK(i)) rec(i, m, t, true); rec(i, m, t + 1, pair); c[i] += 2; }
+    if (i < 27 && i % 9 <= 7 && c[i + 1]) { c[i]--; c[i + 1]--; rec(i, m, t + 1, pair); c[i]++; c[i + 1]++; }
+    if (i < 27 && i % 9 <= 6 && c[i + 2]) { c[i]--; c[i + 2]--; rec(i, m, t + 1, pair); c[i]++; c[i + 2]++; }
+    if (O.hsf && i >= 27 && i <= 30) for (let a = i + 1; a <= 30; a++) if (c[a]) { c[i]--; c[a]--; rec(i, m, t + 1, pair); c[i]++; c[a]++; }
+    if (O.zfb && i >= 31 && i <= 32) for (let a = i + 1; a <= 33; a++) if (c[a]) { c[i]--; c[a]--; rec(i, m, t + 1, pair); c[i]++; c[a]++; }
+    c[i]--; rec(i, m, t, pair); c[i]++;
+  }
+  rec(0, 0, 0, false);
+  if (O.qd && meldN === 0) { const pairs = c.filter(x => x >= 2).length; const q = 6 - Math.min(pairs, 7); if (q < best) best = q; }
+  return best;
+}
+function aiDiscard(hand, meldN, O, visible) {
+  const c = M.counts(hand); let best = null, bs = 99, bu = -1, be = -1;
+  const seen = visible || new Array(34).fill(0); const J = jokers(O);
+  for (const t of [...new Set(hand)]) {
+    c[t]--; const s = shanten(c, meldN, O);
+    let useful = 0;
+    if (s <= bs) for (let u = 0; u < 34; u++) { if (c[u] >= 4) continue; c[u]++; if (shanten(c, meldN, O) < s) useful += 4 - c[u] + 1 - (seen[u] || 0); c[u]--; }
+    // 一样好时先打字牌、边张；嘴子尽量留着
+    const edge = J[t] ? -1 : t >= 27 ? 2 : (M.num(t) === 1 || M.num(t) === 9) ? 1 : 0;
+    if (s < bs || (s === bs && (useful > bu || (useful === bu && edge > be)))) { best = t; bs = s; bu = useful; be = edge; }
+    c[t]++;
+  }
+  return best;
+}
+// 甩牌：试着甩3张或6张幺九字牌，向听数变小才甩
+function aiShuai(hand, O) {
+  const cand = hand.filter(t => SHUAI_OK.indexOf(t) >= 0);
+  const sh = (h, k) => shanten(M.counts(h), k, O);
+  let cur = hand.slice(), k = 0, out = [];
+  for (let round = 0; round < 2; round++) {
+    const pool = cur.filter(t => SHUAI_OK.indexOf(t) >= 0); if (pool.length < 3) break;
+    const base = sh(cur, k); let bestS = base, pick = null;
+    for (let a = 0; a < pool.length; a++) for (let b = a + 1; b < pool.length; b++) for (let d = b + 1; d < pool.length; d++) {
+      const h = cur.slice(); [pool[a], pool[b], pool[d]].forEach(t => h.splice(h.indexOf(t), 1));
+      const s = sh(h, k + 1); if (s < bestS) { bestS = s; pick = [pool[a], pool[b], pool[d]]; }
+    }
+    if (!pick) break;
+    pick.forEach(t => cur.splice(cur.indexOf(t), 1)); out = out.concat(pick); k++;
+  }
+  return cand.length ? out : [];
+}
+G.LZ = { DEF, CHOICES, ZUI, SHUAI_OK, norm, jokers, evaluate, waits, tingDiscards, shanten, aiDiscard, aiShuai };
+})(typeof window !== 'undefined' ? window : global);
+// 兰州麻将一局的流程（照 mdgsf 那页的规则）：甩牌 → 庄家摸牌出牌 → 报听/洗澡/吃碰杠/截胡 → 按「胡一次/胡两次/胡到底」结束
+(function (G) {
+'use strict';
+const M = G.MJ, L = G.LZ;
+class LZGame {
+  constructor(opts) {
+    opts = opts || {};
+    this.mode = 'lz'; this.rnd = opts.rnd || Math.random; this.getOpts = opts.getOpts || (() => opts.lz || {});
+    this.scores = opts.scores || [0, 0, 0, 0]; this.roundNo = 0;
+    this.dealer = Math.floor(this.rnd() * 4); // 第一局庄家随机
+    this.deal();
+  }
+  alive() { return true; }
+  meldN(p) { return this.melds[p].length + this.shuai[p].length / 3; }
+  deal() {
+    const O = this.O = L.norm(this.getOpts());
+    this.J = L.jokers(O);
+    this.wall = M.makeWall('lz', this.rnd);
+    this.hands = [0, 1, 2, 3].map(() => M.sortTiles(this.wall.splice(0, 13)));
+    this.melds = [[], [], [], []]; this.discards = [[], [], [], []]; this.shuai = [[], [], [], []];
+    this.shuaiDone = [!O.shuai, !O.shuai, !O.shuai, !O.shuai];
+    this.ting = [false, false, false, false]; this.bath = [false, false, false, false]; this.block = [null, null, null, null];
+    this.que = [null, null, null, null]; this.won = [0, 0, 0, 0]; this.wins = []; this.zimoN = 0;
+    this.delta = [0, 0, 0, 0]; this.ledger = [];
+    this.turn = this.dealer; this.wait = null; this.drawn = null; this.lastDiscard = null;
+    this.result = null; this.roundNo++; this.log = []; this.taken = 0; this.endBy = null;
+    this.phase = O.shuai ? 'shuai' : 'play';
+    if (this.phase === 'play') this.startTurn(this.dealer);
+  }
+  pay(from, to, amt, why) { if (!amt) return; this.delta[from] -= amt; this.delta[to] += amt; this.ledger.push({ from, to, amt, why }); }
+  nextAlive(p) { return (p + 1) % 4; }
+  queOK() { return true; }
+  mustDiscardQue() { return false; }
+  // ---------- 甩牌 ----------
+  doShuai(p, tiles) {
+    if (this.phase !== 'shuai' || this.shuaiDone[p]) return false;
+    tiles = tiles || [];
+    if (tiles.length % 3 || tiles.some(t => L.SHUAI_OK.indexOf(t) < 0)) return false;
+    const h = this.hands[p].slice(); for (const t of tiles) { const i = h.indexOf(t); if (i < 0) return false; h.splice(i, 1); }
+    this.hands[p] = h; this.shuai[p] = M.sortTiles(tiles); this.shuaiDone[p] = true;
+    if (tiles.length) this.log.push({ p, act: 'shuai', n: tiles.length });
+    if (this.shuaiDone.every(x => x)) { this.phase = 'play'; this.startTurn(this.dealer); }
+    return true;
+  }
+  // 能不能胡：报听玩法要先报听
+  canWin(p, hand, winTile) {
+    if (this.O.baoting && !this.ting[p]) return null;
+    return L.evaluate(hand, this.meldN(p), this.O, winTile);
+  }
+  startTurn(p) {
+    if (!this.wall.length) return this.endWall();
+    const t = this.wall.shift(); this.hands[p] = M.sortTiles(this.hands[p].concat([t])); this.drawn = t;
+    this.turn = p; this.block[p] = null; this.wait = { type: 'discard', p };
+  }
+  canGang() { return this.O.chi !== 'mq' && this.wall.length > 0; }
+  // 报听以后暗杠、续杠不能改变听的牌
+  gangKeepsTing(p, hand, t, n) {
+    const before = this.hands[p].slice(); before.splice(before.indexOf(this.drawn), 1);
+    const w0 = L.waits(before, this.meldN(p), this.O).join(',');
+    const after = hand.slice(); for (let k = 0; k < n; k++) after.splice(after.indexOf(t), 1);
+    return L.waits(after, this.meldN(p) + (n === 4 ? 1 : 0), this.O).join(',') === w0 && w0 !== '';
+  }
+  selfOpts(p) {
+    if (!this.wait || this.wait.type !== 'discard' || this.wait.p !== p) return null;
+    const h = this.hands[p]; const c = M.counts(h);
+    const o = { hu: this.drawn != null && !!this.canWin(p, h, this.drawn), agang: [], bgang: [], ting: [], locked: this.ting[p] };
+    if (this.canGang()) {
+      for (let t = 0; t < 34; t++) if (c[t] === 4 && (!this.ting[p] || (t === this.drawn && this.gangKeepsTing(p, h, t, 4)))) o.agang.push(t);
+      this.melds[p].forEach(m => { if (m.t === 'peng' && c[m.tile] && (!this.ting[p] || (m.tile === this.drawn && this.gangKeepsTing(p, h, m.tile, 1)))) o.bgang.push(m.tile); });
+    }
+    if (this.O.baoting && !this.ting[p]) {
+      o.ting = L.tingDiscards(h, this.meldN(p), this.O);
+      // 洗澡：刚摸到的那张不能拿来报听
+      if (this.bath[p] && this.drawn != null) o.ting = o.ting.filter(t => t !== this.drawn);
+    }
+    return o;
+  }
+  hu(p) {
+    const o = this.selfOpts(p); if (!o || !o.hu) return false;
+    const ev = this.canWin(p, this.hands[p], this.drawn);
+    const t = this.drawn; this.hands[p].splice(this.hands[p].indexOf(t), 1); this.taken++; this.drawn = null;
+    this.award(p, ev, true, -1, t);
+    if (this.phase !== 'over') this.startTurn(this.nextAlive(p));
+    return true;
+  }
+  gang(p, t) {
+    const o = this.selfOpts(p); if (!o) return false;
+    if (o.agang.indexOf(t) >= 0) {
+      this.hands[p] = this.hands[p].filter(x => x !== t); this.melds[p].push({ t: 'agang', tile: t });
+    } else if (o.bgang.indexOf(t) >= 0) {
+      this.hands[p].splice(this.hands[p].indexOf(t), 1); this.melds[p].find(m => m.t === 'peng' && m.tile === t).t = 'bgang';
+    } else return false;
+    this.bath[p] = false; this.log.push({ p, act: o.agang.indexOf(t) >= 0 ? 'agang' : 'bgang', t });
+    this.startTurn(p); return true;
+  }
+  // declare = true：打这张同时报听
+  discard(p, t, declare) {
+    if (!this.wait || this.wait.type !== 'discard' || this.wait.p !== p) return false;
+    const h = this.hands[p]; const i = h.indexOf(t); if (i < 0) return false;
+    if (this.ting[p] && this.drawn != null && t !== this.drawn) return false; // 报听以后只能打摸到的牌
+    let firstAfterTing = false;
+    if (declare) {
+      const o = this.selfOpts(p); if (!o || o.ting.indexOf(t) < 0) return false;
+      this.ting[p] = true; this.bath[p] = false; firstAfterTing = true;
+    } else if (this.O.baoting && !this.ting[p]) {
+      const could = L.tingDiscards(h, this.meldN(p), this.O);
+      if (this.bath[p] && t !== this.drawn) this.bath[p] = false;
+      if (!this.bath[p] && could.indexOf(t) >= 0) this.bath[p] = true; // 能报听却不报，打的又是能听的牌：洗澡
+    }
+    h.splice(i, 1); this.discards[p].push(t); this.drawn = null;
+    this.lastDiscard = { p, t }; this.log.push({ p, act: declare ? 'ting' : 'discard', t });
+    if (this.ting[p]) this.block[p] = t;
+    // 报听的人打的牌别人不能胡，报听时打的那一张除外
+    const paoOK = !this.ting[p] || firstAfterTing;
+    const opts = {}, chi = {};
+    for (let k = 1; k <= 3; k++) {
+      const q = (p + k) % 4; const a = []; const c = M.counts(this.hands[q]);
+      if (paoOK && this.block[q] !== t && this.canWin(q, this.hands[q].concat([t]), t)) a.push('hu');
+      if (!this.ting[q] && this.wall.length && this.O.chi !== 'mq') {
+        if (c[t] >= 2) a.push('peng'); if (c[t] === 3) a.push('gang');
+        if (this.O.chi === 'three' && k === 1 && t < 27) {
+          const n = M.num(t); const ch = [];
+          [[-2, -1], [-1, 1], [1, 2]].forEach(([x, y]) => { if (n + x >= 1 && n + y <= 9 && c[t + x] && c[t + y]) ch.push([t + x, t + y]); });
+          if (ch.length) { a.push('chi'); chi[q] = ch; }
+        }
+      }
+      if (a.length) { a.push('pass'); opts[q] = a; }
+    }
+    if (Object.keys(opts).length) { this.wait = { type: 'claim', tile: t, from: p, opts, chi, ans: {}, arg: {} }; return true; }
+    this.startTurn(this.nextAlive(p)); return true;
+  }
+  answer(q, act, arg) {
+    const w = this.wait; if (!w || w.type !== 'claim' || !w.opts[q] || w.ans[q] || w.opts[q].indexOf(act) < 0) return false;
+    if (act === 'chi') { const k = arg | 0; if (!w.chi[q] || !w.chi[q][k]) return false; w.arg[q] = k; }
+    w.ans[q] = act;
+    // 截胡：离打牌的人最近、选了胡的那家先定下来就不用再等后面的人
+    if (Object.keys(w.opts).every(k => w.ans[k])) this.resolve();
+    return true;
+  }
+  resolve() {
+    const w = this.wait; const from = w.from, t = w.tile;
+    const order = [1, 2, 3].map(k => (from + k) % 4);
+    const h = order.find(q => w.ans[q] === 'hu');
+    if (h != null) {
+      this.discards[from].pop(); this.taken++;
+      this.award(h, this.canWin(h, this.hands[h].concat([t]), t), false, from, t);
+      if (this.phase === 'over') return;
+      this.startTurn(this.nextAlive(from)); return; // 胡了以后，放炮的下家接着摸牌
+    }
+    const g = order.find(q => w.ans[q] === 'gang'), pg = order.find(q => w.ans[q] === 'peng'), ch = order.find(q => w.ans[q] === 'chi');
+    if (g != null) {
+      this.discards[from].pop(); this.hands[g] = this.hands[g].filter(x => x !== t); this.melds[g].push({ t: 'mgang', tile: t, from });
+      this.bath[g] = false; this.log.push({ p: g, act: 'mgang', t }); this.startTurn(g); return;
+    }
+    if (pg != null) {
+      this.discards[from].pop(); for (let k = 0; k < 2; k++) this.hands[pg].splice(this.hands[pg].indexOf(t), 1);
+      this.melds[pg].push({ t: 'peng', tile: t, from }); this.bath[pg] = false; this.log.push({ p: pg, act: 'peng', t });
+      this.turn = pg; this.drawn = null; this.wait = { type: 'discard', p: pg }; return;
+    }
+    if (ch != null) {
+      const two = w.chi[ch][w.arg[ch] || 0];
+      this.discards[from].pop(); two.forEach(x => this.hands[ch].splice(this.hands[ch].indexOf(x), 1));
+      this.melds[ch].push({ t: 'chi', tiles: M.sortTiles(two.concat([t])), tile: t, from }); this.bath[ch] = false; this.log.push({ p: ch, act: 'chi', t });
+      this.turn = ch; this.drawn = null; this.wait = { type: 'discard', p: ch }; return;
+    }
+    this.startTurn(this.nextAlive(from));
+  }
+  award(p, ev, zimo, from, tile) {
+    const names = ev.names.slice(); if (zimo) names.push('自摸');
+    const win = { p, zimo, from, tile, d: ev.d, mult: ev.mult, names, n: this.wins.length + 1 };
+    this.wins.push(win); this.won[p]++;
+    if (zimo) { this.zimoN++; [1, 2, 3].forEach(k => this.pay((p + k) % 4, p, 2 * ev.mult, '自摸')); }
+    else this.pay(from, p, 3 * ev.mult, '点炮');
+    this.log.push({ p, act: 'hu', t: tile, zimo, from });
+    const need = this.O.hu === 'one' ? 1 : this.O.hu === 'two' ? 2 : Infinity;
+    if (zimo && this.zimoN >= need) { this.endBy = p; this.finish(); }
+  }
+  endWall() { this.endBy = -1; this.finish(); } // 荒庄
+  finish() {
+    this.phase = 'over'; this.wait = null;
+    for (let p = 0; p < 4; p++) this.scores[p] += this.delta[p];
+    this.result = { delta: this.delta.slice(), ledger: this.ledger.slice(), wins: this.wins.slice(), won: this.won.slice(), draw: this.wins.length === 0, huang: this.endBy === -1, chk: null };
+    // 庄家：胡两次/胡到底每局轮换；胡一次时庄家自摸或荒庄就连庄，否则下家当庄
+    if (this.O.hu !== 'one') this.dealer = (this.dealer + 1) % 4;
+    else if (!(this.endBy === -1 || this.endBy === this.dealer)) this.dealer = (this.dealer + 1) % 4;
+  }
+  // ---------- 电脑 ----------
+  visible() {
+    const c = new Array(34).fill(0); this.discards.forEach(d => d.forEach(t => c[t]++)); this.shuai.forEach(d => d.forEach(t => c[t]++));
+    this.melds.forEach(ms => ms.forEach(m => { if (m.t === 'chi') m.tiles.forEach(t => c[t]++); else c[m.tile] += m.t === 'peng' ? 3 : 4; })); return c;
+  }
+  humanNeeded(h) {
+    if (this.phase === 'shuai') return !this.shuaiDone[h];
+    const w = this.wait; if (!w) return false;
+    if (w.type === 'discard') return w.p === h;
+    return !!w.opts[h] && !w.ans[h];
+  }
+  aiStep(bots) {
+    if (this.phase === 'over') return false;
+    if (this.phase === 'shuai') { let did = false; bots.forEach(p => { if (!this.shuaiDone[p]) { this.doShuai(p, L.aiShuai(this.hands[p], this.O)); did = true; } }); return did; }
+    const w = this.wait; if (!w) return false;
+    if (w.type === 'claim') {
+      let did = false;
+      for (const q of Object.keys(w.opts).map(Number)) {
+        if (bots.indexOf(q) < 0 || w.ans[q]) continue;
+        const a = w.opts[q]; let act = 'pass', arg = 0;
+        if (a.indexOf('hu') >= 0) act = 'hu';
+        else if (a.indexOf('gang') >= 0) act = 'gang';
+        else if (a.indexOf('peng') >= 0 && this.aiWants(q, [w.tile, w.tile])) act = 'peng';
+        else if (a.indexOf('chi') >= 0) { const k = w.chi[q].findIndex(two => this.aiWants(q, two)); if (k >= 0) { act = 'chi'; arg = k; } }
+        did = true; this.answer(q, act, arg); if (this.wait !== w) break;
+      }
+      return did;
+    }
+    const p = w.p; if (bots.indexOf(p) < 0) return false;
+    const o = this.selfOpts(p);
+    if (o.hu) return this.hu(p);
+    if (o.agang.length) return this.gang(p, o.agang[0]);
+    if (o.bgang.length) return this.gang(p, o.bgang[0]);
+    if (this.ting[p] && this.drawn != null) return this.discard(p, this.drawn);
+    if (o.ting.length) { // 报听：挑听的牌最多的打法
+      let best = o.ting[0], bn = -1;
+      o.ting.forEach(t => { const h = this.hands[p].slice(); h.splice(h.indexOf(t), 1); const n = L.waits(h, this.meldN(p), this.O).length; if (n > bn) { bn = n; best = t; } });
+      return this.discard(p, best, true);
+    }
+    return this.discard(p, L.aiDiscard(this.hands[p], this.meldN(p), this.O, this.visible()));
+  }
+  // 碰或吃之后向听数能变小才要（two = 从手里拿出去的两张）
+  aiWants(q, two) {
+    const h = this.hands[q]; const n = this.meldN(q);
+    if (n === 0 && this.O.qd && M.counts(h).filter(x => x >= 2).length >= 4) return false;
+    const before = L.shanten(M.counts(h), n, this.O);
+    const h2 = h.slice(); two.forEach(x => h2.splice(h2.indexOf(x), 1));
+    const d = L.aiDiscard(h2, n + 1, this.O); h2.splice(h2.indexOf(d), 1);
+    return L.shanten(M.counts(h2), n + 1, this.O) < before;
+  }
+}
+G.LZGame = LZGame;
+})(typeof window !== 'undefined' ? window : global);
 
 </script>
 <script>
 (function () {
 'use strict';
-const M = window.MJ, Game = window.MJGame, T = window.I18N.T;
+const M = window.MJ, Game = window.MJGame, LZG = window.LZGame, L = window.LZ, T = window.I18N.T;
 const $app = document.getElementById('app');
-const VERSION = 'v1.0 · 2026-12-16';
+const VERSION = 'v1.1 · 2026-12-16';
 const BOTS = [1, 2, 3];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const AI_NAMES = { zh: ['电脑阿强', '电脑小美', '电脑阿福'], en: ['Bot Max', 'Bot Mia', 'Bot Zoe'], pt: ['Robô Max', 'Robô Mia', 'Robô Zoe'], sr: ['Bot Maks', 'Bot Mila', 'Bot Zoja'], ms: ['Bot Amir', 'Bot Mei', 'Bot Siti'] };
@@ -1131,6 +1592,9 @@ const S = { screen: 'home', mode: MODES.indexOf(localStorage.getItem('mj_mode'))
 const MODE_NAME = { xz: '四川血战到底', lz: '兰州麻将' };
 function loadScores(mode) { try { const a = JSON.parse(localStorage.getItem('mj_scores_' + mode)); if (Array.isArray(a) && a.length === 4) return a; } catch (e) { } return [0, 0, 0, 0]; }
 function saveScores() { if (!S.game) return; try { localStorage.setItem('mj_scores_' + S.game.mode, JSON.stringify(S.game.scores)); } catch (e) { } }
+function getLzOpt() { try { return L.norm(JSON.parse(localStorage.getItem('mj_lzopt') || '{}')); } catch (e) { return L.norm({}); } }
+function setLzOpt(k, v) { const o = getLzOpt(); o[k] = v; try { localStorage.setItem('mj_lzopt', JSON.stringify(L.norm(o))); } catch (e) { } }
+const isLZ = () => S.game && S.game.mode === 'lz';
 function getUnit() { const n = parseFloat(localStorage.getItem('mj_unit')); return isFinite(n) && n > 0 ? n : 0; }
 const fmtNum = n => String(Math.round(n * 100) / 100);
 const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmtNum(Math.abs(n));
@@ -1146,6 +1610,7 @@ const LT = ['E', 'S', 'W', 'N', 'R', 'G', ''];
 // 一张牌。cls: sm / md / lg / hot / sel …
 function tileHTML(t, cls, extra) {
   const s = M.suit(t); let k = 'tl ' + (cls || '');
+  if (isLZ() && S.screen === 'game' && S.game.J[t] && !/back/.test(cls || '')) k += ' fei';
   if (s === 3) {
     const i = t - 27; k += ' h' + (i === 4 ? ' red' : i === 5 ? ' grn' : i === 6 ? ' wht' : '');
     const lt = window.I18N.lang !== 'zh' && LT[i] ? `<span class="lt">${LT[i]}</span>` : '';
@@ -1186,13 +1651,14 @@ function renderHome() {
    <div class="logo">${T('麻将 · 好友局')}</div><div class="sub">${T('四个人打 · 两种玩法，点一下就换')}</div>
    <div class="mode2">
      <button data-a="mode" data-m="xz" class="${m === 'xz' ? '' : 'ghost'}">${T('四川血战到底')}<small>${T('108张 · 换三张 · 定缺 · 胡了接着打')}</small></button>
-     <button data-a="mode" data-m="lz" class="${m === 'lz' ? '' : 'ghost'}">${T('兰州麻将')}<small>${T('136张 · 有风牌 · 一家胡就结束')}</small></button>
+     <button data-a="mode" data-m="lz" class="${m === 'lz' ? '' : 'ghost'}">${T('兰州麻将')}<small>${T('136张 · 有风牌 · 规则可选')}</small></button>
    </div>
-   ${m === 'lz' ? `<div class="note" style="margin:-4px 0 10px">${T('兰州各地玩法不太一样。这里用最常见的：不能吃，只能碰和杠；没有赖子（飞）；不用报听。')}</div>` : `<div class="note" style="margin:-4px 0 10px">${T('按现在手机上最流行的血战到底规则做的。')}</div>`}
+   ${m === 'lz' ? `<div class="note" style="margin:-4px 0 10px">${T('按兰州麻将的常见规则做的。各地玩法不一样，下面的「玩法设置」9项都能改，打之前大家先说好。')}</div>` : `<div class="note" style="margin:-4px 0 10px">${T('按现在手机上最流行的血战到底规则做的。')}</div>`}
    <div class="box"><h3>${T('你的名字')}</h3><input id="nm" type="text" autocomplete="nickname" enterkeyhint="done" placeholder="${esc(T('输入名字'))}" value="${esc(S.name)}"></div>
    <div class="box"><h3>${T('单机练习')} · ${T(MODE_NAME[m])}</h3><button data-a="start" style="width:100%">${T('和三个电脑打')}</button>
      <div class="note">${T('我的积分')}：<b>${sc[0]}</b> ${sc.some(x => x) ? `· <a href="#" data-a="reset" style="color:#e9b44c">${T('清零')}</a>` : ''}</div>
      <div class="note">${T('联网对战和蓝牙对战会在下一版加上。')}</div></div>
+   ${m === 'lz' ? optsHTML() : ''}
    <div class="box"><h3>💰 ${T('记分结算')}</h3><div class="row" style="align-items:center"><span style="flex:0 0 auto">${T('每分算多少')}</span><input id="munit" inputmode="decimal" maxlength="7" placeholder="0" value="${getUnit() || ''}"></div>
      <div class="note">${T('只记分，不收钱、不转钱。算分规则在新手教程最后一页。')}</div></div>
    <div class="box"><h3 data-a="rules" style="cursor:pointer">${T('规则说明')} · ${T(MODE_NAME[m])} ${S.showRules ? '▲' : '▼'}</h3>${S.showRules ? rulesHTML() : ''}</div>
@@ -1204,6 +1670,28 @@ function renderHome() {
   if (nm) { let comp = false; const cut = () => { const a = Array.from(nm.value); if (a.length > 8) nm.value = a.slice(0, 8).join(''); S.name = nm.value; try { localStorage.setItem('gd_name', S.name); } catch (e) { } };
     nm.addEventListener('compositionstart', () => { comp = true; }); nm.addEventListener('compositionend', () => { comp = false; cut(); });
     nm.oninput = () => { if (comp) S.name = nm.value; else cut(); }; nm.onblur = () => { comp = false; cut(); }; }
+}
+// 兰州玩法设置：9组，每组点一个
+const OPT_UI = [
+  ['shuai', '甩牌', [[true, '甩牌'], [false, '不甩牌']]],
+  ['baoting', '听牌', [[true, '报听'], [false, '悄悄胡']]],
+  ['zfb', '中发白', [[true, '开启'], [false, '关闭']]],
+  ['hsf', '黑三风', [[true, '开启'], [false, '关闭']]],
+  ['qd', '七对', [[true, '开启'], [false, '关闭']]],
+  ['jiang', '将牌', [['none', '无将牌'], ['147h', '一四七硬将'], ['147r', '一四七软将'], ['258h', '二五八硬将'], ['258r', '二五八软将'], ['369h', '三六九硬将'], ['369r', '三六九软将']]],
+  ['zui', '嘴子（飞）', [['none', '无嘴子'], ['xj', '小鸡飞'], ['jd', '鸡蛋双飞'], ['sy', '三幺飞'], ['sj', '三九飞']]],
+  ['chi', '吃碰', [['two', '两报'], ['three', '三报'], ['mq', '门清']]],
+  ['hu', '胡牌', [['one', '胡一次'], ['two', '胡两次'], ['all', '胡到底']]]
+];
+const OPT_NOTE = { two: '不能吃，能碰、能杠', three: '能吃、能碰、能杠', mq: '不能吃、不能碰、不能杠', one: '有人自摸一次就结束', two_h: '自摸两次就结束', all: '一直打到牌摸完', xj: '幺鸡（一条）当飞', jd: '幺鸡、一筒当飞', sy: '幺鸡、一万、一筒当飞', sj: '九万、九条、九筒当飞', h: '必须用这几张做将，胡了翻番', r: '用这几张做将就翻番' };
+function optsHTML() {
+  const o = getLzOpt();
+  const notes = [];
+  const z = o.zui !== 'none' ? T(OPT_NOTE[o.zui]) : ''; if (z) notes.push(z);
+  if (o.jiang !== 'none') notes.push(T(OPT_NOTE[o.jiang.slice(-1)]));
+  notes.push(T(OPT_NOTE[o.chi]), T(OPT_NOTE[o.hu === 'two' ? 'two_h' : o.hu]));
+  return `<div class="box"><h3>${T('玩法设置')}</h3>${OPT_UI.map(([k, lab, ch]) => `<div class="opt"><div class="ol">${T(lab)}</div><div class="seg">${ch.map(([v, n]) => `<button data-a="lzopt" data-k="${k}" data-v="${String(v)}" class="${o[k] === v ? '' : 'ghost'}">${T(n)}</button>`).join('')}</div></div>`).join('')}
+   <div class="note">${notes.map(esc).join(' · ')}</div><div class="note">${T('改了下一局生效。')}</div></div>`;
 }
 function rulesHTML() { const R = window.MJ_RULES[S.mode]; return '<div class="rules">' + (R[window.I18N.lang] || R.en).map(p => '<p>' + p + '</p>').join('') + '</div>'; }
 function renderTutorial() {
@@ -1221,7 +1709,7 @@ function renderTutorial() {
 // ---------- 牌桌 ----------
 let botT = null;
 function startGame() {
-  if (!S.game || S.game.mode !== S.mode) S.game = new Game({ mode: S.mode, scores: loadScores(S.mode) });
+  if (!S.game || S.game.mode !== S.mode) S.game = S.mode === 'lz' ? new LZG({ scores: loadScores('lz'), getOpts: getLzOpt }) : new Game({ mode: S.mode, scores: loadScores(S.mode) });
   else S.game.deal();
   S.sel = -1; S.swapSel = new Set(); S.screen = 'game'; S.menu = false; S.logN = 0; S.fast = false; S.swapShown = false;
   render(); tick();
@@ -1229,6 +1717,7 @@ function startGame() {
 function tick() {
   clearTimeout(botT); const g = S.game; if (!g || S.screen !== 'game' || S.menu) return;
   if (g.phase === 'over') { saveScores(); return; }
+  if (g.phase === 'shuai') { if (BOTS.some(p => !g.shuaiDone[p])) botT = setTimeout(() => { g.aiStep(BOTS); after(); }, 300); return; }
   if (g.phase === 'swap' || g.phase === 'que') {
     const pend = g.phase === 'swap' ? BOTS.some(p => !g.swapSel[p]) : BOTS.some(p => g.que[p] == null);
     if (pend) botT = setTimeout(() => { g.aiStep(BOTS); after(); }, 300);
@@ -1236,11 +1725,16 @@ function tick() {
   }
   const w = g.wait; if (!w) return;
   const botNeed = w.type === 'claim' ? Object.keys(w.opts).some(k => +k !== 0 && !w.ans[k]) : w.p !== 0;
+  // 兰州：报听以后手牌不能动，没有胡和杠可选时自动打出摸到的牌
+  if (!botNeed && g.mode === 'lz' && w.type === 'discard' && g.ting[0] && g.drawn != null) {
+    const o = g.selfOpts(0); if (!o.hu && !o.agang.length && !o.bgang.length) botT = setTimeout(() => { if (g.discard(0, g.drawn)) { S.sel = -1; after(); } }, 650);
+    return;
+  }
   if (!botNeed) return;
   const meOut = !g.alive(0);
   botT = setTimeout(() => { g.aiStep(BOTS); after(); }, meOut ? 260 : (w.type === 'claim' ? 450 : 700));
 }
-const ACT = { peng: '碰', mgang: '杠', agang: '暗杠', bgang: '补杠', hu: '胡' };
+const ACT = { peng: '碰', mgang: '杠', agang: '暗杠', bgang: '补杠', hu: '胡', chi: '吃', ting: '报听' };
 function after() {
   const g = S.game;
   // 别人碰杠胡时提示一下
@@ -1262,17 +1756,19 @@ function oppHTML(p, pos) {
   const g = S.game; const w = g.won[p];
   const turn = g.phase === 'play' && g.wait && (g.wait.type === 'discard' ? g.wait.p === p : g.wait.opts && g.wait.opts[p] && !g.wait.ans[p]);
   const q = g.mode === 'xz' && g.que[p] != null && g.phase !== 'swap' && g.phase !== 'que' ? `<span class="bdg que">${T('缺{0}', T(SUITN[g.que[p]]))}</span>` : '';
-  const won = w ? `<span class="bdg won">${T('已胡')}</span>` : '';
+  const lz = g.mode === 'lz';
+  const won = lz ? (w ? `<span class="bdg won">${T('胡')}×${w}</span>` : '') + (g.ting[p] ? `<span class="bdg ting">${T('已报听')}</span>` : '') : w ? `<span class="bdg won">${T('已胡')}</span>` : '';
   const ld = g.lastDiscard && g.lastDiscard.p === p && g.wait && g.wait.type === 'claim' ? g.discards[p].length - 1 : -1;
   return `<div class="op ${pos}"><div class="who ${turn ? 'turn' : ''}"><div class="av">${w ? '★' : '🙂'}</div><span>${esc(nameOf(p))}</span></div>
-    <div class="who">${q}${won}${w ? '' : `<span class="bdg">${T('{0}张', g.hands[p].length)}</span>`}</div>
-    ${meldsHTML(p, 'sm')}
-    ${w && w.tile != null ? `<div class="who">${T('胡')} ${tileHTML(w.tile, 'sm hot')}</div>` : ''}
+    <div class="who">${q}${won}${w && !lz ? '' : `<span class="bdg">${T('{0}张', g.hands[p].length)}</span>`}</div>
+    ${meldsHTML(p, 'sm')}${lz ? shuaiHTML(p) : ''}
+    ${!lz && w && w.tile != null ? `<div class="who">${T('胡')} ${tileHTML(w.tile, 'sm hot')}</div>` : ''}
     <div class="dis">${g.discards[p].map((t, i) => tileHTML(t, 'sm' + (i === ld ? ' hot' : ''))).join('')}</div></div>`;
 }
+function shuaiHTML(p) { const s = S.game.shuai[p]; return s.length ? `<div class="shp">${T('甩')}：${tilesHTML(s, 'sm')}</div>` : ''; }
 function meldsHTML(p, size) {
   const ms = S.game.melds[p]; if (!ms.length) return '';
-  return `<div class="mlds">${ms.map(m => `<div class="mld">${m.t === 'agang' ? tileHTML(m.tile, size + ' back') + tileHTML(m.tile, size) + tileHTML(m.tile, size) + tileHTML(m.tile, size + ' back') : tilesHTML(new Array(m.t === 'peng' ? 3 : 4).fill(m.tile), size)}</div>`).join('')}</div>`;
+  return `<div class="mlds">${ms.map(m => `<div class="mld">${m.t === 'chi' ? tilesHTML(m.tiles, size) : m.t === 'agang' ? tileHTML(m.tile, size + ' back') + tileHTML(m.tile, size) + tileHTML(m.tile, size) + tileHTML(m.tile, size + ' back') : tilesHTML(new Array(m.t === 'peng' ? 3 : 4).fill(m.tile), size)}</div>`).join('')}</div>`;
 }
 // 我的手牌显示顺序：缺的那门放最后，刚摸的牌单独放右边
 function myView() {
@@ -1287,7 +1783,7 @@ function myTurn() { const g = S.game; return g.phase === 'play' && g.wait && g.w
 function tingHTML(hand) {
   const g = S.game; if (!g.alive(0) || g.phase !== 'play') return '';
   if (hand.length % 3 !== 1 || !g.queOK(0, hand)) return '';
-  const ws = M.waits(hand, g.mode, g.melds[0].length, g.mode === 'xz' ? g.que[0] : null);
+  const ws = g.mode === 'lz' ? L.waits(hand, g.meldN(0), g.O) : M.waits(hand, g.mode, g.melds[0].length, g.mode === 'xz' ? g.que[0] : null);
   return ws.length ? `<div class="ting">${T('听')}：${tilesHTML(ws, 'sm')}</div>` : '';
 }
 function renderGame() {
@@ -1298,6 +1794,8 @@ function renderGame() {
   const handH = v.tiles.map((t, i) => {
     let c = '';
     if (g.phase === 'swap') c = S.swapSel.has(i) ? 'sel' : '';
+    else if (g.phase === 'shuai') c = S.swapSel.has(i) ? 'sel' : (!g.shuaiDone[0] && L.SHUAI_OK.indexOf(t) < 0 ? 'dim' : '');
+    else if (g.mode === 'lz' && g.ting[0] && myTurn() && i !== v.drawnAt) c = 'dim';
     else if (i === S.sel) c = 'sel';
     if (i === v.drawnAt) c += ' drawn';
     if (que != null && M.suit(t) === que && g.phase === 'play') c += ' queT';
@@ -1308,7 +1806,12 @@ function renderGame() {
   if (g.wait && g.wait.type === 'claim') last = `<div class="last">${tileHTML(g.wait.tile, 'lg hot')}<span>${esc(nameOf(g.wait.from))} ${g.wait.rob ? T('补杠') : T('打出')}</span></div>`;
   else if (g.lastDiscard && g.phase === 'play') last = `<div class="last" style="opacity:.7">${tileHTML(g.lastDiscard.t, 'md')}<span>${esc(nameOf(g.lastDiscard.p))}</span></div>`;
   let bar = '', extra = '';
-  if (g.phase === 'swap') {
+  if (g.phase === 'shuai') {
+    if (!g.shuaiDone[0]) {
+      const n = S.swapSel.size;
+      bar = `<span class="tip">${T('甩牌：可以甩幺九和字牌，张数要是3的倍数')}</span><button data-a="shuaihelp" class="ghost">${T('帮我选')}</button><button data-a="shuainone" class="ghost">${T('不甩')}</button><button data-a="shuaiok" ${n && n % 3 === 0 ? '' : 'disabled'}>${T('甩这{0}张', n)}</button>`;
+    } else bar = `<span class="tip">${T('等其他人甩牌…')}</span>`;
+  } else if (g.phase === 'swap') {
     if (!g.swapSel[0]) {
       const sel = [...S.swapSel].map(i => v.tiles[i]); const ok = sel.length === 3 && new Set(sel.map(M.suit)).size === 1;
       bar = `<span class="tip">${T('换三张：选同一门的3张牌')}</span><button data-a="swaphelp" class="ghost">${T('帮我选')}</button><button data-a="swapok" ${ok ? '' : 'disabled'}>${T('确定')}</button>`;
@@ -1324,14 +1827,19 @@ function renderGame() {
       bar = `<span class="tip">${T('你已经胡了，其他人接着打')}</span><button data-a="fast">${T('直接看结果')}</button>`;
     } else if (myTurn()) {
       const o = g.selfOpts(0);
+      const selT = S.sel >= 0 ? v.tiles[S.sel] : null;
+      const canTing = g.mode === 'lz' && o.ting && selT != null && o.ting.indexOf(selT) >= 0;
       bar = (o.hu ? `<button data-a="zimo" class="hu">${T('胡')}</button>` : '') +
         o.agang.concat(o.bgang).map(t => `<button data-a="gang" data-t="${t}" class="ghost">${T('杠')} ${esc(tileName(t))}</button>`).join('') +
-        `<button data-a="hint" class="ghost">${T('提示')}</button><button data-a="discard" ${S.sel >= 0 ? '' : 'disabled'}>${T('出牌')}</button>`;
-      if (mustQue) extra = `<div class="ting" style="color:#c9a6ff">${T('先把缺的{0}打完', T(SUITN[que]))}</div>`;
+        (g.mode === 'lz' && g.ting[0] ? `<button data-a="discard" data-drawn="1">${T('打出摸到的牌')}</button>` :
+        (canTing ? `<button data-a="ting" class="hu">${T('报听')}</button>` : '') + `<button data-a="hint" class="ghost">${T('提示')}</button><button data-a="discard" class="${canTing ? 'ghost' : ''}" ${S.sel >= 0 ? '' : 'disabled'}>${canTing ? T('不报听，出牌') : T('出牌')}</button>`);
+      if (g.mode === 'lz' && o.ting && o.ting.length && !canTing) extra = `<div class="ting" style="color:#7fd47f">${T('能报听了：选一张打出去就听牌')}</div>`;
+      if (extra) { }
+      else if (mustQue) extra = `<div class="ting" style="color:#c9a6ff">${T('先把缺的{0}打完', T(SUITN[que]))}</div>`;
       else if (S.sel >= 0) { const h2 = g.hands[0].slice(); h2.splice(h2.indexOf(v.tiles[S.sel]), 1); extra = tingHTML(h2).replace('class="ting">', 'class="ting">' + T('打这张') + ' · '); }
     } else if (w && w.type === 'claim' && w.opts[0] && !w.ans[0]) {
-      const L = { hu: ['胡', 'hu'], gang: ['杠', 'ghost'], peng: ['碰', 'ghost'], pass: ['过', 'ghost'] };
-      bar = `<span class="ctile">${tileHTML(w.tile, 'md hot')}</span>` + w.opts[0].map(a => `<button data-a="claim" data-c="${a}" class="${L[a][1]}">${T(L[a][0])}</button>`).join('');
+      const LB = { hu: ['胡', 'hu'], gang: ['杠', 'ghost'], peng: ['碰', 'ghost'], pass: ['过', 'ghost'] };
+      bar = `<span class="ctile">${tileHTML(w.tile, 'md hot')}</span>` + w.opts[0].map(a => a === 'chi' ? w.chi[0].map((two, k) => `<button data-a="claim" data-c="chi" data-k="${k}" class="ghost">${T('吃')} ${M.sortTiles(two.concat([w.tile])).map(x => M.num(x)).join('')}</button>`).join('') : `<button data-a="claim" data-c="${a}" class="${LB[a][1]}">${T(LB[a][0])}</button>`).join('');
     } else bar = `<span class="tip">${w && w.type === 'discard' ? T('等{0}…', esc(nameOf(w.p))) : T('等其他人…')}</span>`;
     if (!extra) extra = tingHTML(g.hands[0]);
   }
@@ -1347,18 +1855,21 @@ function renderGame() {
      <div class="ctr"><div class="wallc">${T('剩{0}张', g.wall.length)}</div>${last}</div>
      <div class="medis"><div class="dis">${g.discards[0].map((t, i) => tileHTML(t, 'sm' + (g.wait && g.wait.type === 'claim' && g.wait.from === 0 && i === g.discards[0].length - 1 ? ' hot' : ''))).join('')}</div></div>
    </div>
-   <div class="mymld"><div class="who ${myTurn() ? 'turn' : ''}" style="font-size:12px">${esc(nameOf(0))} ${myQ}${g.won[0] ? `<span class="bdg won">${T('已胡')}</span>` : ''}</div>${meldsHTML(0, 'md')}</div>
+   <div class="mymld"><div class="who ${myTurn() ? 'turn' : ''}" style="font-size:12px">${esc(nameOf(0))} ${myQ}${g.mode === 'lz' ? (g.won[0] ? `<span class="bdg won">${T('胡')}×${g.won[0]}</span>` : '') + (g.ting[0] ? `<span class="bdg ting">${T('已报听')}</span>` : '') + (g.bath[0] ? `<span class="bdg bath">${T('洗澡')}</span>` : '') : g.won[0] ? `<span class="bdg won">${T('已胡')}</span>` : ''}</div>${meldsHTML(0, 'md')}${g.mode === 'lz' ? shuaiHTML(0) : ''}</div>
    ${extra}
    <div class="mjhand">${handH}</div>
    <div class="bar mjbar">${bar}</div>${g.phase === 'over' ? overHTML() : ''}${menu}`;
 }
 function overHTML() {
   const g = S.game, r = g.result; const u = getUnit(); const sep = window.I18N.lang === 'zh' ? '、' : ', ';
-  const title = r.won[0] ? T('你胡牌了！') : r.draw ? T('流局：牌摸完了，没人胡') : T('这局结束了');
+  const lz = g.mode === 'lz';
+  const title = lz ? (r.draw ? T('荒庄：牌摸完了，没人胡') : r.huang ? T('牌摸完了，这局结束') : r.won[0] ? T('你胡牌了！') : T('这局结束了')) : r.won[0] ? T('你胡牌了！') : r.draw ? T('流局：牌摸完了，没人胡') : T('这局结束了');
+  const winsH = lz && r.wins.length ? `<div class="wins">${r.wins.map(w => `<div>${esc(nameOf(w.p))} ${tileHTML(w.tile, 'sm')} ${esc(w.zimo ? T('自摸') : T('胡 {0} 的牌', nameOf(w.from)))} · ${esc(w.names.filter(x => x !== '自摸').map(fanName).join(sep))} · ×${w.mult}</div>`).join('')}</div>` : '';
   const rows = [0, 1, 2, 3].map(p => {
     const w = r.won[p];
     let info = '';
-    if (w) info = (w.zimo ? T('自摸') : T('胡 {0} 的牌', nameOf(w.from))) + ' · ' + w.names.filter(x => x !== '自摸').map(fanName).join(sep) + ' · ' + (g.mode === 'xz' ? T('{0}番 ×{1}', w.fan, w.mult) : '×' + w.mult);
+    if (lz) info = '';
+    else if (w) info = (w.zimo ? T('自摸') : T('胡 {0} 的牌', nameOf(w.from))) + ' · ' + w.names.filter(x => x !== '自摸').map(fanName).join(sep) + ' · ' + (g.mode === 'xz' ? T('{0}番 ×{1}', w.fan, w.mult) : '×' + w.mult);
     else if (r.chk && r.chk.pig.indexOf(p) >= 0) info = T('花猪：缺的那门没打完');
     else if (r.chk && r.chk.ting.indexOf(p) >= 0) info = T('听牌了');
     else if (r.chk) info = T('没听牌');
@@ -1369,7 +1880,7 @@ function overHTML() {
   const agg = {}; r.ledger.forEach(l => { const k = l.from + '>' + l.to + '>' + l.why; agg[k] = (agg[k] || 0) + l.amt; });
   const lines = Object.keys(agg).map(k => { const [f, t, why] = k.split('>'); return `<div>${esc(nameOf(+f))} → ${esc(nameOf(+t))}：${agg[k]}${u ? ' (' + fmtNum(agg[k] * u) + ')' : ''} · ${esc(T(why))}</div>`; }).join('');
   return `<div class="ov"><div class="dlg res"><h3>${title}</h3>
-    <div class="r"><b>${T('玩家')}</b><b>${T('本局得分')}</b><b>${T('总分')}</b></div>${rows}
+    ${winsH}<div class="r"><b>${T('玩家')}</b><b>${T('本局得分')}</b><b>${T('总分')}</b></div>${rows}
     ${lines ? `<h4 style="margin:8px 0 0">${T('谁给谁')}</h4><div class="ledg">${lines}</div>` : ''}
     ${u ? `<div class="note">${T('每分算多少')}：${fmtNum(u)} · ${T('只记分，不收钱、不转钱。算分规则在新手教程最后一页。')}</div>` : ''}
     <div class="btns"><button data-a="home" class="ghost">${T('回首页')}</button><button data-a="again">${T('再来一局')}</button></div></div></div>`;
@@ -1398,25 +1909,37 @@ document.addEventListener('click', e => {
     case 'menu': S.menu = true; clearTimeout(botT); render(); break;
     case 'menux': if (e.target === b || b.tagName === 'BUTTON') { S.menu = false; render(); tick(); } break;
     case 'redeal': S.menu = false; startGame(); break;
+    case 'lzopt': { const k = b.dataset.k; let v = b.dataset.v; if (v === 'true') v = true; else if (v === 'false') v = false; setLzOpt(k, v); render(); break; }
+    case 'shuaihelp': { const v = myView(); const pick = L.aiShuai(g.hands[0], g.O); const s = new Set(); pick.forEach(t => { for (let i = 0; i < v.tiles.length; i++) if (v.tiles[i] === t && !s.has(i)) { s.add(i); break; } }); S.swapSel = s; if (!pick.length) toast(T('现在甩牌没好处，建议不甩')); render(); break; }
+    case 'shuainone': if (g.doShuai(0, [])) { S.swapSel = new Set(); after(); } break;
+    case 'shuaiok': { const v = myView(); if (g.doShuai(0, [...S.swapSel].map(i => v.tiles[i]))) { S.swapSel = new Set(); after(); } else toast(T('甩牌：可以甩幺九和字牌，张数要是3的倍数')); break; }
+    case 'ting': { if (!myTurn() || S.sel < 0) break; const t = myView().tiles[S.sel]; if (g.discard(0, t, true)) { S.sel = -1; after(); } break; }
     case 'swaphelp': { const v = myView(); const pick = M.aiSwap(g.hands[0]); const s = new Set(); pick.forEach(t => { for (let i = 0; i < v.tiles.length; i++) if (v.tiles[i] === t && !s.has(i)) { s.add(i); break; } }); S.swapSel = s; render(); break; }
     case 'swapok': { const v = myView(); const ts = [...S.swapSel].map(i => v.tiles[i]); if (g.swap(0, ts)) { S.swapSel = new Set(); after(); } else toast(T('要选同一门的3张牌')); break; }
     case 'que': if (g.setQue(0, +b.dataset.s)) after(); break;
     case 'zimo': if (g.hu(0)) { S.sel = -1; after(); } break;
     case 'gang': if (g.gang(0, +b.dataset.t)) { S.sel = -1; after(); } break;
-    case 'hint': { if (!myTurn()) break; const t = M.aiDiscard(g.hands[0], g.melds[0].length, g.mode, g.mode === 'xz' ? g.que[0] : null, g.visible()); const v = myView(); S.sel = v.tiles.lastIndexOf(t); render(); break; }
-    case 'discard': doDiscard(); break;
-    case 'claim': if (g.answer(0, b.dataset.c)) after(); break;
+    case 'hint': { if (!myTurn()) break; if (g.mode === 'lz') { const o = g.selfOpts(0); let t; if (o.ting.length) { let bn = -1; o.ting.forEach(x => { const h = g.hands[0].slice(); h.splice(h.indexOf(x), 1); const n = L.waits(h, g.meldN(0), g.O).length; if (n > bn) { bn = n; t = x; } }); } else t = L.aiDiscard(g.hands[0], g.meldN(0), g.O, g.visible()); S.sel = myView().tiles.lastIndexOf(t); render(); break; }
+      const t = M.aiDiscard(g.hands[0], g.melds[0].length, g.mode, g.mode === 'xz' ? g.que[0] : null, g.visible()); const v = myView(); S.sel = v.tiles.lastIndexOf(t); render(); break; }
+    case 'discard': if (b.dataset.drawn && g.drawn != null) { if (g.discard(0, g.drawn)) { S.sel = -1; after(); } break; } doDiscard(); break;
+    case 'claim': if (g.answer(0, b.dataset.c, +(b.dataset.k || 0))) after(); break;
     case 'fast': { clearTimeout(botT); let k = 0; while (g.phase !== 'over' && k++ < 5000) { if (!g.aiStep(BOTS)) break; } S.logN = g.log.length; after(); break; }
   }
 });
 function tapTile(i) {
   const g = S.game; if (!g) return;
+  if (g.phase === 'shuai' && !g.shuaiDone[0]) {
+    const t = myView().tiles[i]; if (L.SHUAI_OK.indexOf(t) < 0) { toast(T('甩牌：可以甩幺九和字牌，张数要是3的倍数')); return; }
+    if (S.swapSel.has(i)) S.swapSel.delete(i); else S.swapSel.add(i);
+    render(); return;
+  }
   if (g.phase === 'swap' && !g.swapSel[0]) {
     if (S.swapSel.has(i)) S.swapSel.delete(i);
     else { if (S.swapSel.size >= 3) S.swapSel.delete([...S.swapSel][0]); S.swapSel.add(i); }
     render(); return;
   }
   if (!myTurn()) return;
+  if (g.mode === 'lz' && g.ting[0] && i !== myView().drawnAt) { toast(T('报听以后只能打摸到的牌')); return; }
   if (S.sel === i) return doDiscard();
   S.sel = i; render();
 }

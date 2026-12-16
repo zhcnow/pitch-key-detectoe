@@ -46,3 +46,12 @@
 .ledg{max-height:150px;overflow:auto;font-size:12px;margin-top:6px;background:rgba(0,0,0,.2);border-radius:8px;padding:6px 8px}
 .ledg div{padding:1px 0}
 @media (orientation:landscape) and (max-height:500px){.tl.sm{--z:.44}.mjhand{min-height:54px;padding-top:6px}}
+/* 兰州：嘴子（飞）、报听、洗澡、甩牌、玩法设置 */
+.tl.fei::after{content:"飞";position:absolute;left:calc(1px*var(--z));top:calc(1px*var(--z));font-size:calc(9px*var(--z));line-height:1;background:#c62828;color:#fff;border-radius:3px;padding:1px 2px;font-weight:700}
+.tl.sm.fei::after{font-size:6px;padding:0 1px}
+.tl.dim{opacity:.45}
+.bdg.ting{background:#1f7a3a}.bdg.bath{background:#2f6fc0}
+.shp{display:flex;align-items:center;gap:2px;flex-wrap:wrap;font-size:11px;opacity:.85}
+.opt{margin:6px 0}.opt .ol{font-size:12px;opacity:.85;margin-bottom:3px}
+.opt .seg{display:flex;flex-wrap:wrap;gap:4px}.opt .seg button{padding:5px 9px;font-size:12px;min-height:0;flex:0 0 auto}
+.wins{margin:6px 0;font-size:13px}.wins div{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.08)}
