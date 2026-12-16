@@ -1,0 +1,1434 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache"><meta name="theme-color" content="#132a14">
+<title>麻将 · 好友局</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:#0f2a2e;color:#f4efe6;user-select:none;-webkit-user-select:none}
+#app{height:100%;display:flex;flex-direction:column}
+button{font:inherit;border:0;border-radius:12px;padding:10px 16px;background:#e9b44c;color:#2a1d05;font-weight:700;cursor:pointer}
+button.ghost{background:rgba(255,255,255,.12);color:#f4efe6}
+button.red{background:#d9534f;color:#fff}
+button:disabled{opacity:.35}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;width:100%}
+.home{overflow:auto;padding:22px 18px 40px;max-width:520px;margin:0 auto;width:100%}
+.logo{font-size:34px;font-weight:800;letter-spacing:4px;text-align:center;margin:10px 0 2px;color:#e9b44c}
+.sub{text-align:center;opacity:.7;margin-bottom:18px;font-size:14px}
+.box{background:rgba(255,255,255,.07);border-radius:16px;padding:14px;margin:12px 0}
+.box h3{margin:0 0 10px;font-size:16px}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.note{font-size:13px;opacity:.75;line-height:1.5;margin-top:8px}
+.rules{font-size:14px;line-height:1.7}
+.rules b{color:#e9b44c}
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(0,0,0,.82);padding:10px 18px;border-radius:20px;z-index:99;font-size:15px;pointer-events:none;max-width:85%;text-align:center}
+/* 大厅 */
+.lobby{padding:18px;max-width:520px;margin:0 auto;width:100%;overflow:auto}
+.code{font-size:40px;font-weight:800;letter-spacing:8px;text-align:center;color:#e9b44c}
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.seat{border-radius:14px;padding:12px;min-height:84px;background:rgba(255,255,255,.07);border:2px solid transparent}
+.seat.t0{border-color:#4cb3e9}.seat.t1{border-color:#e9734c}
+.seat .nm{font-weight:700;font-size:16px}
+.seat .tg{font-size:12px;opacity:.7}
+.seat button{padding:6px 10px;font-size:13px;margin-top:6px}
+.dev{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid rgba(255,255,255,.1)}
+/* 牌桌 */
+.table{flex:1;position:relative;background:radial-gradient(ellipse at 50% 40%,#1d5a52 0%,#123c3a 60%,#0d2a2c 100%);overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-size:13px;background:rgba(0,0,0,.25)}
+.top .lv b{color:#e9b44c;font-size:16px}
+.top button{padding:5px 10px;font-size:13px}
+.pl{position:absolute;display:flex;flex-direction:column;align-items:center;font-size:12px;z-index:2}
+.pl .av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;border:2px solid rgba(255,255,255,.4);background:#244}
+.pl.t0 .av{background:#1e4f6a}.pl.t1 .av{background:#6a341e}
+.pl.turn .av{box-shadow:0 0 0 4px #e9b44c,0 0 18px #e9b44c}
+.pl .cnt{margin-top:3px;background:rgba(0,0,0,.4);border-radius:8px;padding:1px 7px}
+.pl .cnt.warn{background:#d9534f}
+.pl .bd{color:#e9b44c;font-weight:700}
+.pos1{right:6px;top:34%}.pos2{left:50%;top:8px;transform:translateX(-50%)}.pos3{left:6px;top:34%}
+.play{position:absolute;display:flex;align-items:center;justify-content:center;min-height:40px;z-index:1}
+.play .pass{font-size:18px;opacity:.75;font-weight:700}
+.play .ct{font-size:11px;color:#e9b44c;margin-right:4px}
+.pa0{left:0;right:0;bottom:6px}.pa1{right:66px;top:36%}.pa2{left:0;right:0;top:92px}.pa3{left:66px;top:36%}
+.msg{position:absolute;left:10%;right:10%;top:52%;text-align:center;font-size:13px;opacity:.85}
+.mini{display:flex}
+.mini .card{width:28px;height:40px;margin-left:-14px;font-size:12px;padding:1px 2px;border-radius:5px}
+.mini .card:first-child{margin-left:0}
+/* 牌 */
+.card{background:#fbf8f1;color:#1d1d1d;border-radius:7px;border:1px solid #9c9686;position:relative;font-weight:800;line-height:1;padding:3px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.card.red{color:#c8281e}
+.card .su{display:block;font-size:.95em}
+.card.lv{background:#fff3cf}
+.card.wild::after{content:"配";position:absolute;right:2px;bottom:2px;font-size:10px;background:#c8281e;color:#fff;border-radius:4px;padding:1px 2px}
+.card.jk{writing-mode:vertical-rl;font-size:.85em;letter-spacing:-1px}
+.card.jk.big{color:#c8281e}
+.hand{position:relative;padding:6px 6px 4px;background:rgba(0,0,0,.22)}
+.cols{display:flex;justify-content:center;align-items:flex-end;position:relative}
+.col{position:relative;flex:none}
+.col .card{position:absolute;left:0}
+.col .card.sel{background:#cfe6ff;border-color:#2f7de1;transform:translateY(-10px)}
+.bar{display:flex;gap:8px;justify-content:center;padding:6px 8px 10px;min-height:52px;align-items:center;background:rgba(0,0,0,.22)}
+.bar button{min-width:76px}
+.bar .tip{font-size:14px;opacity:.85}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlg{background:#173c3c;border-radius:16px;padding:16px;width:100%;max-width:420px;max-height:90%;overflow:auto}
+.dlg h3{margin:0 0 10px;color:#e9b44c}
+.dlg .r{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.dlg .btns{display:flex;gap:10px;margin-top:14px}
+.dlg .btns button{flex:1}
+@media (orientation:landscape) and (max-height:500px){
+ .pos1{top:28%}.pos3{top:28%}.pa1,.pa3{top:30%}.pa2{top:64px}.msg{top:46%}
+ .pl .av{width:38px;height:38px}
+}
+.langs{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}
+.langs button{padding:6px 10px;font-size:13px}
+.card.wild::after{content:attr(data-w)}
+.card.jk.jkl{writing-mode:horizontal-tb;font-size:.9em}
+.dots{display:flex;gap:5px;justify-content:center;margin:6px 0}
+.dots span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}
+.dots span.on{background:#e9b44c}
+.tut p{line-height:1.65;margin:8px 0;font-size:15px}
+.tno{font-size:12px;opacity:.6}
+.tex{margin:12px 0;padding:10px;background:rgba(0,0,0,.2);border-radius:12px}
+.mini.big .card{width:40px;height:57px;margin-left:-12px;font-size:16px}
+.mini.big .card:first-child{margin-left:0}
+.card.wild{background:#ffe0da}
+.card.wild::after{right:auto;left:1px;bottom:1px;font-size:9px;padding:0 2px}
+.trib{margin-top:4px;font-size:12px;color:#e9b44c}
+.langs{flex-wrap:wrap}
+.stats{background:linear-gradient(135deg,rgba(233,180,76,.25),rgba(233,115,76,.18));border:1px solid rgba(233,180,76,.5);border-radius:16px;padding:12px 14px;margin:12px 0;text-align:center;font-size:14px}
+.stats .big{font-size:20px;margin-bottom:4px}.stats b{color:#e9b44c;font-size:1.15em}
+.stats .board{text-align:left;margin-top:10px}.stats h4,.dlg h4{margin:8px 0 4px;font-size:14px}
+.stats .r{display:flex;justify-content:space-between;padding:3px 0;font-size:13px;border-top:1px solid rgba(255,255,255,.08)}
+.box.hl{border:2px solid #e9b44c}
+.chk{display:flex;gap:8px;align-items:center;font-size:12px;opacity:.85;margin-top:8px}.chk input{width:auto}
+.lanbox{text-align:center}.lanurl{font-size:24px;font-weight:800;color:#e9b44c;letter-spacing:1px;word-break:break-all;margin:4px 0 8px}
+.qr{display:inline-block;background:#fff;border-radius:8px;line-height:0;margin-bottom:8px}.qr svg{display:block}
+.lanbox .note{text-align:left}
+/* 麻将牌桌（自己设计的样式） */
+.table.mj{background:radial-gradient(ellipse at 50% 45%,#2f5a2a 0%,#1f4120 60%,#132a14 100%);display:grid;grid-template-columns:minmax(78px,1fr) minmax(0,1.7fr) minmax(78px,1fr);grid-template-rows:auto 1fr auto;gap:4px;padding:4px}
+.mj .op{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.mj .op.o2{grid-column:2;grid-row:1}.mj .op.o3{grid-column:1;grid-row:2}.mj .op.o1{grid-column:3;grid-row:2}
+.mj .who{display:flex;align-items:center;gap:4px;font-size:12px;flex-wrap:wrap;justify-content:center}
+.mj .who .av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2c4a2c;border:2px solid rgba(255,255,255,.35);font-size:15px}
+.mj .who.turn .av{box-shadow:0 0 0 3px #e9b44c,0 0 14px #e9b44c}
+.bdg{font-size:11px;border-radius:7px;padding:0 6px;font-weight:700;background:rgba(0,0,0,.35)}
+.bdg.que{background:#5a3a8a}.bdg.won{background:#e9b44c;color:#2a1d05}
+.mj .ctr{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0}
+.mj .wallc{font-size:12px;opacity:.8}
+.mj .last{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px}
+.mj .medis{grid-column:1/4;grid-row:3}
+.dis{display:flex;flex-wrap:wrap;gap:1px;justify-content:center;max-width:100%}
+.mlds{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.mld{display:flex;gap:0}
+/* 一张牌：--z 控制大小 */
+.tl{--z:1;position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:calc(34px*var(--z));height:calc(46px*var(--z));border-radius:calc(6px*var(--z));background:linear-gradient(#fffdf6,#efe8d6);border:1px solid #b8ab8a;box-shadow:0 2px 0 #7d9a6a;color:#222;font-weight:800;line-height:1;user-select:none;-webkit-user-select:none;flex:0 0 auto}
+.tl .n{font-size:calc(18px*var(--z))}.tl .s{font-size:calc(11px*var(--z));margin-top:calc(2px*var(--z))}
+.tl.w .n{color:#1d1d1d}.tl.w .s{color:#c62828}
+.tl.b .n{color:#1f7a3a}.tl.d .n{color:#1f5fae}
+.tl.b .s{display:inline-block;width:calc(7px*var(--z));height:calc(11px*var(--z));border-left:calc(2px*var(--z)) solid #2e8b4a;border-right:calc(2px*var(--z)) solid #2e8b4a;font-size:0}
+.tl.d .s{display:inline-block;width:calc(9px*var(--z));height:calc(9px*var(--z));border-radius:50%;border:calc(2px*var(--z)) solid #2f6fc0;font-size:0}
+.tl.h .n{font-size:calc(20px*var(--z));color:#1d1d1d}.tl.h.red .n{color:#c62828}.tl.h.grn .n{color:#1f7a3a}
+.tl.h.wht .n{width:calc(18px*var(--z));height:calc(22px*var(--z));border:calc(2px*var(--z)) solid #2f6fc0;border-radius:3px;font-size:0}
+.tl .lt{position:absolute;right:2px;top:1px;font-size:calc(9px*var(--z));opacity:.6;font-weight:600}
+.tl.sm{--z:.5;box-shadow:0 1px 0 #7d9a6a}.tl.sm .lt{display:none}
+.tl.md{--z:.7}.tl.lg{--z:1.3}
+.tl.hot{box-shadow:0 0 0 3px #e9b44c,0 2px 0 #7d9a6a}
+.tl.back{background:repeating-linear-gradient(45deg,#2e6b3a 0 4px,#3b7f48 4px 8px);border-color:#e9b44c}
+.tl.queT{opacity:.75;outline:2px dashed #b08ae0;outline-offset:-3px}
+/* 我的手牌 */
+.mjhand{display:flex;justify-content:center;align-items:flex-end;padding:8px 4px 2px;min-height:64px}
+.mjhand .tl{cursor:pointer;margin:0 1px;transition:transform .08s}
+.mjhand .tl.sel{transform:translateY(-12px);background:linear-gradient(#e6f2ff,#cfe3fb);border-color:#2f7de1}
+.mjhand .tl.drawn{margin-left:10px}
+.mymld{display:flex;justify-content:center;gap:6px;padding:2px 4px 0}
+.ting{font-size:12px;text-align:center;color:#e9b44c;padding:2px;display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap}
+.mjbar{flex-wrap:wrap}
+.mjbar .ctile{display:flex;align-items:center;gap:6px;font-size:13px}
+.mjbar button.hu{background:#d9534f;border-color:#d9534f;color:#fff}
+.mode2{display:flex;gap:8px;margin-bottom:10px}
+.mode2 button{flex:1;min-height:64px;font-size:16px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.mode2 button small{font-size:11px;font-weight:500;opacity:.8}
+.res .r{align-items:flex-start}.res .fn{font-size:12px;opacity:.85}
+.ledg{max-height:150px;overflow:auto;font-size:12px;margin-top:6px;background:rgba(0,0,0,.2);border-radius:8px;padding:6px 8px}
+.ledg div{padding:1px 0}
+@media (orientation:landscape) and (max-height:500px){.tl.sm{--z:.44}.mjhand{min-height:54px;padding-top:6px}}
+</style></head><body><div id="app"></div>
+<script>
+// 三种语言：中文（默认）、English、Português。词典以中文原文为键。
+(function (G) {
+'use strict';
+const D = {
+  // 通用
+  '掼蛋 · 好友局': ['Guandan · Friends', 'Guandan · Amigos'],
+  '四人两队 · 两副牌 · 打2到A': ['4 players, 2 teams · 2 decks · level up from 2 to A', '4 jogadores, 2 times · 2 baralhos · do 2 ao Ás'],
+  '你的名字': ['Your name', 'Seu nome'],
+  '输入名字': ['Enter your name', 'Digite seu nome'],
+  '玩家': ['Player', 'Jogador'],
+  '单机练习': ['Practice', 'Treino'],
+  '和三个电脑打': ['Play with 3 computer players', 'Jogar com 3 robôs'],
+  '联网对战（有网时）': ['Online game (with internet)', 'Jogo online (com internet)'],
+  '创建房间': ['Create room', 'Criar sala'],
+  '4位房间号': ['4-digit room code', 'Código de 4 dígitos'],
+  '加入': ['Join', 'Entrar'],
+  '安卓 App 和苹果手机的网页版可以在同一个房间里打。': ['The Android app and the web version on iPhone can play in the same room.', 'O app Android e a versão web no iPhone podem jogar na mesma sala.'],
+  '蓝牙对战（没网时）': ['Bluetooth game (no internet)', 'Jogo por Bluetooth (sem internet)'],
+  '创建蓝牙房间': ['Create Bluetooth room', 'Criar sala Bluetooth'],
+  '加入蓝牙房间': ['Join Bluetooth room', 'Entrar na sala Bluetooth'],
+  '房主点「创建蓝牙房间」，其他人点「加入蓝牙房间」，在列表里选房主的手机。四个人都要用安卓 App。': ['The host taps "Create Bluetooth room". Everyone else taps "Join Bluetooth room" and picks the host\'s phone. Everyone needs the Android app.', 'O anfitrião toca em "Criar sala Bluetooth". Os outros tocam em "Entrar na sala Bluetooth" e escolhem o celular do anfitrião. Todos precisam do app Android.'],
+  '蓝牙对战要用安卓 App。苹果手机的网页没法用蓝牙，只能联网打。': ['Bluetooth games need the Android app. The web page on iPhone can\'t use Bluetooth, so iPhone players play online.', 'Jogos por Bluetooth precisam do app Android. A página web no iPhone não usa Bluetooth, então quem tem iPhone joga online.'],
+  '下载安卓 App（装好后支持蓝牙）': ['Download the Android app (supports Bluetooth)', 'Baixar o app Android (com Bluetooth)'],
+  '规则说明': ['Rules', 'Regras'],
+  '新手教程': ['Beginner tutorial', 'Tutorial para iniciantes'],
+  '从零学会掼蛋，几分钟就能上手': ['Learn Guandan from zero in a few minutes', 'Aprenda Guandan do zero em poucos minutos'],
+  '开始学': ['Start learning', 'Começar'],
+  '版本': ['Version', 'Versão'],
+  '安卓版': ['Android app', 'app Android'],
+  '语言': ['Language', 'Idioma'],
+  // 大厅
+  '加入蓝牙房间说明': ['Ask the host to tap "Create Bluetooth room" first, then pick the host\'s phone below. If you don\'t see it, tap "Search again". Phones you paired before are listed too.', 'Peça ao anfitrião para tocar em "Criar sala Bluetooth" primeiro e escolha o celular dele abaixo. Se não aparecer, toque em "Buscar de novo". Celulares já pareados também aparecem.'],
+  '让房主先点「创建蓝牙房间」，然后在下面选房主的手机。没看到的话点「重新搜索」。已配对过的手机也会列出来。': ['Ask the host to tap "Create Bluetooth room" first, then pick the host\'s phone below. If you don\'t see it, tap "Search again". Phones you paired before are listed too.', 'Peça ao anfitrião para tocar em "Criar sala Bluetooth" primeiro e escolha o celular dele abaixo. Se não aparecer, toque em "Buscar de novo". Celulares já pareados também aparecem.'],
+  '未命名设备': ['Unnamed device', 'Aparelho sem nome'],
+  '已配对': ['Paired', 'Pareado'],
+  '附近': ['Nearby', 'Por perto'],
+  '连接': ['Connect', 'Conectar'],
+  '正在搜索附近的手机…': ['Searching for nearby phones…', 'Procurando celulares por perto…'],
+  '重新搜索': ['Search again', 'Buscar de novo'],
+  '返回': ['Back', 'Voltar'],
+  '正在连接…': ['Connecting…', 'Conectando…'],
+  '空座位': ['Empty seat', 'Lugar vazio'],
+  '（我）': [' (me)', ' (eu)'],
+  '电脑': ['Bot', 'Robô'],
+  '房主': ['Host', 'Anfitrião'],
+  '坐这里': ['Sit here', 'Sentar aqui'],
+  '加电脑': ['Add bot', 'Adicionar robô'],
+  '移走': ['Remove', 'Remover'],
+  '座位{0}': ['Seat {0}', 'Lugar {0}'],
+  '甲队': ['Team A', 'Time A'],
+  '乙队': ['Team B', 'Time B'],
+  '让朋友在安卓 App 里点「加入蓝牙房间」，选你这台手机。': ['Ask friends to tap "Join Bluetooth room" in the Android app and pick this phone.', 'Peça aos amigos para tocar em "Entrar na sala Bluetooth" no app Android e escolher este celular.'],
+  '把房间号告诉朋友：打开掼蛋网页或 App，在「联网对战」输入房间号。': ['Tell your friends the room code: open the Guandan page or app and enter it under "Online game".', 'Passe o código para os amigos: abram a página ou o app de Guandan e digitem em "Jogo online".'],
+  '蓝牙房间': ['Bluetooth room', 'Sala Bluetooth'],
+  '房间号': ['Room code', 'Código da sala'],
+  '蓝牙': ['BT', 'BT'],
+  '座位1和3一队（甲队），座位2和4一队（乙队），队友坐对面。点空座位可以换座。': ['Seats 1 and 3 are Team A, seats 2 and 4 are Team B. Partners sit opposite. Tap an empty seat to move.', 'Lugares 1 e 3 são o Time A, 2 e 4 o Time B. Parceiros ficam de frente. Toque num lugar vazio para trocar.'],
+  '开始游戏': ['Start game', 'Começar o jogo'],
+  '等房主开始…': ['Waiting for the host to start…', 'Esperando o anfitrião começar…'],
+  '退出房间': ['Leave room', 'Sair da sala'],
+  '重新连接': ['Reconnect', 'Reconectar'],
+  '正在创建房间…': ['Creating room…', 'Criando a sala…'],
+  '正在连接房间 {0}…': ['Connecting to room {0}…', 'Conectando à sala {0}…'],
+  // 提示
+  '还有空座位，可以加电脑': ['There are empty seats. You can add bots.', 'Há lugares vazios. Você pode adicionar robôs.'],
+  '这桌已经开始了': ['This game has already started', 'Este jogo já começou'],
+  '房间满了': ['The room is full', 'A sala está cheia'],
+  '{0} 回来了': ['{0} is back', '{0} voltou'],
+  '{0} 进来了': ['{0} joined', '{0} entrou'],
+  '{0} 断线了，电脑先代打': ['{0} lost connection. A bot plays for them for now.', '{0} caiu. Um robô joga no lugar por enquanto.'],
+  '{0} 离开了': ['{0} left', '{0} saiu'],
+  '联网组件没加载': ['The online module didn\'t load', 'O módulo online não carregou'],
+  '连不上联网服务器，检查一下网络': ['Can\'t reach the online server. Check your internet.', 'Não deu para acessar o servidor. Verifique a internet.'],
+  '联网出错：{0}': ['Network error: {0}', 'Erro de rede: {0}'],
+  '连不上房间 {0}，确认房间号对不对': ['Can\'t connect to room {0}. Check the code.', 'Não deu para entrar na sala {0}. Confira o código.'],
+  '找不到房间 {0}': ['Room {0} not found', 'Sala {0} não encontrada'],
+  '和房主断开了': ['Disconnected from the host', 'Desconectado do anfitrião'],
+  '蓝牙断开了': ['Bluetooth disconnected', 'Bluetooth desconectado'],
+  '房间号是4位数字': ['The room code has 4 digits', 'O código tem 4 dígitos'],
+  '先选牌': ['Select cards first', 'Escolha as cartas primeiro'],
+  '不是有效的牌型': ['That\'s not a valid combination', 'Essa combinação não vale'],
+  '管不上': ['That doesn\'t beat the last play', 'Isso não ganha da última jogada'],
+  '没有能管上的牌，点「不出」': ['Nothing beats it. Tap "Pass".', 'Nada ganha dessa jogada. Toque em "Passo".'],
+  '管不上：要出比上家大的{0}，或者炸弹': ['That doesn\'t beat it. Play a higher {0}, or a bomb.', 'Não ganha. Jogue uma combinação "{0}" mais alta, ou uma bomba.'],
+  '管不上：要出更大的炸弹': ['That doesn\'t beat it. You need a bigger bomb.', 'Não ganha. Precisa de uma bomba maior.'],
+  '掼蛋没有三带一，三张可以带一对（三带二）': ['Guandan has no triple plus one. A triple can take a pair (full house).', 'No Guandan não existe trinca com uma carta. A trinca pode levar um par (full house).'],
+  '两张牌要一样才是对子': ['Two cards must be the same rank to make a pair.', 'Duas cartas precisam ter o mesmo valor para formar um par.'],
+  '顺子要正好5张连着的牌': ['A straight is exactly 5 cards in a row.', 'A sequência tem exatamente 5 cartas seguidas.'],
+  '连对要正好3对连着（如334455）': ['Pairs in a row must be exactly 3 pairs, like 334455.', 'Pares seguidos são exatamente 3 pares, como 334455.'],
+  '不是有效的牌型，可以看菜单里的「规则」': ['That\'s not a valid combination. See "Rules" in the menu.', 'Essa combinação não vale. Veja "Regras" no menu.'],
+  '这是队友出的牌，一般点「不出」让他继续': ['Your partner played this. Usually tap "Pass" and let them keep going.', 'Foi seu parceiro que jogou. Normalmente toque em "Passo" e deixe ele seguir.'],
+  '（{0}）': [' ({0})', ' ({0})'],
+  '（炸弹）': [' (bomb)', ' (bomba)'],
+  '你进贡了{0}，收回{1}': ['You gave {0} as tribute and got {1} back', 'Você deu {0} como tributo e recebeu {1}'],
+  '你进贡了{0}，等对方还贡': ['You gave {0} as tribute; waiting for the return', 'Você deu {0} como tributo; esperando a devolução'],
+  '你收到{0}的进贡{1}，还了{2}': ['You got {1} from {0} as tribute and returned {2}', 'Você recebeu {1} de {0} como tributo e devolveu {2}'],
+  '你收到{0}的进贡{1}': ['You got {1} from {0} as tribute', 'Você recebeu {1} de {0} como tributo'],
+  '房主退出了房间': ['The host closed the room', 'O anfitrião fechou a sala'],
+  '回到房间 {0}': ['Back to room {0}', 'Voltar à sala {0}'],
+  '刚才的房间': ['Last room', 'Última sala'],
+  '你已经在这桌了，继续打': ['You\'re back at the table', 'Você voltou para a mesa'],
+  '选一张牌': ['Select one card', 'Escolha uma carta'],
+  '确定退出这桌吗？': ['Leave this table?', 'Sair desta mesa?'],
+  '退出这桌吗？': ['Leave this table?', 'Sair desta mesa?'],
+  '还没开始': ['The game hasn\'t started', 'O jogo não começou'],
+  // 引擎返回的错误
+  '现在是还贡时间': ['It\'s time to return tribute now', 'Agora é hora de devolver o tributo'],
+  '你不用还贡': ['You don\'t need to return tribute', 'Você não precisa devolver tributo'],
+  '没有这张牌': ['You don\'t have that card', 'Você não tem essa carta'],
+  '还贡要还10或以下的牌': ['Return a card of 10 or lower', 'Devolva uma carta de 10 ou menos'],
+  '现在不能出牌': ['You can\'t play now', 'Agora não dá para jogar'],
+  '还没轮到你': ['It\'s not your turn yet', 'Ainda não é sua vez'],
+  '你是领出，必须出牌': ['You lead, so you must play', 'Você começa a rodada, então precisa jogar'],
+  '无效操作': ['Invalid move', 'Jogada inválida'],
+  '牌不对': ['Those cards aren\'t right', 'Cartas erradas'],
+  // 牌桌
+  '加载中…': ['Loading…', 'Carregando…'],
+  '第{0}局': ['Round {0}', 'Rodada {0}'],
+  '打': ['Level', 'Nível'],
+  '我方级': ['ours', 'nosso'],
+  '对方级': ['theirs', 'deles'],
+  '我方': ['Us', 'Nós'],
+  '对方': ['Them', 'Eles'],
+  '菜单': ['Menu', 'Menu'],
+  '（离线）': [' (offline)', ' (offline)'],
+  '（托管）': [' (auto)', ' (auto)'],
+  '队友': ['partner', 'parceiro'],
+  '{0}张': ['{0} cards', '{0} cartas'],
+  '1张': ['1 card', '1 carta'],
+  '不出': ['Pass', 'Passo'],
+  '托管中': ['Auto-play is on', 'Jogo automático ligado'],
+  '取消托管': ['Stop auto-play', 'Desligar automático'],
+  '选一张10或以下的牌还贡': ['Pick a card of 10 or lower to return', 'Escolha uma carta de 10 ou menos para devolver'],
+  '还贡': ['Return', 'Devolver'],
+  '提示': ['Hint', 'Dica'],
+  '出牌': ['Play', 'Jogar'],
+  '你已经{0}，看队友的': ['You finished {0}. Cheer on your partner!', 'Você saiu em {0}. Torça pelo parceiro!'],
+  '等 {0} 出牌…': ['Waiting for {0}…', 'Esperando {0}…'],
+  '等待还贡…': ['Waiting for tribute return…', 'Esperando a devolução…'],
+  '轮到你': ['Your turn', 'Sua vez'],
+  '这几张牌当什么出？': ['Play these cards as…', 'Jogar estas cartas como…'],
+  '取消': ['Cancel', 'Cancelar'],
+  '托管（电脑替我打）': ['Auto-play (a bot plays for me)', 'Automático (robô joga por mim)'],
+  '规则': ['Rules', 'Regras'],
+  '退出': ['Leave', 'Sair'],
+  '继续打牌': ['Back to the game', 'Voltar ao jogo'],
+  '甲队（座位1、3）': ['Team A (seats 1, 3)', 'Time A (lugares 1, 3)'],
+  '乙队（座位2、4）': ['Team B (seats 2, 4)', 'Time B (lugares 2, 4)'],
+  '🎉 我方过A，赢了整场！': ['🎉 We passed A and won the match!', '🎉 Passamos do Ás e ganhamos a partida!'],
+  '对方过A，赢了整场': ['They passed A and won the match', 'Eles passaram do Ás e ganharam a partida'],
+  '我方赢了这局': ['We won this round', 'Ganhamos esta rodada'],
+  '对方赢了这局': ['They won this round', 'Eles ganharam esta rodada'],
+  '甲队级数': ['Team A level', 'Nível do Time A'],
+  '我方级数': ['Our level', 'Nosso nível'],
+  '对方级数': ['Their level', 'Nível deles'],
+  '乙队级数': ['Team B level', 'Nível do Time B'],
+  '再来一场': ['New match', 'Nova partida'],
+  '下一局': ['Next round', 'Próxima rodada'],
+  '等房主开始下一局…': ['Waiting for the host to start the next round…', 'Esperando o anfitrião começar a próxima rodada…'],
+  '连接断了': ['Connection lost', 'Conexão perdida'],
+  '重新连上后，你的座位和手牌都还在。': ['Reconnect and your seat and cards will still be there.', 'Ao reconectar, seu lugar e suas cartas continuam lá.'],
+  '四个王': ['4 jokers', '4 coringas'],
+  '到{0}': ['up to {0}', 'até {0}'],
+  '级牌': ['level card', 'carta de nível'],
+  // 名次、牌
+  '头游': ['1st', '1º'], '二游': ['2nd', '2º'], '三游': ['3rd', '3º'], '末游': ['last', 'último'],
+  '小王': ['Small Joker', 'Coringa menor'], '大王': ['Big Joker', 'Coringa maior'],
+  '单张': ['Single', 'Carta única'], '对子': ['Pair', 'Par'], '三张': ['Triple', 'Trinca'], '三带二': ['Full house', 'Full house'],
+  '顺子': ['Straight', 'Sequência'], '三连对': ['Three pairs in a row', 'Três pares seguidos'], '钢板': ['Two triples in a row', 'Duas trincas seguidas'],
+  '炸弹': ['Bomb', 'Bomba'], '同花顺': ['Straight flush', 'Sequência do mesmo naipe'], '天王炸': ['Joker bomb', 'Bomba de coringas'],
+  '{0}炸': ['{0}-card bomb', 'Bomba ({0} cartas)'],
+  '配': ['W', 'V'],
+  // 引擎消息
+  '第{0}局开始，打{1}': ['Round {0} starts, level {1}', 'Rodada {0} começa, nível {1}'],
+  '抗贡！{0}手里有两个大王，不用进贡': ['No tribute! {0} holds both Big Jokers.', 'Sem tributo! {0} tem os dois Coringas maiores.'],
+  '抗贡！{0}手里一共有两个大王，不用进贡': ['No tribute! {0} hold both Big Jokers between them.', 'Sem tributo! {0} têm os dois Coringas maiores juntos.'],
+  '{0}进贡{1}给{2}': ['{0} gives {1} to {2} as tribute', '{0} dá {1} para {2} como tributo'],
+  '等待还贡': ['waiting for the return', 'esperando a devolução'],
+  '{0}还贡{1}': ['{0} returns {1}', '{0} devolve {1}'],
+  '{0}先出': ['{0} leads', '{0} começa'],
+  '{0} 出完了，{1}': ['{0} finished {1}', '{0} saiu em {1}'],
+  '{0} 接风': ['{0} leads for their partner', '{0} começa no lugar do parceiro'],
+  '过A成功！': ['Passed A!', 'Passou do Ás!'],
+  '打A没过（队友末游），第{0}次': ['Didn\'t pass A (partner finished last), attempt {0} of 3', 'Não passaram do Ás (parceiro em último), tentativa {0} de 3'],
+  '{0}打A没过（对方拿了头游），第{1}次': ['{0} didn\'t pass A (someone on the other team finished 1st), attempt {1} of 3', '{0} não passaram do Ás (alguém do outro time saiu em 1º), tentativa {1} de 3'],
+  '打A第{0}次': ['A, attempt {0} of 3', 'Ás, tentativa {0} de 3'],
+  '三次没过，回到2': ['3 misses, back to 2', '3 falhas, volta ao 2'],
+  '双上': ['both partners out first', 'dobradinha (1º e 2º)'],
+  '升{0}级，打{1}': ['up {0} levels, now level {1}', 'o time sobe {0} níveis, agora nível {1}'],
+  '升1级，打{1}': ['up 1 level, now level {1}', 'o time sobe 1 nível, agora nível {1}'],
+  '{0} 赢了这局': ['{0} win the round', '{0} ganham a rodada'],
+  "这台手机没有蓝牙": ["This phone has no Bluetooth", "Este celular não tem Bluetooth"],
+  "没有蓝牙权限，蓝牙对战用不了。可以在系统设置里给这个 App 打开「附近的设备」权限": ["No Bluetooth permission, so Bluetooth games won't work. You can allow \"Nearby devices\" for this app in system settings.", "Sem permissão de Bluetooth, o jogo por Bluetooth não funciona. Você pode liberar \"Dispositivos por perto\" para este app nas configurações."],
+  "蓝牙没打开": ["Bluetooth is off", "O Bluetooth está desligado"],
+  "请先在系统设置里打开蓝牙": ["Please turn on Bluetooth in system settings first", "Ligue o Bluetooth nas configurações primeiro"],
+  "蓝牙房间已开，手机名：{0}。让朋友在列表里选这台手机。": ["Bluetooth room is open. Phone name: {0}. Ask friends to pick this phone in their list.", "Sala Bluetooth aberta. Nome do celular: {0}. Peça aos amigos para escolher este celular na lista."],
+  "蓝牙房间出错：{0}": ["Bluetooth room error: {0}", "Erro na sala Bluetooth: {0}"],
+  "搜索结束。没看到房主的话，让房主重新创建房间，再点「重新搜索」。": ["Search finished. If you don't see the host, ask them to create the room again, then tap \"Search again\".", "Busca terminada. Se não aparecer o anfitrião, peça para ele criar a sala de novo e toque em \"Buscar de novo\"."],
+  "搜索失败：{0}": ["Search failed: {0}", "A busca falhou: {0}"],
+  "设备地址不对": ["Wrong device address", "Endereço do aparelho errado"],
+  "连不上这台手机。确认它已经点了「创建蓝牙房间」，再试一次。": ["Can't connect to this phone. Make sure it tapped \"Create Bluetooth room\", then try again.", "Não deu para conectar. Confira se o celular tocou em \"Criar sala Bluetooth\" e tente de novo."],
+  // 教程
+  '上一步': ['Back', 'Voltar'],
+  '下一步': ['Next', 'Próximo'],
+  '开始练习': ['Start practicing', 'Começar a treinar'],
+  '关闭': ['Close', 'Fechar'],
+  '已经在A，下一局打A': ['already at A, next round is level A', 'o time já está no Ás, a próxima rodada é nível Ás'],
+  '{0}进贡{1}，{2}还{3}': ['{0} gave {1} to {2}, who returned {3}', '{0} deu {1} para {2}, que devolveu {3}'],
+  '你进贡了{0}，等{1}还贡': ['You gave {0} as tribute; waiting for {1} to return a card', 'Você deu {0} como tributo; esperando {1} devolver uma carta'],
+  '这是炸弹，留着可能更有用': ['This is a bomb. It may be worth saving.', 'Isso é uma bomba. Talvez valha a pena guardar.'],
+  '要4个王才是天王炸': ['You need all 4 jokers for a joker bomb.', 'Precisa dos 4 coringas para a bomba de coringas.'],
+  '逢人配不能当王': ['The wild card can\'t stand for a joker.', 'O vale-tudo não pode valer como coringa.'],
+  '钢板只能是2个连着的三张': ['Triples in a row must be exactly 2 triples, like 777888.', 'Trincas seguidas são exatamente 2 trincas, como 777888.'],
+  '顺子不能绕（A后面不能接2）': ['A straight can\'t wrap around (no 2 after A).', 'A sequência não dá a volta (não tem 2 depois do Ás).'],
+  '天王炸最大，谁都管不了，点「不出」': ['The joker bomb is the highest. Nothing beats it, so tap "Pass".', 'A bomba de coringas é a maior. Nada ganha dela, toque em "Passo".'],
+  // v3 新功能
+  '热点房间开不了：{0}': ['Could not open the hotspot room: {0}', 'Não deu para abrir a sala por hotspot: {0}'],
+  '连不上房主的手机，确认连的是房主的热点': ['Can\'t reach the host\'s phone. Make sure you are on the host\'s hotspot Wi-Fi.', 'Não deu para conectar ao celular do anfitrião. Confira se você está no Wi-Fi do hotspot dele.'],
+  '来和我打掼蛋！点链接直接进房间 {0}：': ['Come play Guandan with me! Tap the link to join room {0}:', 'Vem jogar Guandan comigo! Toque no link para entrar na sala {0}:'],
+  '邀请链接已复制，发给朋友就行': ['Invite link copied. Send it to your friends.', 'Link de convite copiado. É só mandar para os amigos.'],
+  '{0} 过A，赢了整场': ['{0} passed A and won the match', '{0} passaram do Ás e venceram a partida'],
+  '{0} 领先 {1} 级': ['{0} lead by {1} levels', '{0} estão {1} níveis na frente'],
+  '两队级数一样': ['Both teams are on the same level', 'Os dois times estão no mesmo nível'],
+  '累计记分：{0} 领先 {1} 级': ['Running score: {0} ahead by {1} levels', 'Placar acumulado: {0} na frente por {1} níveis'],
+  '打到 {0}': ['reached {0}', 'chegaram ao {0}'],
+  '一共打了 {0} 局': ['Rounds played: {0}', 'Rodadas jogadas: {0}'],
+  '一起来打': ['Come and play', 'Venha jogar'],
+  '战绩文字已复制，发给朋友就行': ['Result copied. Send it to your friends.', 'Resultado copiado. É só mandar para os amigos.'],
+  '整场按级差算': ['by level gap at match end', 'pela diferença de níveis no fim da partida'],
+  '每局按升级算': ['by levels gained each round', 'pelos níveis ganhos em cada rodada'],
+  '每级 {0}，{1}': ['{0} per level, {1}', '{0} por nível, {1}'],
+  '只记级数，{0}': ['levels only, {0}', 'só níveis, {0}'],
+  '{0}级': ['{0} lv', '{0} nív.'],
+  '谁该给谁': ['Who owes whom', 'Quem deve a quem'],
+  '整场打完（有一队过A）才记分。现在两队差 {0} 级。': ['This mode scores when a team passes A. The teams are {0} levels apart now.', 'Este modo conta quando um time passa do Ás. Agora a diferença é de {0} níveis.'],
+  '记分结算': ['Score tally', 'Placar e acerto'],
+  '已记 {0} 局': ['Rounds counted: {0}', 'Rodadas contadas: {0}'],
+  '这里只算账，App 不收钱、不转钱，也不保存。分享出去的战绩图只写级数。': ['This only does the math. The app takes no money, moves no money and saves nothing. The shared result picture shows levels only.', 'Aqui só se faz a conta. O app não cobra, não transfere dinheiro e não guarda nada. A imagem compartilhada mostra só os níveis.'],
+  '分享战绩': ['Share result', 'Compartilhar resultado'],
+  '清零': ['Reset', 'Zerar'],
+  '记分结算（可选）': ['Score tally (optional)', 'Placar e acerto (opcional)'],
+  '每级算多少': ['Value per level', 'Valor por nível'],
+  '过A另加几级': ['Bonus levels for passing A', 'Níveis extras por passar do Ás'],
+  '每局按升级算：每局赢的一队每人加升的级数，输的一队每人减同样的级数。整场按级差算：有一队过A时，按两队级数差算一次。': ['By round: after each round, each winner gets the levels their team went up, and each loser loses the same. By match: when a team passes A, the level gap between the teams is counted once.', 'Por rodada: a cada rodada, cada vencedor ganha os níveis que o time subiu, e cada perdedor perde o mesmo. Por partida: quando um time passa do Ás, conta-se uma vez a diferença de níveis.'],
+  '不填或填0就只记级数。App 只算账，不收钱、不转钱。': ['Leave it empty or 0 to count levels only. The app only does the math; it takes and moves no money.', 'Deixe vazio ou 0 para contar só níveis. O app só faz a conta; não cobra nem transfere dinheiro.'],
+  '已经有 {0} 人玩过': ['{0} people have played', '{0} pessoas já jogaram'],
+  '今天 {0} 人在玩': ['{0} playing today', '{0} jogando hoje'],
+  '今日战绩榜': ['Today\'s leaderboard', 'Ranking de hoje'],
+  '赢 {0} 场': ['{0} wins', '{0} vitórias'],
+  '最多领先 {0} 级': ['best lead {0}', 'maior vantagem {0}'],
+  '打完一场后，把我的名字和级数放上首页的战绩榜': ['After a match, show my name and levels on the leaderboard', 'Depois de uma partida, mostrar meu nome e níveis no ranking'],
+  '加入这台手机的牌桌': ['Join this phone\'s table', 'Entrar na mesa deste celular'],
+  '你已经连上房主手机的热点。填好名字，点下面的按钮。': ['You are on the host\'s hotspot. Enter your name and tap the button below.', 'Você está no hotspot do anfitrião. Digite seu nome e toque no botão abaixo.'],
+  '加入牌桌': ['Join the table', 'Entrar na mesa'],
+  '热点': ['Hotspot', 'Hotspot'],
+  '朋友邀请你进房间 {0}': ['A friend invited you to room {0}', 'Um amigo convidou você para a sala {0}'],
+  '填好名字，点下面的按钮就进去了。': ['Enter your name and tap the button below to join.', 'Digite seu nome e toque no botão abaixo para entrar.'],
+  '进房间 {0}': ['Join room {0}', 'Entrar na sala {0}'],
+  '热点对战（没网时，苹果也能加入）': ['Hotspot game (no internet, iPhone can join)', 'Jogo por hotspot (sem internet, iPhone pode entrar)'],
+  '开热点房间': ['Open hotspot room', 'Abrir sala por hotspot'],
+  '房主先在手机设置里打开「个人热点」，再点这里。其他人连上热点后，用浏览器打开房主屏幕上的地址就能加入，苹果安卓都行。': ['Host: turn on "Personal hotspot" in phone settings first, then tap here. Others join the hotspot and open the address on the host\'s screen in a browser. iPhone and Android both work.', 'Anfitrião: ligue o "Hotspot pessoal" nas configurações e depois toque aqui. Os outros entram no hotspot e abrem no navegador o endereço que aparece na tela do anfitrião. Funciona em iPhone e Android.'],
+  '房主要用安卓 App 开热点房间。其他人（苹果也行）连上房主的热点，用浏览器打开房主屏幕上的地址就能加入。': ['The host opens the hotspot room in the Android app. Others (iPhone too) join the host\'s hotspot and open the address on the host\'s screen in a browser.', 'O anfitrião abre a sala por hotspot no app Android. Os outros (iPhone também) entram no hotspot dele e abrem no navegador o endereço da tela do anfitrião.'],
+  '回到牌桌': ['Back to the table', 'Voltar para a mesa'],
+  '热点房间': ['Hotspot room', 'Sala por hotspot'],
+  '邀请朋友（发链接）': ['Invite friends (send link)', 'Convidar amigos (mandar link)'],
+  '1. 其他人先连上你这台手机的热点 WiFi。': ['1. Others connect to this phone\'s hotspot Wi-Fi.', '1. Os outros se conectam ao Wi-Fi do hotspot deste celular.'],
+  '2. 用手机浏览器（苹果用 Safari）打开下面的地址，或者用相机扫二维码。': ['2. Open this address in a browser (Safari on iPhone), or scan the QR code with the camera.', '2. Abra este endereço no navegador (Safari no iPhone) ou leia o QR code com a câmera.'],
+  '3. 苹果手机如果提示「此网络没有互联网连接」，选「继续使用」或「保持连接」。': ['3. If the iPhone says the network has no internet, choose to keep using it.', '3. Se o iPhone avisar que a rede não tem internet, escolha continuar usando.'],
+  '4. 打牌时这个 App 要一直开着，别锁屏太久。': ['4. Keep this app open while playing. Don\'t lock the screen for long.', '4. Deixe este app aberto durante o jogo. Não bloqueie a tela por muito tempo.'],
+  '还没找到热点地址。先在手机设置里打开「个人热点」，再点「刷新地址」。': ['No hotspot address yet. Turn on "Personal hotspot" in phone settings, then tap "Refresh address".', 'Ainda sem endereço do hotspot. Ligue o "Hotspot pessoal" nas configurações e toque em "Atualizar endereço".'],
+  '刷新地址': ['Refresh address', 'Atualizar endereço'],
+  '复制下面的文字发给朋友': ['Copy this text and send it to your friends', 'Copie este texto e mande para os amigos'],
+  '战绩图': ['Result picture', 'Imagem do resultado'],
+  '长按图片保存或直接发给朋友': ['Press and hold the picture to save it or send it', 'Toque e segure a imagem para salvar ou enviar'],
+  '记分清零吗？': ['Reset the score tally?', 'Zerar o placar?'],
+  '级牌不能用来还贡': ['You can\'t return a level card.', 'Não dá para devolver uma carta do nível.'],
+  '逢人配不能用来还贡': ['You can\'t return the wild card.', 'Não dá para devolver o vale-tudo.'],
+  '过A另加{0}级': ['passing A adds {0} more levels', 'passar do Ás vale mais {0} níveis'],
+  '按局算': ['By round', 'Por rodada'],
+  '按整场算': ['By match', 'Por partida'],
+  '连不上房主的手机。房主可能已经退出，或者你没连在房主的热点上。': ['Can\'t reach the host\'s phone. The host may have left, or you are not on the host\'s hotspot.', 'Não deu para conectar ao anfitrião. Ele pode ter saído, ou você não está no hotspot dele.'],
+  '累计 {0} 人次': ['Total plays: {0}', 'Total de jogos: {0}'],
+};
+const IDX = { en: 0, pt: 1 };
+// 塞尔维亚语、马来语在 i18n_more.js 里（G.I18N_X.sr / .ms），缺的词用英文
+const LANGS = ['zh', 'en', 'pt', 'sr', 'ms'];
+let lang = 'zh';
+try { lang = localStorage.getItem('gd_lang') || 'zh'; } catch (e) { }
+if (LANGS.indexOf(lang) < 0) lang = 'zh';
+function T(k, ...a) {
+  let s = k;
+  if (lang !== 'zh') {
+    const X = G.I18N_X && G.I18N_X[lang];
+    if (X && X[k]) s = X[k];
+    else { const e = D[k]; const i = lang in IDX ? IDX[lang] : 0; if (e && e[i]) s = e[i]; else if (e && e[0]) s = e[0]; }
+  }
+  return s.replace(/\{(\d)\}/g, (m, i) => a[i] == null ? '' : a[i]);
+}
+G.I18N = {
+  T, D,
+  get lang() { return lang; },
+  set(l) { lang = l; try { localStorage.setItem('gd_lang', l); } catch (e) { } },
+  sep() { return lang === 'zh' ? '；' : '. '; },
+  and() { return lang === 'zh' ? '、' : lang === 'pt' ? ' e ' : lang === 'sr' ? ' i ' : lang === 'ms' ? ' dan ' : ' & '; }
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+// 塞尔维亚语（拉丁字母）和马来语
+window.I18N_X = {"sr":{"累计 {0} 人次":"Ukupno igranja: {0}","掼蛋 · 好友局":"Guandan · Prijatelji","四人两队 · 两副牌 · 打2到A":"4 igrača, 2 tima · 2 špila · nivoi od 2 do A","你的名字":"Tvoje ime","输入名字":"Unesi ime","玩家":"Igrač","单机练习":"Vežba","和三个电脑打":"Igraj sa 3 bota","联网对战（有网时）":"Onlajn igra (sa internetom)","创建房间":"Napravi sobu","4位房间号":"Broj sobe (4 cifre)","加入":"Uđi","安卓 App 和苹果手机的网页版可以在同一个房间里打。":"Android aplikacija i veb verzija na iPhone-u mogu da igraju u istoj sobi.","蓝牙对战（没网时）":"Bluetooth igra (bez interneta)","创建蓝牙房间":"Napravi Bluetooth sobu","加入蓝牙房间":"Uđi u Bluetooth sobu","房主点「创建蓝牙房间」，其他人点「加入蓝牙房间」，在列表里选房主的手机。四个人都要用安卓 App。":"Domaćin dodirne „Napravi Bluetooth sobu“. Svi ostali dodirnu „Uđi u Bluetooth sobu“ i izaberu domaćinov telefon. Svima treba Android aplikacija.","蓝牙对战要用安卓 App。苹果手机的网页没法用蓝牙，只能联网打。":"Bluetooth igra radi samo u Android aplikaciji. Veb stranica na iPhone-u ne može da koristi Bluetooth, pa igrači sa iPhone-om igraju onlajn.","下载安卓 App（装好后支持蓝牙）":"Preuzmi Android aplikaciju (ima Bluetooth)","规则说明":"Pravila","新手教程":"Vodič za početnike","从零学会掼蛋，几分钟就能上手":"Nauči Guandan od nule za par minuta","开始学":"Počni","版本":"Verzija","安卓版":"Android aplikacija","语言":"Jezik","加入蓝牙房间说明":"Zamoli domaćina da prvo dodirne „Napravi Bluetooth sobu“, pa ispod izaberi domaćinov telefon. Ako ga ne vidiš, dodirni „Traži ponovo“. Telefoni koji su ranije upareni su takođe na listi.","让房主先点「创建蓝牙房间」，然后在下面选房主的手机。没看到的话点「重新搜索」。已配对过的手机也会列出来。":"Zamoli domaćina da prvo dodirne „Napravi Bluetooth sobu“, pa ispod izaberi domaćinov telefon. Ako ga ne vidiš, dodirni „Traži ponovo“. Telefoni koji su ranije upareni su takođe na listi.","未命名设备":"Uređaj bez imena","已配对":"Uparen","附近":"U blizini","连接":"Poveži","正在搜索附近的手机…":"Traže se telefoni u blizini…","重新搜索":"Traži ponovo","返回":"Nazad","正在连接…":"Povezivanje…","空座位":"Prazno mesto","（我）":" (ja)","电脑":"Bot","房主":"Domaćin","坐这里":"Sedi ovde","加电脑":"Dodaj bota","移走":"Ukloni","座位{0}":"Mesto {0}","甲队":"Tim A","乙队":"Tim B","让朋友在安卓 App 里点「加入蓝牙房间」，选你这台手机。":"Zamoli prijatelje da u Android aplikaciji dodirnu „Uđi u Bluetooth sobu“ i izaberu ovaj telefon.","把房间号告诉朋友：打开掼蛋网页或 App，在「联网对战」输入房间号。":"Pošalji prijateljima broj sobe: neka otvore Guandan stranicu ili aplikaciju i unesu ga pod „Onlajn igra“.","蓝牙房间":"Bluetooth soba","房间号":"Broj sobe","蓝牙":"BT","座位1和3一队（甲队），座位2和4一队（乙队），队友坐对面。点空座位可以换座。":"Mesta 1 i 3 su Tim A, mesta 2 i 4 su Tim B. Partneri sede jedan naspram drugog. Dodirni prazno mesto da se premestiš.","开始游戏":"Počni igru","等房主开始…":"Čeka se da domaćin počne…","退出房间":"Izađi iz sobe","重新连接":"Poveži ponovo","正在创建房间…":"Pravi se soba…","正在连接房间 {0}…":"Povezivanje sa sobom {0}…","还有空座位，可以加电脑":"Ima praznih mesta. Možeš da dodaš botove.","这桌已经开始了":"Ova igra je već počela","房间满了":"Soba je puna","{0} 回来了":"{0} je ponovo tu","{0} 进来了":"{0} ulazi u sobu","{0} 断线了，电脑先代打":"{0} nema vezu. Bot za sada igra umesto tog igrača.","{0} 离开了":"{0} izlazi iz sobe","联网组件没加载":"Onlajn modul nije učitan","连不上联网服务器，检查一下网络":"Nema veze sa serverom. Proveri internet.","联网出错：{0}":"Greška na mreži: {0}","连不上房间 {0}，确认房间号对不对":"Ne mogu da se povežem sa sobom {0}. Proveri broj.","找不到房间 {0}":"Soba {0} ne postoji","和房主断开了":"Veza sa domaćinom je prekinuta","蓝牙断开了":"Bluetooth veza je prekinuta","房间号是4位数字":"Broj sobe ima 4 cifre","先选牌":"Prvo izaberi karte","不是有效的牌型":"To nije ispravna kombinacija","管不上":"To nije jače od prethodnog poteza","没有能管上的牌，点「不出」":"Nemaš ništa jače. Dodirni „Dalje“.","管不上：要出比上家大的{0}，或者炸弹":"To nije dovoljno. Igraj jaču kombinaciju „{0}“ ili bombu.","管不上：要出更大的炸弹":"To nije dovoljno. Treba ti jača bomba.","掼蛋没有三带一，三张可以带一对（三带二）":"U Guandanu nema trilinga sa jednom kartom. Triling može da ide sa parom (ful).","两张牌要一样才是对子":"Za par su potrebne dve karte iste vrednosti.","顺子要正好5张连着的牌":"Kenta ima tačno 5 karata u nizu.","连对要正好3对连着（如334455）":"Parovi u nizu su tačno 3 para, npr. 334455.","不是有效的牌型，可以看菜单里的「规则」":"To nije ispravna kombinacija. Pogledaj „Pravila“ u meniju.","这是队友出的牌，一般点「不出」让他继续":"Ovo je odigrao tvoj partner. Obično dodirni „Dalje“ i pusti partnera da nastavi.","（{0}）":" ({0})","（炸弹）":" (bomba)","你进贡了{0}，收回{1}":"Tvoj danak: {0}, nazad dobijaš {1}","你进贡了{0}，等对方还贡":"Tvoj danak: {0}. Čeka se vraćanje","你收到{0}的进贡{1}，还了{2}":"Danak od {0}: {1}. Ti vraćaš {2}","你收到{0}的进贡{1}":"Danak od {0}: {1}","房主退出了房间":"Domaćin je zatvorio sobu","回到房间 {0}":"Nazad u sobu {0}","刚才的房间":"Poslednja soba","你已经在这桌了，继续打":"Ponovo si za stolom","选一张牌":"Izaberi jednu kartu","确定退出这桌吗？":"Napustiti ovaj sto?","退出这桌吗？":"Napustiti ovaj sto?","还没开始":"Igra još nije počela","现在是还贡时间":"Sada je vreme za vraćanje danka","你不用还贡":"Ne treba da vraćaš danak","没有这张牌":"Nemaš tu kartu","还贡要还10或以下的牌":"Vrati kartu od 10 ili nižu","现在不能出牌":"Sada ne možeš da igraš","还没轮到你":"Još nisi na potezu","你是领出，必须出牌":"Ti počinješ, pa moraš da igraš","无效操作":"Nevažeći potez","牌不对":"Te karte ne valjaju","加载中…":"Učitavanje…","第{0}局":"Runda {0}","打":"Nivo","我方级":"naš","对方级":"njihov","我方":"Mi","对方":"Oni","菜单":"Meni","（离线）":" (oflajn)","（托管）":" (auto)","队友":"partner","{0}张":"Karata: {0}","1张":"1 karta","不出":"Dalje","托管中":"Automatska igra","取消托管":"Isključi automatsku igru","选一张10或以下的牌还贡":"Izaberi kartu do 10 za vraćanje","还贡":"Vrati","提示":"Savet","出牌":"Igraj","你已经{0}，看队友的":"Tvoje mesto: {0} Navijaj za partnera!","等 {0} 出牌…":"Čeka se {0}…","等待还贡…":"Čeka se vraćanje danka…","轮到你":"Ti si na potezu","这几张牌当什么出？":"Igraj ove karte kao…","取消":"Otkaži","托管（电脑替我打）":"Automatska igra (bot igra za mene)","规则":"Pravila","退出":"Izađi","继续打牌":"Nazad u igru","甲队（座位1、3）":"Tim A (mesta 1, 3)","乙队（座位2、4）":"Tim B (mesta 2, 4)","🎉 我方过A，赢了整场！":"🎉 Prešli smo A i pobedili u meču!","对方过A，赢了整场":"Oni su prešli A i pobedili u meču","我方赢了这局":"Pobedili smo u ovoj rundi","对方赢了这局":"Oni su pobedili u ovoj rundi","甲队级数":"Nivo Tima A","我方级数":"Naš nivo","对方级数":"Njihov nivo","乙队级数":"Nivo Tima B","再来一场":"Novi meč","下一局":"Sledeća runda","等房主开始下一局…":"Čeka se da domaćin počne sledeću rundu…","连接断了":"Veza je prekinuta","重新连上后，你的座位和手牌都还在。":"Kad se ponovo povežeš, tvoje mesto i karte su i dalje tu.","四个王":"4 džokera","到{0}":"do {0}","级牌":"karta nivoa","头游":"1.","二游":"2.","三游":"3.","末游":"poslednji","小王":"Mali džoker","大王":"Veliki džoker","单张":"Jedna karta","对子":"Par","三张":"Triling","三带二":"Ful","顺子":"Kenta","三连对":"Tri para u nizu","钢板":"Dva trilinga u nizu","炸弹":"Bomba","同花顺":"Kenta u boji","天王炸":"Džoker bomba","{0}炸":"Bomba od {0}","配":"Z","第{0}局开始，打{1}":"Runda {0} počinje, nivo {1}","抗贡！{0}手里有两个大王，不用进贡":"Bez danka! {0} ima oba velika džokera.","抗贡！{0}手里一共有两个大王，不用进贡":"Bez danka! {0} zajedno imaju oba velika džokera.","{0}进贡{1}给{2}":"{0} daje {1} kao danak igraču {2}","等待还贡":"čeka se vraćanje","{0}还贡{1}":"{0} vraća {1}","{0}先出":"Počinje: {0}","{0} 出完了，{1}":"{0} završava: {1}","{0} 接风":"{0} počinje umesto partnera","过A成功！":"A je pređen!","打A没过（队友末游），第{0}次":"A nije pređen (partner je poslednji), pokušaj {0} od 3","{0}打A没过（对方拿了头游），第{1}次":"{0}: A nije pređen (neko iz drugog tima je 1.), pokušaj {1} od 3","打A第{0}次":"A, pokušaj {0}/3","三次没过，回到2":"3 promašaja, nazad na 2","双上":"oba partnera prva","升{0}级，打{1}":"tim napreduje {0} nivoa, sada je nivo {1}","升1级，打{1}":"tim napreduje 1 nivo, sada je nivo {1}","{0} 赢了这局":"Rundu dobija: {0}","这台手机没有蓝牙":"Ovaj telefon nema Bluetooth","没有蓝牙权限，蓝牙对战用不了。可以在系统设置里给这个 App 打开「附近的设备」权限":"Nema dozvole za Bluetooth, pa Bluetooth igra ne radi. U sistemskim podešavanjima možeš ovoj aplikaciji da dozvoliš „Uređaji u blizini“.","蓝牙没打开":"Bluetooth je isključen","请先在系统设置里打开蓝牙":"Prvo uključi Bluetooth u sistemskim podešavanjima","蓝牙房间已开，手机名：{0}。让朋友在列表里选这台手机。":"Bluetooth soba je otvorena. Ime telefona: {0}. Zamoli prijatelje da izaberu ovaj telefon na listi.","蓝牙房间出错：{0}":"Greška u Bluetooth sobi: {0}","搜索结束。没看到房主的话，让房主重新创建房间，再点「重新搜索」。":"Pretraga je gotova. Ako ne vidiš domaćina, zamoli ga da ponovo napravi sobu, pa dodirni „Traži ponovo“.","搜索失败：{0}":"Pretraga nije uspela: {0}","设备地址不对":"Pogrešna adresa uređaja","连不上这台手机。确认它已经点了「创建蓝牙房间」，再试一次。":"Ne mogu da se povežem sa ovim telefonom. Proveri da li je na njemu dodirnuto „Napravi Bluetooth sobu“, pa probaj ponovo.","上一步":"Nazad","下一步":"Sledeće","开始练习":"Počni vežbu","关闭":"Zatvori","已经在A，下一局打A":"tim je već na A, sledeća runda je nivo A","{0}进贡{1}，{2}还{3}":"{0} daje {1} igraču {2}, nazad dobija {3}","你进贡了{0}，等{1}还贡":"Tvoj danak: {0}. Čeka se da {1} vrati kartu","这是炸弹，留着可能更有用":"Ovo je bomba. Možda je bolje da je čuvaš.","要4个王才是天王炸":"Za džoker bombu trebaju ti sva 4 džokera.","逢人配不能当王":"Zamenska karta ne može da bude džoker.","钢板只能是2个连着的三张":"Dva trilinga u nizu su tačno 2 trilinga, npr. 777888.","顺子不能绕（A后面不能接2）":"Kenta ne može da ide ukrug (posle A ne ide 2).","天王炸最大，谁都管不了，点「不出」":"Džoker bomba je najjača. Ništa je ne pobeđuje, zato dodirni „Dalje“.","热点房间开不了：{0}":"Hotspot soba ne može da se otvori: {0}","连不上房主的手机，确认连的是房主的热点":"Ne mogu da dođem do domaćinovog telefona. Proveri da li si na Wi-Fi mreži domaćinovog hotspota.","来和我打掼蛋！点链接直接进房间 {0}：":"Hajde da igramo Guandan! Dodirni link i uđi u sobu {0}:","邀请链接已复制，发给朋友就行":"Link za poziv je kopiran. Samo ga pošalji prijateljima.","{0} 过A，赢了整场":"{0}: A je pređen, meč je dobijen","{0} 领先 {1} 级":"{0}: vođstvo od {1} niv.","两队级数一样":"Oba tima su na istom nivou","累计记分：{0} 领先 {1} 级":"Ukupno: {0} vode za {1} nivoa","打到 {0}":"do nivoa {0}","一共打了 {0} 局":"Odigrano rundi: {0}","一起来打":"Hajde da igramo","战绩文字已复制，发给朋友就行":"Rezultat je kopiran. Samo ga pošalji prijateljima.","整场按级差算":"po razlici nivoa na kraju meča","每局按升级算":"po nivoima dobijenim u svakoj rundi","每级 {0}，{1}":"{0} po nivou, {1}","只记级数，{0}":"samo nivoi, {0}","{0}级":"{0} niv.","谁该给谁":"Ko kome duguje","整场打完（有一队过A）才记分。现在两队差 {0} 级。":"Ovaj način se obračunava tek kad neki tim pređe A. Sada je razlika između timova {0} niv.","记分结算":"Bodovanje","已记 {0} 局":"Upisano rundi: {0}","这里只算账，App 不收钱、不转钱，也不保存。分享出去的战绩图只写级数。":"Ovde se samo računa. Aplikacija ne uzima novac, ne prebacuje novac i ništa ne čuva. Slika rezultata koju deliš pokazuje samo nivoe.","分享战绩":"Podeli rezultat","清零":"Poništi","记分结算（可选）":"Bodovanje (opciono)","每级算多少":"Vrednost po nivou","过A另加几级":"Bonus nivoi za prelazak A","每局按升级算：每局赢的一队每人加升的级数，输的一队每人减同样的级数。整场按级差算：有一队过A时，按两队级数差算一次。":"Po rundi: posle svake runde, svaki pobednik dobija onoliko nivoa koliko je njegov tim napredovao, a svaki gubitnik gubi isto toliko. Po meču: kad neki tim pređe A, razlika u nivoima između timova se računa jednom.","不填或填0就只记级数。App 只算账，不收钱、不转钱。":"Ostavi prazno ili 0 da se broje samo nivoi. Aplikacija samo računa, ne uzima i ne prebacuje novac.","已经有 {0} 人玩过":"Do sada igralo: {0}","今天 {0} 人在玩":"Danas igra: {0}","今日战绩榜":"Današnja rang-lista","赢 {0} 场":"Pobeda: {0}","最多领先 {0} 级":"najveće vođstvo {0}","打完一场后，把我的名字和级数放上首页的战绩榜":"Posle meča prikaži moje ime i nivoe na rang-listi","加入这台手机的牌桌":"Uđi za sto ovog telefona","你已经连上房主手机的热点。填好名字，点下面的按钮。":"Tvoj telefon je na domaćinovom hotspotu. Unesi ime i dodirni dugme ispod.","加入牌桌":"Uđi za sto","热点":"Hotspot","朋友邀请你进房间 {0}":"Prijatelj te poziva u sobu {0}","填好名字，点下面的按钮就进去了。":"Unesi ime i dodirni dugme ispod da uđeš.","进房间 {0}":"Uđi u sobu {0}","热点对战（没网时，苹果也能加入）":"Hotspot igra (bez interneta, može i iPhone)","开热点房间":"Otvori hotspot sobu","房主先在手机设置里打开「个人热点」，再点这里。其他人连上热点后，用浏览器打开房主屏幕上的地址就能加入，苹果安卓都行。":"Domaćin: prvo u podešavanjima telefona uključi „Lični hotspot“, pa dodirni ovde. Ostali se povežu na hotspot i u pregledaču otvore adresu sa domaćinovog ekrana. Radi i na iPhone-u i na Androidu.","房主要用安卓 App 开热点房间。其他人（苹果也行）连上房主的热点，用浏览器打开房主屏幕上的地址就能加入。":"Domaćin otvara hotspot sobu u Android aplikaciji. Ostali (i sa iPhone-om) se povežu na domaćinov hotspot i u pregledaču otvore adresu sa domaćinovog ekrana.","回到牌桌":"Nazad za sto","热点房间":"Hotspot soba","邀请朋友（发链接）":"Pozovi prijatelje (pošalji link)","1. 其他人先连上你这台手机的热点 WiFi。":"1. Ostali se povežu na Wi-Fi hotspot ovog telefona.","2. 用手机浏览器（苹果用 Safari）打开下面的地址，或者用相机扫二维码。":"2. Otvori ovu adresu u pregledaču (Safari na iPhone-u) ili skeniraj QR kod kamerom.","3. 苹果手机如果提示「此网络没有互联网连接」，选「继续使用」或「保持连接」。":"3. Ako iPhone javi da mreža nema internet, izaberi da nastaviš da je koristiš.","4. 打牌时这个 App 要一直开着，别锁屏太久。":"4. Drži ovu aplikaciju otvorenu dok igraš. Ne zaključavaj ekran na duže vreme.","还没找到热点地址。先在手机设置里打开「个人热点」，再点「刷新地址」。":"Još nema adrese hotspota. Uključi „Lični hotspot“ u podešavanjima telefona, pa dodirni „Osveži adresu“.","刷新地址":"Osveži adresu","复制下面的文字发给朋友":"Kopiraj ovaj tekst i pošalji ga prijateljima","战绩图":"Slika rezultata","长按图片保存或直接发给朋友":"Pritisni i drži sliku da je sačuvaš ili pošalješ","记分清零吗？":"Poništiti bodovanje?","级牌不能用来还贡":"Karta nivoa ne može da se vrati.","逢人配不能用来还贡":"Zamenska karta ne može da se vrati.","过A另加{0}级":"prelaz A donosi još {0} niv.","按局算":"Po rundi","按整场算":"Po meču","连不上房主的手机。房主可能已经退出，或者你没连在房主的热点上。":"Nema veze sa telefonom domaćina. Možda je izašao iz sobe, ili nisi na njegovom hotspotu."},"ms":{"累计 {0} 人次":"Jumlah main: {0}","掼蛋 · 好友局":"Guandan · Kawan","四人两队 · 两副牌 · 打2到A":"4 pemain, 2 pasukan · 2 set kad · naik tahap dari 2 hingga A","你的名字":"Nama anda","输入名字":"Masukkan nama anda","玩家":"Pemain","单机练习":"Latihan","和三个电脑打":"Main dengan 3 bot","联网对战（有网时）":"Main dalam talian (ada internet)","创建房间":"Buat bilik","4位房间号":"Kod bilik 4 digit","加入":"Sertai","安卓 App 和苹果手机的网页版可以在同一个房间里打。":"Aplikasi Android dan versi web di iPhone boleh main dalam bilik yang sama.","蓝牙对战（没网时）":"Main Bluetooth (tiada internet)","创建蓝牙房间":"Buat bilik Bluetooth","加入蓝牙房间":"Sertai bilik Bluetooth","房主点「创建蓝牙房间」，其他人点「加入蓝牙房间」，在列表里选房主的手机。四个人都要用安卓 App。":"Hos tekan \"Buat bilik Bluetooth\". Yang lain tekan \"Sertai bilik Bluetooth\" dan pilih telefon hos. Semua orang perlukan aplikasi Android.","蓝牙对战要用安卓 App。苹果手机的网页没法用蓝牙，只能联网打。":"Main Bluetooth perlukan aplikasi Android. Laman web di iPhone tidak boleh guna Bluetooth, jadi pemain iPhone main dalam talian.","下载安卓 App（装好后支持蓝牙）":"Muat turun aplikasi Android (ada Bluetooth)","规则说明":"Peraturan","新手教程":"Tutorial pemula","从零学会掼蛋，几分钟就能上手":"Belajar Guandan dari kosong dalam beberapa minit","开始学":"Mula belajar","版本":"Versi","安卓版":"Aplikasi Android","语言":"Bahasa","加入蓝牙房间说明":"Minta hos tekan \"Buat bilik Bluetooth\" dahulu, kemudian pilih telefon hos di bawah. Jika tidak nampak, tekan \"Cari semula\". Telefon yang pernah dipasangkan juga disenaraikan.","让房主先点「创建蓝牙房间」，然后在下面选房主的手机。没看到的话点「重新搜索」。已配对过的手机也会列出来。":"Minta hos tekan \"Buat bilik Bluetooth\" dahulu, kemudian pilih telefon hos di bawah. Jika tidak nampak, tekan \"Cari semula\". Telefon yang pernah dipasangkan juga disenaraikan.","未命名设备":"Peranti tanpa nama","已配对":"Dipasangkan","附近":"Berdekatan","连接":"Sambung","正在搜索附近的手机…":"Mencari telefon berdekatan…","重新搜索":"Cari semula","返回":"Kembali","正在连接…":"Menyambung…","空座位":"Kerusi kosong","（我）":" (saya)","电脑":"Bot","房主":"Hos","坐这里":"Duduk sini","加电脑":"Tambah bot","移走":"Buang","座位{0}":"Kerusi {0}","甲队":"Pasukan A","乙队":"Pasukan B","让朋友在安卓 App 里点「加入蓝牙房间」，选你这台手机。":"Minta kawan tekan \"Sertai bilik Bluetooth\" dalam aplikasi Android dan pilih telefon ini.","把房间号告诉朋友：打开掼蛋网页或 App，在「联网对战」输入房间号。":"Beritahu kawan kod bilik: buka laman atau aplikasi Guandan dan masukkan kod di \"Main dalam talian\".","蓝牙房间":"Bilik Bluetooth","房间号":"Kod bilik","蓝牙":"BT","座位1和3一队（甲队），座位2和4一队（乙队），队友坐对面。点空座位可以换座。":"Kerusi 1 dan 3 ialah Pasukan A, kerusi 2 dan 4 ialah Pasukan B. Rakan sepasukan duduk bertentangan. Tekan kerusi kosong untuk tukar tempat.","开始游戏":"Mula main","等房主开始…":"Menunggu hos mula…","退出房间":"Keluar bilik","重新连接":"Sambung semula","正在创建房间…":"Membuat bilik…","正在连接房间 {0}…":"Menyambung ke bilik {0}…","还有空座位，可以加电脑":"Ada kerusi kosong. Anda boleh tambah bot.","这桌已经开始了":"Permainan ini sudah bermula","房间满了":"Bilik sudah penuh","{0} 回来了":"{0} sudah kembali","{0} 进来了":"{0} masuk","{0} 断线了，电脑先代打":"{0} terputus. Bot main untuknya buat sementara.","{0} 离开了":"{0} keluar","联网组件没加载":"Modul dalam talian tidak dimuatkan","连不上联网服务器，检查一下网络":"Tidak dapat capai pelayan. Semak internet anda.","联网出错：{0}":"Ralat rangkaian: {0}","连不上房间 {0}，确认房间号对不对":"Tidak dapat masuk bilik {0}. Semak kod bilik.","找不到房间 {0}":"Bilik {0} tidak dijumpai","和房主断开了":"Terputus daripada hos","蓝牙断开了":"Bluetooth terputus","房间号是4位数字":"Kod bilik ada 4 digit","先选牌":"Pilih kad dahulu","不是有效的牌型":"Itu bukan kombinasi yang sah","管不上":"Tidak dapat kalahkan main terakhir","没有能管上的牌，点「不出」":"Tiada kad yang boleh kalahkan. Tekan \"Pas\".","管不上：要出比上家大的{0}，或者炸弹":"Tidak dapat kalahkan. Main {0} yang lebih tinggi, atau bom.","管不上：要出更大的炸弹":"Tidak dapat kalahkan. Anda perlu bom yang lebih besar.","掼蛋没有三带一，三张可以带一对（三带二）":"Guandan tiada tiga sama tambah satu. Tiga sama boleh bawa satu pasangan (full house).","两张牌要一样才是对子":"Dua kad mesti sama nilai untuk jadi pasangan.","顺子要正好5张连着的牌":"Straight mesti tepat 5 kad berturut.","连对要正好3对连着（如334455）":"Pasangan berturut mesti tepat 3 pasangan, contoh 334455.","不是有效的牌型，可以看菜单里的「规则」":"Itu bukan kombinasi yang sah. Lihat \"Peraturan\" dalam menu.","这是队友出的牌，一般点「不出」让他继续":"Ini kad rakan anda. Biasanya tekan \"Pas\" dan biar dia teruskan.","（{0}）":" ({0})","（炸弹）":" (bom)","你进贡了{0}，收回{1}":"Anda beri {0} sebagai ufti dan dapat {1} kembali","你进贡了{0}，等对方还贡":"Anda beri {0} sebagai ufti, menunggu kad dipulangkan","你收到{0}的进贡{1}，还了{2}":"Anda dapat {1} daripada {0} sebagai ufti dan pulangkan {2}","你收到{0}的进贡{1}":"Anda dapat {1} daripada {0} sebagai ufti","房主退出了房间":"Hos sudah tutup bilik","回到房间 {0}":"Kembali ke bilik {0}","刚才的房间":"Bilik tadi","你已经在这桌了，继续打":"Anda kembali ke meja","选一张牌":"Pilih satu kad","确定退出这桌吗？":"Keluar dari meja ini?","退出这桌吗？":"Keluar dari meja ini?","还没开始":"Permainan belum bermula","现在是还贡时间":"Sekarang masa pulangkan ufti","你不用还贡":"Anda tidak perlu pulangkan ufti","没有这张牌":"Anda tiada kad itu","还贡要还10或以下的牌":"Pulangkan kad 10 atau lebih rendah","现在不能出牌":"Anda tidak boleh main sekarang","还没轮到你":"Belum giliran anda","你是领出，必须出牌":"Anda mula dulu, jadi anda mesti main","无效操作":"Langkah tidak sah","牌不对":"Kad itu tidak betul","加载中…":"Memuatkan…","第{0}局":"Pusingan {0}","打":"Tahap","我方级":"kami","对方级":"mereka","我方":"Kami","对方":"Mereka","菜单":"Menu","（离线）":" (luar talian)","（托管）":" (auto)","队友":"rakan","{0}张":"{0} kad","1张":"1 kad","不出":"Pas","托管中":"Main auto aktif","取消托管":"Henti main auto","选一张10或以下的牌还贡":"Pilih kad 10 ke bawah untuk dipulangkan","还贡":"Pulangkan","提示":"Petunjuk","出牌":"Main","你已经{0}，看队友的":"Anda tamat {0}. Sokong rakan anda!","等 {0} 出牌…":"Menunggu {0}…","等待还贡…":"Menunggu ufti dipulangkan…","轮到你":"Giliran anda","这几张牌当什么出？":"Main kad ini sebagai…","取消":"Batal","托管（电脑替我打）":"Main auto (bot main untuk saya)","规则":"Peraturan","退出":"Keluar","继续打牌":"Kembali ke permainan","甲队（座位1、3）":"Pasukan A (kerusi 1, 3)","乙队（座位2、4）":"Pasukan B (kerusi 2, 4)","🎉 我方过A，赢了整场！":"🎉 Kami melepasi A dan menang perlawanan!","对方过A，赢了整场":"Mereka melepasi A dan menang perlawanan","我方赢了这局":"Kami menang pusingan ini","对方赢了这局":"Mereka menang pusingan ini","甲队级数":"Tahap Pasukan A","我方级数":"Tahap kami","对方级数":"Tahap mereka","乙队级数":"Tahap Pasukan B","再来一场":"Perlawanan baru","下一局":"Pusingan seterusnya","等房主开始下一局…":"Menunggu hos mula pusingan seterusnya…","连接断了":"Sambungan terputus","重新连上后，你的座位和手牌都还在。":"Selepas sambung semula, kerusi dan kad anda masih ada.","四个王":"4 joker","到{0}":"hingga {0}","级牌":"kad tahap","头游":"pertama","二游":"kedua","三游":"ketiga","末游":"terakhir","小王":"Joker Kecil","大王":"Joker Besar","单张":"Kad tunggal","对子":"Pasangan","三张":"Tiga sama","三带二":"Full house","顺子":"Straight","三连对":"3 pasangan berturut","钢板":"2 tiga sama berturut","炸弹":"Bom","同花顺":"Straight flush","天王炸":"Bom joker","{0}炸":"Bom {0} kad","配":"L","第{0}局开始，打{1}":"Pusingan {0} bermula, tahap {1}","抗贡！{0}手里有两个大王，不用进贡":"Tiada ufti! {0} pegang kedua-dua Joker Besar.","抗贡！{0}手里一共有两个大王，不用进贡":"Tiada ufti! {0} pegang kedua-dua Joker Besar bersama.","{0}进贡{1}给{2}":"{0} beri {1} kepada {2} sebagai ufti","等待还贡":"menunggu kad dipulangkan","{0}还贡{1}":"{0} pulangkan {1}","{0}先出":"{0} mula dulu","{0} 出完了，{1}":"{0} tamat {1}","{0} 接风":"{0} mula untuk rakannya","过A成功！":"Berjaya melepasi A!","打A没过（队友末游），第{0}次":"Tidak melepasi A (rakan terakhir), cubaan {0} daripada 3","{0}打A没过（对方拿了头游），第{1}次":"{0} tidak melepasi A (pasukan lawan dapat pertama), cubaan {1} daripada 3","打A第{0}次":"A, cubaan {0}/3","三次没过，回到2":"3 kali gagal, kembali ke 2","双上":"tamat pertama dan kedua","升{0}级，打{1}":"naik {0} tahap, kini tahap {1}","升1级，打{1}":"naik 1 tahap, kini tahap {1}","{0} 赢了这局":"{0} menang pusingan ini","这台手机没有蓝牙":"Telefon ini tiada Bluetooth","没有蓝牙权限，蓝牙对战用不了。可以在系统设置里给这个 App 打开「附近的设备」权限":"Tiada kebenaran Bluetooth, jadi main Bluetooth tidak berfungsi. Anda boleh benarkan \"Peranti berdekatan\" untuk aplikasi ini dalam tetapan sistem.","蓝牙没打开":"Bluetooth dimatikan","请先在系统设置里打开蓝牙":"Sila hidupkan Bluetooth dalam tetapan sistem dahulu","蓝牙房间已开，手机名：{0}。让朋友在列表里选这台手机。":"Bilik Bluetooth dibuka. Nama telefon: {0}. Minta kawan pilih telefon ini dalam senarai mereka.","蓝牙房间出错：{0}":"Ralat bilik Bluetooth: {0}","搜索结束。没看到房主的话，让房主重新创建房间，再点「重新搜索」。":"Carian selesai. Jika tidak nampak hos, minta hos buat bilik semula, kemudian tekan \"Cari semula\".","搜索失败：{0}":"Carian gagal: {0}","设备地址不对":"Alamat peranti salah","连不上这台手机。确认它已经点了「创建蓝牙房间」，再试一次。":"Tidak dapat sambung ke telefon ini. Pastikan telefon itu sudah tekan \"Buat bilik Bluetooth\", kemudian cuba lagi.","上一步":"Kembali","下一步":"Seterusnya","开始练习":"Mula berlatih","关闭":"Tutup","已经在A，下一局打A":"sudah di A, pusingan seterusnya tahap A","{0}进贡{1}，{2}还{3}":"{0} beri {1} kepada {2}, yang pulangkan {3}","你进贡了{0}，等{1}还贡":"Anda beri {0} sebagai ufti, menunggu {1} pulangkan satu kad","这是炸弹，留着可能更有用":"Ini bom. Mungkin lebih baik disimpan.","要4个王才是天王炸":"Anda perlukan kesemua 4 joker untuk bom joker.","逢人配不能当王":"Kad liar tidak boleh jadi joker.","钢板只能是2个连着的三张":"Tiga sama berturut mesti tepat 2 set, contoh 777888.","顺子不能绕（A后面不能接2）":"Straight tidak boleh pusing balik (tiada 2 selepas A).","天王炸最大，谁都管不了，点「不出」":"Bom joker paling tinggi. Tiada yang boleh kalahkan, jadi tekan \"Pas\".","热点房间开不了：{0}":"Tidak dapat buka bilik hotspot: {0}","连不上房主的手机，确认连的是房主的热点":"Tidak dapat capai telefon hos. Pastikan anda guna Wi-Fi hotspot hos.","来和我打掼蛋！点链接直接进房间 {0}：":"Jom main Guandan dengan saya! Tekan pautan untuk masuk bilik {0}:","邀请链接已复制，发给朋友就行":"Pautan jemputan disalin. Hantar kepada kawan anda.","{0} 过A，赢了整场":"{0} melepasi A dan menang perlawanan","{0} 领先 {1} 级":"{0} mendahului {1} tahap","两队级数一样":"Kedua-dua pasukan sama tahap","累计记分：{0} 领先 {1} 级":"Kiraan terkumpul: {0} mendahului {1} tahap","打到 {0}":"sampai {0}","一共打了 {0} 局":"{0} pusingan dimainkan","一起来打":"Jom main","战绩文字已复制，发给朋友就行":"Keputusan disalin. Hantar kepada kawan anda.","整场按级差算":"ikut beza tahap di akhir perlawanan","每局按升级算":"ikut tahap naik setiap pusingan","每级 {0}，{1}":"{0} setiap tahap, {1}","只记级数，{0}":"tahap sahaja, {0}","{0}级":"{0} tahap","谁该给谁":"Siapa berhutang pada siapa","整场打完（有一队过A）才记分。现在两队差 {0} 级。":"Mod ini mengira apabila satu pasukan melepasi A. Sekarang beza kedua-dua pasukan {0} tahap.","记分结算":"Kiraan mata","已记 {0} 局":"{0} pusingan dikira","这里只算账，App 不收钱、不转钱，也不保存。分享出去的战绩图只写级数。":"Ini hanya kira-kira. Aplikasi tidak ambil wang, tidak pindahkan wang dan tidak simpan apa-apa. Gambar keputusan yang dikongsi hanya tunjuk tahap.","分享战绩":"Kongsi keputusan","清零":"Set semula","记分结算（可选）":"Kiraan mata (pilihan)","每级算多少":"Nilai setiap tahap","过A另加几级":"Tahap bonus kerana melepasi A","每局按升级算：每局赢的一队每人加升的级数，输的一队每人减同样的级数。整场按级差算：有一队过A时，按两队级数差算一次。":"Ikut pusingan: selepas setiap pusingan, setiap pemenang dapat tahap yang pasukannya naik, dan setiap yang kalah ditolak jumlah yang sama. Ikut perlawanan: apabila satu pasukan lepas A, beza tahap antara dua pasukan dikira sekali.","不填或填0就只记级数。App 只算账，不收钱、不转钱。":"Biar kosong atau 0 untuk kira tahap sahaja. Aplikasi hanya buat kira-kira, ia tidak ambil atau pindahkan wang.","已经有 {0} 人玩过":"{0} orang sudah main","今天 {0} 人在玩":"{0} main hari ini","今日战绩榜":"Papan pendahulu hari ini","赢 {0} 场":"{0} menang","最多领先 {0} 级":"pendahuluan terbaik {0}","打完一场后，把我的名字和级数放上首页的战绩榜":"Selepas perlawanan, tunjuk nama dan tahap saya di papan pendahulu","加入这台手机的牌桌":"Sertai meja telefon ini","你已经连上房主手机的热点。填好名字，点下面的按钮。":"Anda sudah guna hotspot hos. Masukkan nama dan tekan butang di bawah.","加入牌桌":"Sertai meja","热点":"Hotspot","朋友邀请你进房间 {0}":"Kawan menjemput anda ke bilik {0}","填好名字，点下面的按钮就进去了。":"Masukkan nama dan tekan butang di bawah untuk masuk.","进房间 {0}":"Masuk bilik {0}","热点对战（没网时，苹果也能加入）":"Main hotspot (tiada internet, iPhone boleh sertai)","开热点房间":"Buka bilik hotspot","房主先在手机设置里打开「个人热点」，再点这里。其他人连上热点后，用浏览器打开房主屏幕上的地址就能加入，苹果安卓都行。":"Hos: hidupkan \"Hotspot peribadi\" dalam tetapan telefon dahulu, kemudian tekan sini. Yang lain sertai hotspot dan buka alamat di skrin hos dalam pelayar. iPhone dan Android boleh.","房主要用安卓 App 开热点房间。其他人（苹果也行）连上房主的热点，用浏览器打开房主屏幕上的地址就能加入。":"Hos buka bilik hotspot dalam aplikasi Android. Yang lain (iPhone juga) sertai hotspot hos dan buka alamat di skrin hos dalam pelayar.","回到牌桌":"Kembali ke meja","热点房间":"Bilik hotspot","邀请朋友（发链接）":"Jemput kawan (hantar pautan)","1. 其他人先连上你这台手机的热点 WiFi。":"1. Yang lain sambung ke Wi-Fi hotspot telefon ini.","2. 用手机浏览器（苹果用 Safari）打开下面的地址，或者用相机扫二维码。":"2. Buka alamat ini dalam pelayar (Safari di iPhone), atau imbas kod QR dengan kamera.","3. 苹果手机如果提示「此网络没有互联网连接」，选「继续使用」或「保持连接」。":"3. Jika iPhone kata rangkaian ini tiada internet, pilih untuk terus guna.","4. 打牌时这个 App 要一直开着，别锁屏太久。":"4. Biar aplikasi ini terbuka semasa main. Jangan kunci skrin terlalu lama.","还没找到热点地址。先在手机设置里打开「个人热点」，再点「刷新地址」。":"Belum ada alamat hotspot. Hidupkan \"Hotspot peribadi\" dalam tetapan telefon, kemudian tekan \"Muat semula alamat\".","刷新地址":"Muat semula alamat","复制下面的文字发给朋友":"Salin teks ini dan hantar kepada kawan anda","战绩图":"Gambar keputusan","长按图片保存或直接发给朋友":"Tekan lama gambar untuk simpan atau hantar","记分清零吗？":"Set semula kiraan mata?","级牌不能用来还贡":"Kad tahap tidak boleh dipulangkan.","逢人配不能用来还贡":"Kad liar tidak boleh dipulangkan.","过A另加{0}级":"bonus {0} tahap kerana melepasi A","按局算":"Ikut pusingan","按整场算":"Ikut perlawanan","连不上房主的手机。房主可能已经退出，或者你没连在房主的热点上。":"Tidak dapat sambung ke telefon hos. Hos mungkin sudah keluar, atau anda tidak berada di hotspot hos."}};
+// 麻将的界面文字（中文为键 → [English, Português, Srpski, Melayu]）
+(function (G) {
+'use strict';
+const W = {
+  '我的积分': ['My points', 'Meus pontos', 'Moji poeni', 'Mata saya'],
+  '联网对战和蓝牙对战会在下一版加上。': ['Online and Bluetooth play will come in a later version.', 'Jogo online e por Bluetooth virão numa próxima versão.', 'Onlajn i Bluetooth igra stižu u sledećoj verziji.', 'Main dalam talian dan Bluetooth akan datang dalam versi seterusnya.'],
+  '每分算多少': ['Value per point', 'Valor por ponto', 'Vrednost po poenu', 'Nilai setiap mata'],
+  '只记分，不收钱、不转钱。算分规则在新手教程最后一页。': ['Scores only: no money is taken or moved. The scoring rules are on the last page of the tutorial.', 'Só marca pontos: não cobra nem transfere dinheiro. As regras do placar estão na última página do tutorial.', 'Samo poeni: ne naplaćuje i ne prenosi novac. Pravila bodovanja su na poslednjoj strani uputstva.', 'Mata sahaja: tiada wang diambil atau dipindah. Peraturan mata di halaman terakhir tutorial.'],
+  '等{0}…': ['Waiting for {0}…', 'Esperando {0}…', 'Čeka se {0}…', 'Menunggu {0}…'],
+  '本局得分': ['This game', 'Nesta partida', 'Ova partija', 'Permainan ini'],
+  '总分': ['Total', 'Total', 'Ukupno', 'Jumlah'],
+  '回首页': ['Home', 'Início', 'Početna', 'Laman utama'],
+  '再来一局': ['Play again', 'Jogar de novo', 'Igraj ponovo', 'Main lagi'],
+  '把积分清零吗？': ['Reset the points?', 'Zerar os pontos?', 'Poništi poene?', 'Set semula mata?'],
+  '重新发牌': ['Deal again', 'Dar de novo', 'Podeli ponovo', 'Bahagi semula'],
+  '继续': ['Continue', 'Continuar', 'Nastavi', 'Teruskan'],
+  '你': ['You', 'Você', 'Ti', 'Anda'],
+  '{0}张': ['{0} tiles', '{0} peças', '{0} pločica', '{0} jubin'],
+  '出牌': ['Discard', 'Descartar', 'Baci', 'Buang'],
+  '麻将 · 好友局': ['Mahjong · Friends', 'Mahjong · Amigos', 'Mahjong · Prijatelji', 'Mahjong · Kawan'],
+  '四个人打 · 两种玩法，点一下就换': ['4 players · 2 rule sets, tap to switch', '4 jogadores · 2 modos, toque para trocar', '4 igrača · 2 načina, dodirni za promenu', '4 pemain · 2 mod, ketik untuk tukar'],
+  '四川血战到底': ['Sichuan Bloody Battle', 'Batalha Sangrenta (Sichuan)', 'Sečuanska krvava bitka', 'Pertempuran Berdarah Sichuan'],
+  '108张 · 换三张 · 定缺 · 胡了接着打': ['108 tiles · swap 3 · drop a suit · play on after a win', '108 peças · trocar 3 · naipe que falta · segue após vitória', '108 pločica · zamena 3 · izbaci boju · igra se dalje', '108 jubin · tukar 3 · buang sut · terus selepas menang'],
+  '兰州麻将': ['Lanzhou Mahjong', 'Mahjong de Lanzhou', 'Lanžou mahjong', 'Mahjong Lanzhou'],
+  '136张 · 有风牌 · 一家胡就结束': ['136 tiles · winds and dragons · ends at the first win', '136 peças · ventos e dragões · termina na 1ª vitória', '136 pločica · vetrovi i zmajevi · kraj na prvoj pobedi', '136 jubin · angin dan naga · tamat pada kemenangan pertama'],
+  '兰州各地玩法不太一样。这里用最常见的：不能吃，只能碰和杠；没有赖子（飞）；不用报听。': ['Lanzhou groups play it differently. This is the most common version: no Chow, only Pong and Kong; no wild tiles; no declaring ready.', 'Cada grupo de Lanzhou joga de um jeito. Esta é a versão mais comum: sem Chow, só Pong e Kong; sem coringa; sem anunciar que está pronto.', 'Grupe u Lanžouu igraju različito. Ovo je najčešća verzija: bez Chow, samo Pong i Kong; bez džokera; bez najave spremnosti.', 'Kumpulan di Lanzhou bermain berbeza. Ini versi paling biasa: tiada Chow, hanya Pong dan Kong; tiada jubin liar; tiada umum sedia.'],
+  '按现在手机上最流行的血战到底规则做的。': ['Uses the Bloody Battle rules that are most popular on phones today.', 'Usa as regras da Batalha Sangrenta mais populares nos celulares hoje.', 'Koristi pravila Krvave bitke koja su danas najpopularnija na telefonima.', 'Guna peraturan Pertempuran Berdarah yang paling popular di telefon hari ini.'],
+  '从零学会，几分钟就能上手': ['Learn from zero in a few minutes', 'Aprenda do zero em poucos minutos', 'Nauči od nule za par minuta', 'Belajar dari kosong dalam beberapa minit'],
+  '{0} 自摸胡了！': ['{0} wins by self-draw!', '{0} ganhou na auto-compra!', '{0} pobeđuje sam izvukavši!', '{0} menang ambil sendiri!'],
+  '{0} 胡了 {1} 打的牌': ['{0} wins on {1}\'s discard', '{0} ganhou no descarte de {1}', '{0} pobeđuje na pločicu koju je bacio {1}', '{0} menang atas buangan {1}'],
+  '换三张：{0} 给了你 {1}': ['Swap three: {0} gave you {1}', 'Trocar três: {0} te deu {1}', 'Zamena tri: {0} ti je dao {1}', 'Tukar tiga: {0} memberi anda {1}'],
+  '缺{0}': ['No {0}', 'Sem {0}', 'Bez {0}', 'Tiada {0}'],
+  '已胡': ['Won', 'Ganhou', 'Pobedio', 'Menang'],
+  '胡': ['Win', 'Ganhar', 'Pobeda', 'Menang'],
+  '听': ['Waiting for', 'Esperando', 'Čeka', 'Menunggu'],
+  '补杠': ['Added Kong', 'Kong adicionado', 'Dodati Kong', 'Kong tambahan'],
+  '暗杠': ['Concealed Kong', 'Kong escondido', 'Skriveni Kong', 'Kong tersembunyi'],
+  '直杠': ['Kong on discard', 'Kong no descarte', 'Kong na bačenu', 'Kong atas buangan'],
+  '杠': ['Kong', 'Kong', 'Kong', 'Kong'],
+  '碰': ['Pong', 'Pong', 'Pong', 'Pong'],
+  '过': ['Pass', 'Passar', 'Dalje', 'Lepas'],
+  '打出': ['discarded', 'descartou', 'bacio', 'membuang'],
+  '换三张：选同一门的3张牌': ['Swap three: pick 3 tiles of one suit', 'Trocar três: escolha 3 peças de um naipe', 'Zamena tri: izaberi 3 pločice iste boje', 'Tukar tiga: pilih 3 jubin satu sut'],
+  '帮我选': ['Pick for me', 'Escolher por mim', 'Izaberi za mene', 'Pilihkan untuk saya'],
+  '确定': ['Confirm', 'Confirmar', 'Potvrdi', 'Sahkan'],
+  '等其他人选牌…': ['Waiting for the others…', 'Esperando os outros…', 'Čekam ostale…', 'Menunggu yang lain…'],
+  '定缺：这一门的牌要全部打掉': ['Drop a suit: you must discard all of it', 'Naipe que falta: descarte todas dele', 'Izbaci boju: moraš da baciš sve te pločice', 'Buang sut: semua jubin sut itu mesti dibuang'],
+  '等其他人定缺…': ['Waiting for the others…', 'Esperando os outros…', 'Čekam ostale…', 'Menunggu yang lain…'],
+  '你已经胡了，其他人接着打': ['You have won. The others play on.', 'Você ganhou. Os outros continuam.', 'Pobedio si. Ostali igraju dalje.', 'Anda sudah menang. Yang lain terus bermain.'],
+  '直接看结果': ['Show result', 'Ver resultado', 'Prikaži rezultat', 'Lihat keputusan'],
+  '先把缺的{0}打完': ['Discard your {0} first', 'Descarte primeiro o seu {0}', 'Prvo baci {0}', 'Buang {0} dahulu'],
+  '打这张': ['Discard this', 'Descartando esta', 'Ako baciš ovu', 'Jika buang ini'],
+  '等其他人…': ['Waiting for the others…', 'Esperando os outros…', 'Čekam ostale…', 'Menunggu yang lain…'],
+  '剩{0}张': ['{0} tiles left', 'Restam {0}', 'Ostalo {0}', 'Tinggal {0}'],
+  '你胡牌了！': ['You won!', 'Você ganhou!', 'Pobedio si!', 'Anda menang!'],
+  '流局：牌摸完了，没人胡': ['Draw: the wall ran out and nobody won', 'Empate: acabaram as peças e ninguém ganhou', 'Nerešeno: pločice su potrošene, niko nije pobedio', 'Seri: jubin habis, tiada yang menang'],
+  '这局结束了': ['Round over', 'Fim da rodada', 'Runda je gotova', 'Pusingan tamat'],
+  '自摸': ['Self-draw', 'Auto-compra', 'Sam izvukao', 'Ambil sendiri'],
+  '胡 {0} 的牌': ['Won on {0}\'s discard', 'Ganhou no descarte de {0}', 'Pobedio na pločicu od {0}', 'Menang atas buangan {0}'],
+  '{0}番 ×{1}': ['{0} fan ×{1}', '{0} fan ×{1}', '{0} fan ×{1}', '{0} fan ×{1}'],
+  '花猪：缺的那门没打完': ['Flower pig: still held the dropped suit', 'Porco florido: ainda tinha o naipe que falta', 'Cvetna svinja: još je imao izbačenu boju', 'Babi bunga: masih ada sut dibuang'],
+  '听牌了': ['Ready', 'Pronto', 'Spreman', 'Sedia'],
+  '没听牌': ['Not ready', 'Não pronto', 'Nije spreman', 'Belum sedia'],
+  '谁给谁': ['Who pays whom', 'Quem paga a quem', 'Ko kome plaća', 'Siapa bayar siapa'],
+  '要选同一门的3张牌': ['Pick 3 tiles of the same suit', 'Escolha 3 peças do mesmo naipe', 'Izaberi 3 pločice iste boje', 'Pilih 3 jubin sut yang sama'],
+  '万': ['Characters', 'Caracteres', 'Znakovi', 'Aksara'],
+  '条': ['Bamboo', 'Bambu', 'Bambus', 'Buluh'],
+  '筒': ['Dots', 'Círculos', 'Krugovi', 'Bulatan'],
+  '万子': ['Characters', 'Caracteres', 'Znakovi', 'Aksara'],
+  '条子': ['Bamboo', 'Bambu', 'Bambus', 'Buluh'],
+  '筒子': ['Dots', 'Círculos', 'Krugovi', 'Bulatan'],
+  '东风': ['East', 'Leste', 'Istok', 'Timur'],
+  '南风': ['South', 'Sul', 'Jug', 'Selatan'],
+  '西风': ['West', 'Oeste', 'Zapad', 'Barat'],
+  '北风': ['North', 'Norte', 'Sever', 'Utara'],
+  '红中': ['Red dragon', 'Dragão vermelho', 'Crveni zmaj', 'Naga merah'],
+  '发财': ['Green dragon', 'Dragão verde', 'Zeleni zmaj', 'Naga hijau'],
+  '白板': ['White dragon', 'Dragão branco', 'Beli zmaj', 'Naga putih'],
+  '平胡': ['Basic win', 'Vitória simples', 'Obična pobeda', 'Menang biasa'],
+  '根': ['Four of a kind', 'Quadra', 'Četvorka', 'Empat sama'],
+  '清一色': ['One suit', 'Um naipe só', 'Jedna boja', 'Satu sut'],
+  '七对': ['Seven pairs', 'Sete pares', 'Sedam parova', 'Tujuh pasangan'],
+  '对对胡': ['All Pongs', 'Só trincas', 'Sve trojke', 'Semua Pong'],
+  '金钩钓': ['Single wait', 'Espera única', 'Jedno čekanje', 'Tunggu tunggal'],
+  '杠上花': ['Win after Kong', 'Vitória após Kong', 'Pobeda posle Konga', 'Menang selepas Kong'],
+  '杠上炮': ['Kong discard', 'Descarte após Kong', 'Bačena posle Konga', 'Buangan selepas Kong'],
+  '抢杠胡': ['Robbing a Kong', 'Roubar Kong', 'Otimanje Konga', 'Rampas Kong'],
+  '海底捞月': ['Last tile', 'Última peça', 'Poslednja pločica', 'Jubin terakhir'],
+  '海底炮': ['Last discard', 'Último descarte', 'Poslednje bacanje', 'Buangan terakhir'],
+  '风牌': ['Wind/dragon set', 'Grupo de honra', 'Grupa vetrova', 'Set angin'],
+  '点炮': ['Win on discard', 'Vitória no descarte', 'Pobeda na bačenu', 'Menang atas buangan'],
+  '花猪': ['Flower pig', 'Porco florido', 'Cvetna svinja', 'Babi bunga'],
+  '查叫': ['Not ready', 'Não pronto', 'Nije spreman', 'Belum sedia'],
+  '退杠钱': ['Kong points returned', 'Devolução de Kong', 'Vraćeni poeni Konga', 'Pulang mata Kong']
+};
+for (const k in W) {
+  G.I18N.D[k] = [W[k][0], W[k][1]];
+  if (G.I18N_X) { G.I18N_X.sr[k] = W[k][2]; G.I18N_X.ms[k] = W[k][3]; }
+}
+})(window);
+// 麻将新手教程和规则说明：xz 四川血战到底，lz 兰州麻将，五种语言。每种玩法最后一页讲算分。
+(function (G) {
+'use strict';
+const X = {
+  suits: '1m 5m 9m', bam: '1s 5s 9s', dot: '1p 5p 9p', winds: 'E S W N', drag: 'Z F B',
+  win: '1m 2m 3m 4s 4s 4s 6p 7p 8p 2p 3p 4p 9m 9m', seq: '3m 4m 5m', tri: '7s 7s 7s', pair: '9p 9p',
+  qd: '1m 1m 3m 3m 5s 5s 7s 7s 2p 2p 6p 6p 9p 9p',
+  lzwin: '1m 2m 3m E S W Z F B 6p 7p 8p 5s 5s', hei: 'E S N', zfb: 'Z F B'
+};
+const XZ = {
+ zh: [
+  { t: '血战到底是什么', p: ['4个人打。只用万、条、筒三门牌，每门1到9，每张有4张，一共108张。没有风牌，没有中发白。', '目标是先凑成「胡牌」。一家胡了这局不结束，剩下的人接着打，直到三家都胡了或者牌摸完。所以叫「血战到底」。'] },
+  { t: '认牌', p: ['万：黑色数字，下面一个红色「万」字。', '条：绿色数字，下面两道竖线。', '筒：蓝色数字，下面一个圆圈。', '真的麻将牌上条子画的是竹条，筒子画的是圆饼，这个 App 用了简单的画法。'], ex: [{ c: X.suits, cap: '万子：一万、五万、九万' }, { c: X.bam, cap: '条子：一条、五条、九条' }, { c: X.dot, cap: '筒子：一筒、五筒、九筒' }] },
+  { t: '胡牌的样子', p: ['胡牌要14张：4组「面子」加1对「将」。', '面子有两种：顺子是同一门连着的三张，比如三四五万；刻子是三张一样的。将是两张一样的。'], ex: [{ c: X.seq, cap: '顺子' }, { c: X.tri, cap: '刻子' }, { c: X.pair, cap: '将（一对）' }, { c: X.win, cap: '4组面子 + 1对将 = 胡' }] },
+  { t: '七对', p: ['7个对子也算胡，叫「七对」，番数比较高。', '注意：七对不能碰牌，碰了就做不成了。'], ex: [{ c: X.qd, cap: '七对' }] },
+  { t: '开局第一步：换三张', p: ['发完牌，每人挑3张同一门的牌换出去。这局往下家、上家还是对家换，是随机的。', '在 App 里点3张同一门的牌，再点「确定」。不会挑就点「帮我选」。', '一般把手里最没用、最散的三张换出去。'] },
+  { t: '第二步：定缺', p: ['换完以后，每人选一门「缺」。这一门的牌要全部打掉，手里还有这门牌就不能胡。', '所以最后只能用两门牌胡。App 会把建议你缺的那门按钮点亮，一般选手里最少的一门。', '缺的牌在你手里排在最右边，有虚线框。打牌时要先打缺的那门。'] },
+  { t: '摸牌、打牌、碰、杠', p: ['轮到你：先摸一张，再打一张。点一张牌它会跳起来，再点一次就打出去，也可以点「出牌」。', '别人打的牌，你手里有两张一样的可以「碰」，有三张一样的可以「杠」。只能碰和杠，不能吃。', '自己摸到4张一样的可以「暗杠」；碰过的牌又摸到第4张可以「补杠」。杠完再补摸一张。'] },
+  { t: '胡牌', p: ['自摸：自己摸到最后差的那张。点炮：别人打出你要的牌，你点「胡」。', '一张牌可以几个人同时胡，叫「一炮多响」。', '手牌上面的「听」告诉你还差哪几张就能胡。', '胡了以后你的牌就不动了，其他人继续打。你也可以点「直接看结果」。'] },
+  { t: '新手小窍门', p: ['缺的那门越早打完越好，牌摸完时还没打完的是「花猪」，要赔很多。', '手里留几个对子，方便碰，也可能做成对对胡或七对。', '不会打就点「提示」，App 会帮你挑一张。'] },
+  { t: '算分（一）：番数', p: ['平胡是1番。对对胡（全是刻子）2番；七对3番；金钩钓（碰杠完手里只剩一张单钓）3番。', '再往上加：清一色（只有一门）加2番；每个「根」（四张一样的牌）加1番；自摸、杠上花、杠上炮、抢杠胡、海底捞月、海底炮各加1番。最多算6番。', '番数换成分数：1番1分，2番2分，3番4分，4番8分，5番16分，6番32分（每多1番翻一倍）。'] },
+  { t: '最后一步：谁给谁付分', p: ['点炮：打出这张牌的人一个人付给胡的人。自摸：还没胡的每一家都付。', '杠（刮风下雨）：暗杠每家给2分，补杠每家给1分，杠别人打的牌由打牌的人给2分。', '牌摸完还没胡的人要查：缺的那门没打完叫「花猪」，给其他每人16分；没听牌的人按听牌的人能胡的最大分数赔，还要退回杠拿到的分。', '例子：清一色七对自摸 = 3+2+1 = 6番 = 32分，还没胡的每家各付32分。', '首页「记分结算」里可以填每分算多少钱。App 只记分，不收钱、不转钱。'] }
+ ],
+ en: [
+  { t: 'What is Bloody Battle', p: ['4 players. Only three suits are used: Characters, Bamboo and Dots, 1 to 9, four of each tile, 108 tiles in total. No winds, no dragons.', 'The goal is to complete a winning hand. When one player wins, the round goes on for the rest, until three players have won or the wall is empty. That is why it is called "Bloody Battle to the End".'] },
+  { t: 'Know the tiles', p: ['Characters (万): a black number with a red 万 below it.', 'Bamboo (条): a green number with two short bars below it.', 'Dots (筒): a blue number with a circle below it.', 'Real tiles show bamboo sticks and round dots. This app uses a simpler drawing.'], ex: [{ c: X.suits, cap: 'Characters: 1, 5, 9' }, { c: X.bam, cap: 'Bamboo: 1, 5, 9' }, { c: X.dot, cap: 'Dots: 1, 5, 9' }] },
+  { t: 'What a winning hand looks like', p: ['A winning hand has 14 tiles: 4 sets plus 1 pair.', 'A set is either a run (three in a row in one suit, like 3-4-5 Characters) or three of a kind. The pair is two identical tiles.'], ex: [{ c: X.seq, cap: 'Run' }, { c: X.tri, cap: 'Three of a kind' }, { c: X.pair, cap: 'Pair' }, { c: X.win, cap: '4 sets + 1 pair = win' }] },
+  { t: 'Seven pairs', p: ['Seven pairs is also a win, and it scores well.', 'You cannot claim a Pong for it, so keep your pairs in your hand.'], ex: [{ c: X.qd, cap: 'Seven pairs' }] },
+  { t: 'Step 1: swap three', p: ['After the deal, everyone passes 3 tiles of one suit. Whether they go to the next player, the previous one or the one across is random.', 'Tap 3 tiles of the same suit, then tap Confirm. Not sure? Tap Pick for me.', 'Usually you pass your three most useless tiles.'] },
+  { t: 'Step 2: drop a suit', p: ['Next, everyone picks one suit to drop. You must throw away every tile of that suit. While you still hold one, you cannot win.', 'So you win with only two suits. The app highlights the suit it suggests, usually the one you hold least of.', 'Tiles of the dropped suit sit at the right end of your hand with a dashed frame. Discard them first.'] },
+  { t: 'Draw, discard, Pong, Kong', p: ['On your turn you draw one tile, then discard one. Tap a tile to lift it, tap it again to discard it, or tap Discard.', 'If someone discards a tile and you hold two of it, you can Pong. If you hold three, you can Kong. There is no Chow here.', 'Four identical tiles drawn yourself make a concealed Kong. Drawing the fourth tile of a Pong makes an added Kong. After a Kong you draw an extra tile.'] },
+  { t: 'Winning', p: ['Self-draw: you draw the last tile you need. Win on discard: someone discards your tile and you tap Win.', 'Several players may win on the same discard.', '"Waiting for" above your hand shows which tiles would complete it.', 'After you win your hand is frozen and the others keep playing. You can tap Show result to skip ahead.'] },
+  { t: 'Beginner tips', p: ['Get rid of the dropped suit early. Anyone still holding it when the wall runs out is a "flower pig" and pays a lot.', 'Keep a few pairs. They let you Pong and can grow into All Pongs or Seven pairs.', 'Stuck? Tap Hint and the app picks a tile for you.'] },
+  { t: 'Scoring (1): fan', p: ['A basic win is 1 fan. All Pongs is 2 fan, Seven pairs 3 fan, Single wait after melding everything 3 fan.', 'Add on top: one suit only +2; each set of four identical tiles +1; self-draw, win after Kong, win on a Kong discard, robbing a Kong, last tile of the wall, last discard: +1 each. The maximum is 6 fan.', 'Fan to points: 1 fan 1 point, 2 fan 2, 3 fan 4, 4 fan 8, 5 fan 16, 6 fan 32. Each extra fan doubles the points.'] },
+  { t: 'Last step: who pays whom', p: ['Win on discard: only the player who discarded pays. Self-draw: every player who has not won yet pays.', 'Kongs: a concealed Kong collects 2 from each player, an added Kong 1 from each, a Kong on a discard 2 from the discarder.', 'If the wall runs out, players who have not won are checked. Anyone still holding the dropped suit pays 16 to each other player. Players who are not ready pay each ready player that player\'s best possible score, and give back their Kong points.', 'Example: one suit + Seven pairs + self-draw = 3+2+1 = 6 fan = 32 points from each player still in.', 'Set how much a point is worth under Score tally on the home page. The app only keeps score. It never takes or sends money.'] }
+ ],
+ pt: [
+  { t: 'O que é a Batalha Sangrenta', p: ['4 jogadores. Só três naipes: Caracteres, Bambu e Círculos, de 1 a 9, quatro de cada, 108 peças. Sem ventos e sem dragões.', 'O objetivo é completar uma mão vencedora. Quando alguém ganha, a rodada continua para os outros, até três ganharem ou acabarem as peças.'] },
+  { t: 'Conheça as peças', p: ['Caracteres (万): número preto com um 万 vermelho embaixo.', 'Bambu (条): número verde com dois tracinhos embaixo.', 'Círculos (筒): número azul com um círculo embaixo.', 'As peças de verdade têm desenhos de bambu e círculos. O app usa um desenho simples.'], ex: [{ c: X.suits, cap: 'Caracteres: 1, 5, 9' }, { c: X.bam, cap: 'Bambu: 1, 5, 9' }, { c: X.dot, cap: 'Círculos: 1, 5, 9' }] },
+  { t: 'Como é uma mão vencedora', p: ['A mão vencedora tem 14 peças: 4 grupos e 1 par.', 'Um grupo é uma sequência (três seguidas do mesmo naipe, como 3-4-5) ou uma trinca igual. O par são duas peças iguais.'], ex: [{ c: X.seq, cap: 'Sequência' }, { c: X.tri, cap: 'Trinca' }, { c: X.pair, cap: 'Par' }, { c: X.win, cap: '4 grupos + 1 par = vitória' }] },
+  { t: 'Sete pares', p: ['Sete pares também é vitória e vale bastante.', 'Para isso não faça Pong. Guarde os pares na mão.'], ex: [{ c: X.qd, cap: 'Sete pares' }] },
+  { t: 'Passo 1: trocar três', p: ['Depois de distribuir, cada um passa 3 peças de um mesmo naipe. Se vão para o próximo, o anterior ou o da frente, é sorteado.', 'Toque em 3 peças do mesmo naipe e depois em Confirmar. Na dúvida, toque em Escolher por mim.', 'Em geral, passe as três peças menos úteis.'] },
+  { t: 'Passo 2: escolher o naipe que falta', p: ['Depois, cada um escolhe um naipe para descartar inteiro. Enquanto tiver uma peça desse naipe, não pode ganhar.', 'Então você ganha só com dois naipes. O app destaca o naipe sugerido, geralmente o que você tem menos.', 'Essas peças ficam na ponta direita da mão, com moldura tracejada. Descarte-as primeiro.'] },
+  { t: 'Comprar, descartar, Pong, Kong', p: ['Na sua vez, compre uma peça e descarte uma. Toque numa peça para levantá-la e toque de novo para descartar, ou toque em Descartar.', 'Se alguém descartar uma peça e você tiver duas iguais, pode fazer Pong. Com três iguais, Kong. Aqui não existe Chow.', 'Quatro iguais compradas por você fazem um Kong escondido. A quarta peça de um Pong vira Kong adicionado. Depois de um Kong você compra mais uma.'] },
+  { t: 'Ganhar', p: ['Auto-compra: você compra a peça que faltava. Ganhar no descarte: alguém descarta sua peça e você toca em Ganhar.', 'Vários jogadores podem ganhar com o mesmo descarte.', '"Esperando" acima da mão mostra quais peças completam a mão.', 'Depois de ganhar, sua mão fica parada e os outros continuam. Toque em Ver resultado para pular.'] },
+  { t: 'Dicas', p: ['Descarte o naipe que falta logo. Quem ainda tiver esse naipe quando acabarem as peças é "porco florido" e paga muito.', 'Guarde alguns pares para fazer Pong ou Sete pares.', 'Na dúvida, toque em Dica.'] },
+  { t: 'Pontuação (1): fan', p: ['Vitória simples vale 1 fan. Só trincas 2 fan, Sete pares 3 fan, espera única depois de baixar tudo 3 fan.', 'Some: um naipe só +2; cada quadra de peças iguais +1; auto-compra, vitória depois de Kong, vitória no descarte após Kong, roubar Kong, última peça, último descarte: +1 cada. Máximo 6 fan.', 'Fan em pontos: 1 fan 1 ponto, 2 fan 2, 3 fan 4, 4 fan 8, 5 fan 16, 6 fan 32. Cada fan a mais dobra.'] },
+  { t: 'Último passo: quem paga a quem', p: ['Vitória no descarte: só quem descartou paga. Auto-compra: todos que ainda não ganharam pagam.', 'Kongs: Kong escondido recebe 2 de cada um, Kong adicionado 1 de cada um, Kong no descarte 2 de quem descartou.', 'Se acabarem as peças, quem não ganhou é verificado. Quem ainda tem o naipe que falta paga 16 a cada outro jogador. Quem não está pronto paga a cada jogador pronto a maior pontuação possível dele e devolve os pontos de Kong.', 'Exemplo: um naipe só + Sete pares + auto-compra = 3+2+1 = 6 fan = 32 pontos de cada jogador ainda em jogo.', 'Defina o valor do ponto em Placar na página inicial. O app só marca pontos. Não recebe nem envia dinheiro.'] }
+ ],
+ sr: [
+  { t: 'Šta je Krvava bitka', p: ['4 igrača. Koriste se samo tri boje: Znakovi, Bambus i Krugovi, od 1 do 9, po četiri, ukupno 108 pločica. Nema vetrova ni zmajeva.', 'Cilj je složiti dobitnu ruku. Kad neko pobedi, ostali igraju dalje dok ne pobede trojica ili dok se pločice ne potroše.'] },
+  { t: 'Upoznaj pločice', p: ['Znakovi (万): crni broj sa crvenim 万 ispod.', 'Bambus (条): zeleni broj sa dve crtice ispod.', 'Krugovi (筒): plavi broj sa krugom ispod.', 'Prave pločice imaju slike bambusa i krugova. Aplikacija koristi jednostavniji crtež.'], ex: [{ c: X.suits, cap: 'Znakovi: 1, 5, 9' }, { c: X.bam, cap: 'Bambus: 1, 5, 9' }, { c: X.dot, cap: 'Krugovi: 1, 5, 9' }] },
+  { t: 'Kako izgleda dobitna ruka', p: ['Dobitna ruka ima 14 pločica: 4 grupe i 1 par.', 'Grupa je niz (tri uzastopne iste boje, npr. 3-4-5) ili tri iste. Par su dve iste pločice.'], ex: [{ c: X.seq, cap: 'Niz' }, { c: X.tri, cap: 'Tri iste' }, { c: X.pair, cap: 'Par' }, { c: X.win, cap: '4 grupe + 1 par = pobeda' }] },
+  { t: 'Sedam parova', p: ['Sedam parova je takođe pobeda i dobro se boduje.', 'Za to ne uzimaj Pong. Čuvaj parove u ruci.'], ex: [{ c: X.qd, cap: 'Sedam parova' }] },
+  { t: 'Korak 1: zamena tri', p: ['Posle deljenja svako daje 3 pločice iste boje. Da li idu sledećem, prethodnom ili igraču preko puta, određuje se nasumično.', 'Dodirni 3 pločice iste boje pa Potvrdi. Ako nisi siguran, dodirni Izaberi za mene.', 'Obično daješ tri najmanje korisne pločice.'] },
+  { t: 'Korak 2: izbaci jednu boju', p: ['Zatim svako bira jednu boju koju mora potpuno da izbaci. Dok imaš i jednu takvu pločicu, ne možeš da pobediš.', 'Dakle, pobeđuješ samo sa dve boje. Aplikacija ističe predloženu boju, obično onu koje imaš najmanje.', 'Te pločice stoje na desnom kraju ruke sa isprekidanim okvirom. Izbaci ih prve.'] },
+  { t: 'Vuci, baci, Pong, Kong', p: ['Na svom potezu vučeš jednu pločicu i bacaš jednu. Dodirni pločicu da je podigneš, dodirni opet da je baciš, ili dodirni Baci.', 'Ako neko baci pločicu, a ti imaš dve iste, možeš Pong. Sa tri iste, Kong. Ovde nema Chow.', 'Četiri iste koje sam izvučeš su skriveni Kong. Četvrta pločica uz Pong je dodati Kong. Posle Konga vučeš još jednu.'] },
+  { t: 'Pobeda', p: ['Sam izvučeš: dobiješ pločicu koja ti fali. Pobeda na bačenu: neko baci tvoju pločicu i ti dodirneš Pobeda.', 'Više igrača može da pobedi na istu bačenu pločicu.', '"Čeka" iznad ruke pokazuje koje pločice završavaju ruku.', 'Posle pobede tvoja ruka miruje, a ostali igraju. Dodirni Prikaži rezultat da preskočiš.'] },
+  { t: 'Saveti', p: ['Izbaci izabranu boju što pre. Ko je još ima kad se pločice potroše, "cvetna svinja" je i plaća mnogo.', 'Čuvaj nekoliko parova za Pong ili Sedam parova.', 'Ako ne znaš, dodirni Savet.'] },
+  { t: 'Bodovanje (1): fan', p: ['Obična pobeda je 1 fan. Sve trojke 2 fan, Sedam parova 3 fan, jedno čekanje posle spuštenih grupa 3 fan.', 'Dodaj: samo jedna boja +2; svaka četvorka istih +1; sam izvučeš, pobeda posle Konga, pobeda na bačenu posle Konga, otimanje Konga, poslednja pločica, poslednje bacanje: +1 svaki. Najviše 6 fan.', 'Fan u poene: 1 fan 1 poen, 2 fan 2, 3 fan 4, 4 fan 8, 5 fan 16, 6 fan 32. Svaki fan više duplira.'] },
+  { t: 'Poslednji korak: ko kome plaća', p: ['Pobeda na bačenu: plaća samo onaj ko je bacio. Sam izvučeš: plaća svako ko još nije pobedio.', 'Kong: skriveni Kong dobija 2 od svakog, dodati Kong 1 od svakog, Kong na bačenu 2 od onog ko je bacio.', 'Ako se pločice potroše, proveravaju se oni koji nisu pobedili. Ko još ima izbačenu boju, plaća 16 svakom drugom. Ko nije spreman, plaća svakom spremnom igraču njegov najveći mogući rezultat i vraća poene od Konga.', 'Primer: jedna boja + Sedam parova + sam izvučeš = 3+2+1 = 6 fan = 32 poena od svakog igrača koji je još u igri.', 'Vrednost poena podesi pod Bodovanje na početnoj strani. Aplikacija samo vodi bodove. Ne prima i ne šalje novac.'] }
+ ],
+ ms: [
+  { t: 'Apa itu Pertempuran Berdarah', p: ['4 pemain. Hanya tiga sut digunakan: Aksara, Buluh dan Bulatan, 1 hingga 9, empat setiap satu, 108 jubin semuanya. Tiada angin dan naga.', 'Matlamatnya ialah melengkapkan tangan menang. Apabila seorang menang, yang lain terus bermain sehingga tiga orang menang atau jubin habis.'] },
+  { t: 'Kenali jubin', p: ['Aksara (万): nombor hitam dengan 万 merah di bawahnya.', 'Buluh (条): nombor hijau dengan dua garis pendek di bawahnya.', 'Bulatan (筒): nombor biru dengan bulatan di bawahnya.', 'Jubin sebenar ada gambar buluh dan bulatan. Aplikasi ini guna lukisan yang lebih ringkas.'], ex: [{ c: X.suits, cap: 'Aksara: 1, 5, 9' }, { c: X.bam, cap: 'Buluh: 1, 5, 9' }, { c: X.dot, cap: 'Bulatan: 1, 5, 9' }] },
+  { t: 'Rupa tangan menang', p: ['Tangan menang ada 14 jubin: 4 set dan 1 pasangan.', 'Set ialah turutan (tiga berturut dalam satu sut, seperti 3-4-5) atau tiga yang sama. Pasangan ialah dua jubin yang sama.'], ex: [{ c: X.seq, cap: 'Turutan' }, { c: X.tri, cap: 'Tiga sama' }, { c: X.pair, cap: 'Pasangan' }, { c: X.win, cap: '4 set + 1 pasangan = menang' }] },
+  { t: 'Tujuh pasangan', p: ['Tujuh pasangan juga menang dan markahnya tinggi.', 'Untuk itu jangan Pong. Simpan pasangan dalam tangan.'], ex: [{ c: X.qd, cap: 'Tujuh pasangan' }] },
+  { t: 'Langkah 1: tukar tiga', p: ['Selepas agihan, setiap orang memberi 3 jubin satu sut. Sama ada ke pemain seterusnya, sebelumnya atau bertentangan, dipilih secara rawak.', 'Ketik 3 jubin sut yang sama, kemudian Sahkan. Tak pasti? Ketik Pilihkan untuk saya.', 'Biasanya beri tiga jubin yang paling kurang berguna.'] },
+  { t: 'Langkah 2: buang satu sut', p: ['Kemudian setiap orang memilih satu sut untuk dibuang semuanya. Selagi ada satu jubin sut itu, anda tidak boleh menang.', 'Jadi anda menang dengan dua sut sahaja. Aplikasi menyerlahkan sut yang dicadangkan, biasanya yang paling sedikit.', 'Jubin itu duduk di hujung kanan tangan dengan bingkai putus-putus. Buang dahulu.'] },
+  { t: 'Ambil, buang, Pong, Kong', p: ['Pada giliran anda, ambil satu jubin dan buang satu. Ketik jubin untuk mengangkatnya, ketik lagi untuk membuang, atau ketik Buang.', 'Jika orang lain membuang jubin dan anda ada dua yang sama, anda boleh Pong. Dengan tiga, Kong. Tiada Chow di sini.', 'Empat sama yang anda ambil sendiri ialah Kong tersembunyi. Jubin keempat bagi Pong menjadi Kong tambahan. Selepas Kong anda ambil satu lagi.'] },
+  { t: 'Menang', p: ['Ambil sendiri: anda ambil jubin terakhir yang diperlukan. Menang atas buangan: orang lain membuang jubin anda dan anda ketik Menang.', 'Beberapa pemain boleh menang atas buangan yang sama.', '"Menunggu" di atas tangan menunjukkan jubin yang melengkapkan tangan.', 'Selepas menang, tangan anda kaku dan yang lain terus bermain. Ketik Lihat keputusan untuk melangkau.'] },
+  { t: 'Tip', p: ['Buang sut yang dipilih awal-awal. Sesiapa yang masih memegangnya apabila jubin habis ialah "babi bunga" dan membayar banyak.', 'Simpan beberapa pasangan untuk Pong atau Tujuh pasangan.', 'Tak pasti? Ketik Petunjuk.'] },
+  { t: 'Markah (1): fan', p: ['Kemenangan biasa 1 fan. Semua Pong 2 fan, Tujuh pasangan 3 fan, tunggu tunggal selepas semua set diturunkan 3 fan.', 'Tambah: satu sut sahaja +2; setiap empat jubin sama +1; ambil sendiri, menang selepas Kong, menang atas buangan selepas Kong, rampas Kong, jubin terakhir, buangan terakhir: +1 setiap satu. Maksimum 6 fan.', 'Fan ke mata: 1 fan 1 mata, 2 fan 2, 3 fan 4, 4 fan 8, 5 fan 16, 6 fan 32. Setiap fan tambahan menggandakan.'] },
+  { t: 'Langkah terakhir: siapa bayar siapa', p: ['Menang atas buangan: hanya yang membuang membayar. Ambil sendiri: setiap pemain yang belum menang membayar.', 'Kong: Kong tersembunyi dapat 2 dari setiap orang, Kong tambahan 1 dari setiap orang, Kong atas buangan 2 dari yang membuang.', 'Jika jubin habis, yang belum menang diperiksa. Yang masih ada sut dibuang membayar 16 kepada setiap pemain lain. Yang belum sedia membayar setiap pemain yang sedia markah tertinggi yang mungkin baginya dan memulangkan mata Kong.', 'Contoh: satu sut + Tujuh pasangan + ambil sendiri = 3+2+1 = 6 fan = 32 mata daripada setiap pemain yang masih bermain.', 'Tetapkan nilai satu mata di Kira markah pada halaman utama. Aplikasi hanya menyimpan markah. Ia tidak menerima atau menghantar wang.'] }
+ ]
+};
+const LZ = {
+ zh: [
+  { t: '兰州麻将是什么', p: ['甘肃兰州一带的打法。4个人打，136张牌：万、条、筒各1到9，加上东南西北、中发白，每张都有4张。', '谁先胡牌谁赢，一家胡了这局就结束。'] },
+  { t: '认牌', p: ['万、条、筒的认法和血战到底一样。', '风牌：东、南、西、北。', '箭牌：中（红字）、发（绿字）、白（一个空方框）。'], ex: [{ c: X.suits, cap: '万子' }, { c: X.bam, cap: '条子' }, { c: X.dot, cap: '筒子' }, { c: X.winds, cap: '东南西北' }, { c: X.drag, cap: '中、发、白' }] },
+  { t: '胡牌的样子', p: ['和别的麻将一样：4组面子加1对将。面子是顺子（同一门连着三张）或刻子（三张一样）。', '兰州特别的地方：任意三张不一样的风牌（比如东南北）算一组，叫「黑三风」；中发白三张也算一组。'], ex: [{ c: X.hei, cap: '黑三风：三张不同的风牌' }, { c: X.zfb, cap: '中发白' }, { c: X.lzwin, cap: '胡：顺子、黑三风、中发白、顺子，加一对将' }] },
+  { t: '七对', p: ['7个对子也能胡，叫「七对」。'], ex: [{ c: X.qd, cap: '七对' }] },
+  { t: '摸牌、打牌、碰、杠', p: ['轮到你：先摸一张，再打一张。点一张牌它会跳起来，再点一次就打出去。', '只能碰和杠，不能吃。别人打的牌你有两张一样的可以碰，有三张一样的可以杠。自己摸到4张一样的可以暗杠。'] },
+  { t: '胡牌', p: ['自摸或者点炮都能胡。', '一张牌有几个人都能胡时，只算离打牌的人最近的那一家（按出牌顺序）。', '有人胡了，这局就结束，马上算分。'] },
+  { t: '各地规则不一样', p: ['兰州麻将各家玩法差别很大：有的地方可以吃牌；有的有「飞」（赖子，可以当任何牌用）；有的要先「报听」才能胡；杠的算分也不一样。', '这个 App 用的是最常见的简单版：不能吃，没有飞，不用报听，杠不另算分。'] },
+  { t: '最后一步：怎么算分', p: ['底分是1分。每有一组黑三风或中发白，分数翻一倍；七对也翻一倍。', '自摸：另外三家每家付 2×倍数。点炮：打出这张牌的人一个人付 3×倍数。', '例子：手里有两组风牌（翻两倍，×4），自摸，另外三家每家付8分。', '首页「记分结算」里可以填每分算多少钱。App 只记分，不收钱、不转钱。'] }
+ ],
+ en: [
+  { t: 'What is Lanzhou Mahjong', p: ['The way it is played around Lanzhou in Gansu. 4 players, 136 tiles: Characters, Bamboo and Dots 1 to 9, plus the four winds and three dragons, four of each.', 'The first player to win takes the round, and the round ends right there.'] },
+  { t: 'Know the tiles', p: ['Characters, Bamboo and Dots look the same as in Bloody Battle.', 'Winds: East 东, South 南, West 西, North 北.', 'Dragons: Red 中, Green 发, White 白 (an empty frame).'], ex: [{ c: X.suits, cap: 'Characters' }, { c: X.bam, cap: 'Bamboo' }, { c: X.dot, cap: 'Dots' }, { c: X.winds, cap: 'East, South, West, North' }, { c: X.drag, cap: 'Red, Green, White' }] },
+  { t: 'What a winning hand looks like', p: ['As in other mahjong: 4 sets plus 1 pair. A set is a run (three in a row in one suit) or three of a kind.', 'Special in Lanzhou: any three different winds (like East, South, North) count as a set, and so do Red, Green and White together.'], ex: [{ c: X.hei, cap: 'Three different winds' }, { c: X.zfb, cap: 'Red, Green, White' }, { c: X.lzwin, cap: 'Win: run, winds, dragons, run, plus a pair' }] },
+  { t: 'Seven pairs', p: ['Seven pairs is also a win.'], ex: [{ c: X.qd, cap: 'Seven pairs' }] },
+  { t: 'Draw, discard, Pong, Kong', p: ['On your turn you draw one tile, then discard one. Tap a tile to lift it, tap it again to discard it.', 'Only Pong and Kong, no Chow. Two matching tiles let you Pong a discard, three let you Kong it. Four you drew yourself make a concealed Kong.'] },
+  { t: 'Winning', p: ['You can win by self-draw or on a discard.', 'If several players could win on the same discard, only the one closest in turn order after the discarder wins.', 'As soon as someone wins, the round ends and is scored.'] },
+  { t: 'Local rules differ', p: ['Lanzhou groups play this very differently. Some allow Chow, some use wild tiles, some require you to declare ready before you can win, and Kong scoring varies.', 'This app uses the most common simple version: no Chow, no wild tiles, no declaring ready, no extra points for Kongs.'] },
+  { t: 'Last step: scoring', p: ['The base is 1 point. Each set of three winds or of the three dragons doubles it. Seven pairs also doubles it.', 'Self-draw: each of the other three pays 2 × the multiplier. Win on discard: the discarder alone pays 3 × the multiplier.', 'Example: two wind sets (doubled twice, ×4) and a self-draw: each of the other three pays 8.', 'Set how much a point is worth under Score tally on the home page. The app only keeps score. It never takes or sends money.'] }
+ ],
+ pt: [
+  { t: 'O que é o Mahjong de Lanzhou', p: ['O jeito de jogar da região de Lanzhou, em Gansu. 4 jogadores, 136 peças: Caracteres, Bambu e Círculos de 1 a 9, mais os quatro ventos e os três dragões, quatro de cada.', 'Quem ganhar primeiro leva a rodada, e ela termina ali.'] },
+  { t: 'Conheça as peças', p: ['Caracteres, Bambu e Círculos são iguais aos da Batalha Sangrenta.', 'Ventos: Leste 东, Sul 南, Oeste 西, Norte 北.', 'Dragões: Vermelho 中, Verde 发, Branco 白 (moldura vazia).'], ex: [{ c: X.suits, cap: 'Caracteres' }, { c: X.bam, cap: 'Bambu' }, { c: X.dot, cap: 'Círculos' }, { c: X.winds, cap: 'Leste, Sul, Oeste, Norte' }, { c: X.drag, cap: 'Vermelho, Verde, Branco' }] },
+  { t: 'Como é uma mão vencedora', p: ['Como em outros mahjongs: 4 grupos e 1 par. Grupo é uma sequência ou uma trinca igual.', 'Especial de Lanzhou: três ventos diferentes quaisquer contam como grupo, e os três dragões juntos também.'], ex: [{ c: X.hei, cap: 'Três ventos diferentes' }, { c: X.zfb, cap: 'Vermelho, Verde, Branco' }, { c: X.lzwin, cap: 'Vitória: sequência, ventos, dragões, sequência e um par' }] },
+  { t: 'Sete pares', p: ['Sete pares também é vitória.'], ex: [{ c: X.qd, cap: 'Sete pares' }] },
+  { t: 'Comprar, descartar, Pong, Kong', p: ['Na sua vez, compre uma peça e descarte uma. Toque para levantar e toque de novo para descartar.', 'Só Pong e Kong, sem Chow. Duas iguais permitem Pong num descarte, três permitem Kong. Quatro compradas por você fazem um Kong escondido.'] },
+  { t: 'Ganhar', p: ['Pode ganhar por auto-compra ou no descarte.', 'Se vários puderem ganhar no mesmo descarte, só ganha o mais próximo na ordem depois de quem descartou.', 'Assim que alguém ganha, a rodada termina e é pontuada.'] },
+  { t: 'As regras locais variam', p: ['Cada grupo de Lanzhou joga de um jeito. Alguns permitem Chow, alguns usam peças coringa, alguns exigem anunciar que está pronto, e o Kong pontua diferente.', 'Este app usa a versão simples mais comum: sem Chow, sem coringa, sem anúncio, sem pontos extras por Kong.'] },
+  { t: 'Último passo: pontuação', p: ['A base é 1 ponto. Cada grupo de três ventos ou dos três dragões dobra. Sete pares também dobra.', 'Auto-compra: cada um dos outros três paga 2 × o multiplicador. Vitória no descarte: só quem descartou paga 3 × o multiplicador.', 'Exemplo: dois grupos de ventos (×4) e auto-compra: cada um dos outros três paga 8.', 'Defina o valor do ponto em Placar na página inicial. O app só marca pontos. Não recebe nem envia dinheiro.'] }
+ ],
+ sr: [
+  { t: 'Šta je Lanžou mahjong', p: ['Način igre iz okoline Lanžoua u Gansuu. 4 igrača, 136 pločica: Znakovi, Bambus i Krugovi od 1 do 9, plus četiri vetra i tri zmaja, po četiri.', 'Ko prvi pobedi, uzima rundu, i runda se tu završava.'] },
+  { t: 'Upoznaj pločice', p: ['Znakovi, Bambus i Krugovi su isti kao u Krvavoj bici.', 'Vetrovi: Istok 东, Jug 南, Zapad 西, Sever 北.', 'Zmajevi: Crveni 中, Zeleni 发, Beli 白 (prazan okvir).'], ex: [{ c: X.suits, cap: 'Znakovi' }, { c: X.bam, cap: 'Bambus' }, { c: X.dot, cap: 'Krugovi' }, { c: X.winds, cap: 'Istok, Jug, Zapad, Sever' }, { c: X.drag, cap: 'Crveni, Zeleni, Beli' }] },
+  { t: 'Kako izgleda dobitna ruka', p: ['Kao u drugim mahjonzima: 4 grupe i 1 par. Grupa je niz ili tri iste.', 'Posebno u Lanžouu: bilo koja tri različita vetra čine grupu, a i tri zmaja zajedno.'], ex: [{ c: X.hei, cap: 'Tri različita vetra' }, { c: X.zfb, cap: 'Crveni, Zeleni, Beli' }, { c: X.lzwin, cap: 'Pobeda: niz, vetrovi, zmajevi, niz i par' }] },
+  { t: 'Sedam parova', p: ['Sedam parova je takođe pobeda.'], ex: [{ c: X.qd, cap: 'Sedam parova' }] },
+  { t: 'Vuci, baci, Pong, Kong', p: ['Na svom potezu vučeš jednu i bacaš jednu. Dodirni da podigneš, dodirni opet da baciš.', 'Samo Pong i Kong, bez Chow. Dve iste ti daju Pong na bačenu, tri Kong. Četiri koje sam izvučeš su skriveni Kong.'] },
+  { t: 'Pobeda', p: ['Možeš da pobediš kad sam izvučeš ili na bačenu pločicu.', 'Ako više igrača može da pobedi na istu bačenu, pobeđuje samo najbliži po redu posle onog ko je bacio.', 'Čim neko pobedi, runda se završava i boduje.'] },
+  { t: 'Lokalna pravila se razlikuju', p: ['Grupe u Lanžouu igraju vrlo različito. Neke dozvoljavaju Chow, neke koriste džokere, neke traže da najaviš spremnost, a Kong se boduje različito.', 'Aplikacija koristi najčešću jednostavnu verziju: bez Chow, bez džokera, bez najave, bez dodatnih poena za Kong.'] },
+  { t: 'Poslednji korak: bodovanje', p: ['Osnova je 1 poen. Svaka grupa od tri vetra ili tri zmaja ga duplira. Sedam parova takođe duplira.', 'Sam izvučeš: svaki od ostale trojice plaća 2 × množilac. Pobeda na bačenu: plaća samo onaj ko je bacio, 3 × množilac.', 'Primer: dve grupe vetrova (×4) i sam izvučeš: svaki od ostale trojice plaća 8.', 'Vrednost poena podesi pod Bodovanje na početnoj strani. Aplikacija samo vodi bodove. Ne prima i ne šalje novac.'] }
+ ],
+ ms: [
+  { t: 'Apa itu Mahjong Lanzhou', p: ['Cara bermain di sekitar Lanzhou, Gansu. 4 pemain, 136 jubin: Aksara, Buluh dan Bulatan 1 hingga 9, serta empat angin dan tiga naga, empat setiap satu.', 'Pemain pertama yang menang memenangi pusingan, dan pusingan tamat di situ.'] },
+  { t: 'Kenali jubin', p: ['Aksara, Buluh dan Bulatan sama seperti dalam Pertempuran Berdarah.', 'Angin: Timur 东, Selatan 南, Barat 西, Utara 北.', 'Naga: Merah 中, Hijau 发, Putih 白 (bingkai kosong).'], ex: [{ c: X.suits, cap: 'Aksara' }, { c: X.bam, cap: 'Buluh' }, { c: X.dot, cap: 'Bulatan' }, { c: X.winds, cap: 'Timur, Selatan, Barat, Utara' }, { c: X.drag, cap: 'Merah, Hijau, Putih' }] },
+  { t: 'Rupa tangan menang', p: ['Seperti mahjong lain: 4 set dan 1 pasangan. Set ialah turutan atau tiga yang sama.', 'Istimewa di Lanzhou: mana-mana tiga angin berbeza dikira satu set, begitu juga tiga naga bersama.'], ex: [{ c: X.hei, cap: 'Tiga angin berbeza' }, { c: X.zfb, cap: 'Merah, Hijau, Putih' }, { c: X.lzwin, cap: 'Menang: turutan, angin, naga, turutan dan satu pasangan' }] },
+  { t: 'Tujuh pasangan', p: ['Tujuh pasangan juga menang.'], ex: [{ c: X.qd, cap: 'Tujuh pasangan' }] },
+  { t: 'Ambil, buang, Pong, Kong', p: ['Pada giliran anda, ambil satu dan buang satu. Ketik untuk mengangkat, ketik lagi untuk membuang.', 'Hanya Pong dan Kong, tiada Chow. Dua yang sama membolehkan Pong atas buangan, tiga membolehkan Kong. Empat yang anda ambil sendiri ialah Kong tersembunyi.'] },
+  { t: 'Menang', p: ['Anda boleh menang dengan ambil sendiri atau atas buangan.', 'Jika beberapa pemain boleh menang atas buangan yang sama, hanya yang paling dekat mengikut giliran selepas pembuang yang menang.', 'Sebaik seseorang menang, pusingan tamat dan dikira markah.'] },
+  { t: 'Peraturan tempatan berbeza', p: ['Kumpulan di Lanzhou bermain dengan sangat berbeza. Ada yang benarkan Chow, ada yang guna jubin liar, ada yang wajib umum sedia, dan markah Kong berbeza.', 'Aplikasi ini guna versi ringkas yang paling biasa: tiada Chow, tiada jubin liar, tiada umum sedia, tiada mata tambahan untuk Kong.'] },
+  { t: 'Langkah terakhir: markah', p: ['Asas ialah 1 mata. Setiap set tiga angin atau tiga naga menggandakannya. Tujuh pasangan juga menggandakan.', 'Ambil sendiri: setiap tiga pemain lain membayar 2 × gandaan. Menang atas buangan: hanya pembuang membayar 3 × gandaan.', 'Contoh: dua set angin (×4) dan ambil sendiri: setiap tiga pemain lain membayar 8.', 'Tetapkan nilai satu mata di Kira markah pada halaman utama. Aplikasi hanya menyimpan markah. Ia tidak menerima atau menghantar wang.'] }
+ ]
+};
+const RULES = {
+ xz: {
+  zh: ['<b>牌</b>：万、条、筒，共108张，没有风牌和中发白。', '<b>换三张</b>：开局每人换出3张同门牌，方向随机。', '<b>定缺</b>：每人选一门全部打掉，有这门牌就不能胡。', '<b>碰杠</b>：只能碰和杠，不能吃。', '<b>胡牌</b>：4组面子+1对将，或七对。一炮多响。一家胡了其他人接着打，三家胡了或牌摸完才结束。', '<b>番数</b>：平胡1，对对胡2，七对3，金钩钓3；清一色+2，根+1，自摸/杠上花/杠上炮/抢杠胡/海底+1。最多6番，分数=2的(番数−1)次方。', '<b>杠分</b>：暗杠每家2，补杠每家1，直杠打牌人付2。', '<b>摸完</b>：花猪赔每人16；没听牌的赔听牌的最大分并退杠钱。'],
+  en: ['<b>Tiles</b>: Characters, Bamboo, Dots, 108 in total, no winds or dragons.', '<b>Swap three</b>: at the start everyone passes 3 tiles of one suit, direction random.', '<b>Drop a suit</b>: everyone throws away one whole suit and cannot win while holding it.', '<b>Claims</b>: Pong and Kong only, no Chow.', '<b>Win</b>: 4 sets + 1 pair, or Seven pairs. Several can win on one discard. Play goes on until three have won or the wall is empty.', '<b>Fan</b>: basic 1, All Pongs 2, Seven pairs 3, Single wait 3; one suit +2, each four of a kind +1, self-draw / win after Kong / Kong discard / robbing a Kong / last tile +1. Max 6 fan, points = 2^(fan−1).', '<b>Kongs</b>: concealed 2 from each, added 1 from each, on a discard 2 from the discarder.', '<b>Wall empty</b>: flower pigs pay 16 to each; players not ready pay ready players their best score and return Kong points.'],
+  pt: ['<b>Peças</b>: Caracteres, Bambu, Círculos, 108, sem ventos nem dragões.', '<b>Trocar três</b>: no início cada um passa 3 peças de um naipe, direção sorteada.', '<b>Naipe que falta</b>: cada um descarta um naipe inteiro e não ganha enquanto tiver dele.', '<b>Chamadas</b>: só Pong e Kong, sem Chow.', '<b>Vitória</b>: 4 grupos + 1 par, ou Sete pares. Vários podem ganhar no mesmo descarte. O jogo segue até três ganharem ou acabarem as peças.', '<b>Fan</b>: simples 1, só trincas 2, Sete pares 3, espera única 3; um naipe +2, cada quadra +1, auto-compra / depois de Kong / descarte após Kong / roubar Kong / última peça +1. Máx. 6 fan, pontos = 2^(fan−1).', '<b>Kongs</b>: escondido 2 de cada, adicionado 1 de cada, no descarte 2 de quem descartou.', '<b>Fim das peças</b>: porcos floridos pagam 16 a cada um; quem não está pronto paga aos prontos a maior pontuação e devolve os pontos de Kong.'],
+  sr: ['<b>Pločice</b>: Znakovi, Bambus, Krugovi, 108, bez vetrova i zmajeva.', '<b>Zamena tri</b>: na početku svako daje 3 pločice jedne boje, smer nasumičan.', '<b>Izbačena boja</b>: svako izbacuje celu jednu boju i ne može da pobedi dok je ima.', '<b>Uzimanje</b>: samo Pong i Kong, bez Chow.', '<b>Pobeda</b>: 4 grupe + 1 par, ili Sedam parova. Više njih može da pobedi na istu bačenu. Igra traje dok trojica ne pobede ili se pločice ne potroše.', '<b>Fan</b>: obična 1, sve trojke 2, Sedam parova 3, jedno čekanje 3; jedna boja +2, svaka četvorka +1, sam izvučeš / posle Konga / bačena posle Konga / otimanje Konga / poslednja pločica +1. Najviše 6 fan, poeni = 2^(fan−1).', '<b>Kong</b>: skriveni 2 od svakog, dodati 1 od svakog, na bačenu 2 od onog ko je bacio.', '<b>Kraj pločica</b>: cvetne svinje plaćaju 16 svakom; nespremni plaćaju spremnima njihov najveći rezultat i vraćaju poene od Konga.'],
+  ms: ['<b>Jubin</b>: Aksara, Buluh, Bulatan, 108, tiada angin atau naga.', '<b>Tukar tiga</b>: pada awal setiap orang memberi 3 jubin satu sut, arah rawak.', '<b>Buang sut</b>: setiap orang membuang satu sut penuh dan tidak boleh menang selagi memegangnya.', '<b>Tuntutan</b>: hanya Pong dan Kong, tiada Chow.', '<b>Menang</b>: 4 set + 1 pasangan, atau Tujuh pasangan. Beberapa boleh menang atas satu buangan. Permainan terus sehingga tiga menang atau jubin habis.', '<b>Fan</b>: biasa 1, semua Pong 2, Tujuh pasangan 3, tunggu tunggal 3; satu sut +2, setiap empat sama +1, ambil sendiri / selepas Kong / buangan selepas Kong / rampas Kong / jubin terakhir +1. Maks 6 fan, mata = 2^(fan−1).', '<b>Kong</b>: tersembunyi 2 dari setiap orang, tambahan 1 dari setiap orang, atas buangan 2 dari pembuang.', '<b>Jubin habis</b>: babi bunga bayar 16 kepada setiap orang; yang belum sedia bayar yang sedia markah tertinggi dan pulangkan mata Kong.']
+ },
+ lz: {
+  zh: ['<b>牌</b>：万、条、筒加东南西北中发白，共136张。', '<b>碰杠</b>：只能碰和杠，不能吃。', '<b>胡牌</b>：4组面子+1对将，或七对。任意三张不同风牌（黑三风）、中发白各算一组。', '<b>点炮</b>：只给离打牌的人最近的一家胡；一家胡了这局结束。', '<b>算分</b>：底分1，每组黑三风或中发白×2，七对×2。自摸三家各付2×倍数；点炮打牌的人付3×倍数。杠不另算分。', '<b>说明</b>：兰州各地玩法不同，这里不吃、没有飞（赖子）、不用报听。'],
+  en: ['<b>Tiles</b>: Characters, Bamboo, Dots plus winds and dragons, 136 in total.', '<b>Claims</b>: Pong and Kong only, no Chow.', '<b>Win</b>: 4 sets + 1 pair, or Seven pairs. Any three different winds, and Red-Green-White, each count as a set.', '<b>On a discard</b>: only the nearest player may win; the round ends at the first win.', '<b>Scoring</b>: base 1, ×2 for each wind or dragon set, ×2 for Seven pairs. Self-draw: each other player pays 2 × multiplier; on a discard the discarder pays 3 × multiplier. No Kong points.', '<b>Note</b>: rules differ across Lanzhou. Here: no Chow, no wild tiles, no declaring ready.'],
+  pt: ['<b>Peças</b>: Caracteres, Bambu, Círculos mais ventos e dragões, 136.', '<b>Chamadas</b>: só Pong e Kong, sem Chow.', '<b>Vitória</b>: 4 grupos + 1 par, ou Sete pares. Três ventos diferentes, e Vermelho-Verde-Branco, contam como grupo.', '<b>No descarte</b>: só o mais próximo pode ganhar; a rodada termina na primeira vitória.', '<b>Pontuação</b>: base 1, ×2 por grupo de ventos ou dragões, ×2 por Sete pares. Auto-compra: cada outro paga 2 × multiplicador; no descarte quem descartou paga 3 × multiplicador. Kong não pontua.', '<b>Nota</b>: as regras variam em Lanzhou. Aqui: sem Chow, sem coringa, sem anúncio.'],
+  sr: ['<b>Pločice</b>: Znakovi, Bambus, Krugovi plus vetrovi i zmajevi, 136.', '<b>Uzimanje</b>: samo Pong i Kong, bez Chow.', '<b>Pobeda</b>: 4 grupe + 1 par, ili Sedam parova. Tri različita vetra, i Crveni-Zeleni-Beli, čine grupu.', '<b>Na bačenu</b>: pobeđuje samo najbliži; runda se završava na prvoj pobedi.', '<b>Bodovanje</b>: osnova 1, ×2 za svaku grupu vetrova ili zmajeva, ×2 za Sedam parova. Sam izvučeš: svaki drugi plaća 2 × množilac; na bačenu onaj ko je bacio plaća 3 × množilac. Kong se ne boduje.', '<b>Napomena</b>: pravila se razlikuju u Lanžouu. Ovde: bez Chow, bez džokera, bez najave.'],
+  ms: ['<b>Jubin</b>: Aksara, Buluh, Bulatan serta angin dan naga, 136.', '<b>Tuntutan</b>: hanya Pong dan Kong, tiada Chow.', '<b>Menang</b>: 4 set + 1 pasangan, atau Tujuh pasangan. Tiga angin berbeza, dan Merah-Hijau-Putih, dikira satu set.', '<b>Atas buangan</b>: hanya yang paling dekat boleh menang; pusingan tamat pada kemenangan pertama.', '<b>Markah</b>: asas 1, ×2 bagi setiap set angin atau naga, ×2 bagi Tujuh pasangan. Ambil sendiri: setiap orang lain bayar 2 × gandaan; atas buangan pembuang bayar 3 × gandaan. Tiada mata Kong.', '<b>Nota</b>: peraturan berbeza di Lanzhou. Di sini: tiada Chow, tiada jubin liar, tiada umum sedia.']
+ }
+};
+G.MJ_TUT = { xz: XZ, lz: LZ };
+G.MJ_RULES = RULES;
+})(window);
+// 三个游戏之间的大切换（掼蛋 / 斗地主 / 麻将）。点一下整页换成另一个游戏。
+(function (G) {
+'use strict';
+const L = {
+  zh: [['掼蛋', '4人 · 两副牌'], ['斗地主', '3人 · 一副牌'], ['麻将', '4人 · 多种玩法'], '选游戏'],
+  en: [['Guandan', '4 players · 2 decks'], ['Dou Dizhu', '3 players · 1 deck'], ['Mahjong', '4 players · several modes'], 'Pick a game'],
+  pt: [['Guandan', '4 jogadores · 2 baralhos'], ['Dou Dizhu', '3 jogadores · 1 baralho'], ['Mahjong', '4 jogadores · vários modos'], 'Escolha o jogo'],
+  sr: [['Guandan', '4 igrača · 2 špila'], ['Dou Dizhu', '3 igrača · 1 špil'], ['Mahjong', '4 igrača · više načina'], 'Izaberi igru'],
+  ms: [['Guandan', '4 pemain · 2 dek'], ['Dou Dizhu', '3 pemain · 1 dek'], ['Mahjong', '4 pemain · beberapa mod'], 'Pilih permainan']
+};
+const ICON = ['♠', '♛', '🀄'];
+// cur: 0 掼蛋 1 斗地主 2 麻将；root: 从当前页面到掼蛋目录的相对路径（'' 或 '../'）
+function html(cur, lang, root) {
+  const t = L[lang] || L.zh;
+  const href = [root + 'index.html', root + 'doudizhu/index.html', root + 'majiang/index.html'];
+  return '<div class="gsw"><div class="gsw-h">' + t[3] + '</div><div class="gsw-r">' + t.slice(0, 3).map((x, i) =>
+    (i === cur ? '<div class="gsw-b on">' : '<a class="gsw-b" href="' + href[i] + '">') +
+    '<span class="gsw-i">' + ICON[i] + '</span><span class="gsw-n">' + x[0] + '</span><span class="gsw-s">' + x[1] + '</span>' +
+    (i === cur ? '</div>' : '</a>')).join('') + '</div></div>';
+}
+const CSS = '.gsw{margin:0 0 12px}.gsw-h{font-size:12px;opacity:.6;text-align:center;margin-bottom:6px}' +
+  '.gsw-r{display:flex;gap:8px}.gsw-b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15);color:#f4efe6;text-decoration:none;min-height:78px;text-align:center}' +
+  '.gsw-b.on{background:#e9b44c;border-color:#e9b44c;color:#2a1d05}.gsw-i{font-size:22px;line-height:1}.gsw-n{font-weight:800;font-size:16px}.gsw-s{font-size:11px;opacity:.75}';
+G.GameSwitch = { html, CSS };
+if (typeof document !== 'undefined' && document.head) { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); }
+})(window);
+// 麻将规则：牌、胡牌判断、番数、电脑的简单判断。两种玩法：xz 四川血战到底，lz 兰州麻将
+(function (G) {
+'use strict';
+// 牌编号 0-8 万，9-17 条，18-26 筒，27-30 东南西北，31-33 中发白
+const suit = t => t < 27 ? Math.floor(t / 9) : 3;
+const num = t => t % 9 + 1;
+const HONOR = ['东', '南', '西', '北', '中', '发', '白'];
+function shuffle(a, rnd) { rnd = rnd || Math.random; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function makeWall(mode, rnd) { const n = mode === 'lz' ? 34 : 27; const w = []; for (let t = 0; t < n; t++) for (let k = 0; k < 4; k++) w.push(t); return shuffle(w, rnd); }
+function counts(tiles) { const c = new Array(34).fill(0); tiles.forEach(t => c[t]++); return c; }
+function sortTiles(a) { return a.slice().sort((x, y) => x - y); }
+
+// 去掉将以后，剩下的能不能全拆成面子。返回拆法里特殊面子（黑三风/中发白）最多的个数，拆不开返回 -1
+function sets(c, mode) {
+  let i = 0; while (i < 34 && !c[i]) i++;
+  if (i >= 34) return 0;
+  let best = -1;
+  if (c[i] >= 3) { c[i] -= 3; const r = sets(c, mode); c[i] += 3; if (r > best) best = r; }
+  if (i < 27 && i % 9 <= 6 && c[i + 1] && c[i + 2]) { c[i]--; c[i + 1]--; c[i + 2]--; const r = sets(c, mode); c[i]++; c[i + 1]++; c[i + 2]++; if (r > best) best = r; }
+  if (mode === 'lz' && i >= 27 && i <= 30) {
+    for (let a = i + 1; a <= 30; a++) for (let b = a + 1; b <= 30; b++) if (c[a] && c[b]) {
+      c[i]--; c[a]--; c[b]--; const r = sets(c, mode); c[i]++; c[a]++; c[b]++; if (r >= 0 && r + 1 > best) best = r + 1;
+    }
+  }
+  if (mode === 'lz' && i === 31 && c[32] && c[33]) { c[31]--; c[32]--; c[33]--; const r = sets(c, mode); c[31]++; c[32]++; c[33]++; if (r >= 0 && r + 1 > best) best = r + 1; }
+  return best;
+}
+// 手里的牌（不含已碰杠的）能不能胡。返回 null 或 {qidui, special, duidui}
+function winInfo(hand, mode, meldN) {
+  if ((hand.length + meldN * 3) !== 14) return null;
+  const c = counts(hand);
+  const qidui = meldN === 0 && c.every(x => x % 2 === 0);
+  let std = false, special = 0, duidui = false;
+  for (let p = 0; p < 34; p++) if (c[p] >= 2) {
+    c[p] -= 2; const s = sets(c, mode);
+    if (s >= 0) { std = true; if (s > special) special = s; if (c.every(x => x === 0 || x === 3)) duidui = true; }
+    c[p] += 2;
+  }
+  if (!qidui && !std) return null;
+  return { qidui, std, special, duidui };
+}
+// 听哪些牌
+function waits(hand, mode, meldN, que) {
+  const out = []; const n = mode === 'lz' ? 34 : 27;
+  for (let t = 0; t < n; t++) { if (que != null && suit(t) === que) continue; if (winInfo(hand.concat([t]), mode, meldN)) out.push(t); }
+  return out;
+}
+// 血战到底的番数：平胡1番，对对胡+1，七对+2，清一色+2，每个根+1，杠上花/杠上炮/抢杠/海底/自摸各+1，最多6番
+const CAP = 6;
+function fanXZ(hand, melds, info, extra) {
+  const all = hand.concat(...melds.map(m => m.t === 'peng' ? [m.tile, m.tile, m.tile] : [m.tile, m.tile, m.tile, m.tile]));
+  const c = counts(all);
+  const base = [];
+  if (info.qidui) base.push([3, ['七对']]);
+  if (info.duidui) base.push(hand.length === 2 ? [3, ['金钩钓']] : [2, ['对对胡']]);
+  if (info.std) base.push([1, ['平胡']]);
+  base.sort((x, y) => y[0] - x[0]);
+  let f = base[0][0]; const names = base[0][1].slice();
+  const suits = new Set(all.map(suit)); if (suits.size === 1) { f += 2; names.push('清一色'); }
+  const gen = c.filter(x => x === 4).length; if (gen) { f += gen; names.push(gen > 1 ? '根×' + gen : '根'); }
+  (extra || []).forEach(e => { f += 1; names.push(e); });
+  const fan = Math.min(f, CAP);
+  return { fan, mult: Math.pow(2, fan - 1), names };
+}
+// 兰州麻将的翻倍：七对、每个黑三风、每个中发白各翻一倍
+function fanLZ(hand, melds, info) {
+  const q = info.qidui ? 1 : 0, sp = info.std ? info.special : 0;
+  const names = [];
+  let d;
+  if (q >= sp && q) { d = 1; names.push('七对'); }
+  else if (sp) { d = sp; names.push(sp > 1 ? '风牌×' + sp : '风牌'); }
+  else { d = 0; names.push('平胡'); }
+  return { fan: d, mult: Math.pow(2, d), names };
+}
+// ---------- 电脑：用向听数（离听牌还差几步）挑牌 ----------
+function shanten(c, meldN, mode) {
+  let best = 8;
+  const need = 4 - meldN;
+  function rec(i, m, t, pair) {
+    while (i < 34 && !c[i]) i++;
+    if (i >= 34) {
+      const mm = Math.min(m, need), tt = Math.min(t, need - mm);
+      const s = 2 * (need - mm) - tt - (pair ? 1 : 0);
+      if (s < best) best = s; return;
+    }
+    if (c[i] >= 3) { c[i] -= 3; rec(i, m + 1, t, pair); c[i] += 3; }
+    if (i < 27 && i % 9 <= 6 && c[i + 1] && c[i + 2]) { c[i]--; c[i + 1]--; c[i + 2]--; rec(i, m + 1, t, pair); c[i]++; c[i + 1]++; c[i + 2]++; }
+    if (mode === 'lz' && i >= 27 && i <= 30) {
+      for (let a = i + 1; a <= 30; a++) for (let b = a + 1; b <= 30; b++) if (c[a] && c[b]) { c[i]--; c[a]--; c[b]--; rec(i, m + 1, t, pair); c[i]++; c[a]++; c[b]++; }
+    }
+    if (mode === 'lz' && i === 31 && c[32] && c[33]) { c[31]--; c[32]--; c[33]--; rec(i, m + 1, t, pair); c[31]++; c[32]++; c[33]++; }
+    if (c[i] >= 2) { c[i] -= 2; if (!pair) rec(i, m, t, true); rec(i, m, t + 1, pair); c[i] += 2; }
+    if (i < 27 && i % 9 <= 7 && c[i + 1]) { c[i]--; c[i + 1]--; rec(i, m, t + 1, pair); c[i]++; c[i + 1]++; }
+    if (i < 27 && i % 9 <= 6 && c[i + 2]) { c[i]--; c[i + 2]--; rec(i, m, t + 1, pair); c[i]++; c[i + 2]++; }
+    if (mode === 'lz' && i >= 27 && i <= 30) { for (let a = i + 1; a <= 30; a++) if (c[a]) { c[i]--; c[a]--; rec(i, m, t + 1, pair); c[i]++; c[a]++; } }
+    if (mode === 'lz' && i >= 31 && i <= 32) { for (let a = i + 1; a <= 33; a++) if (c[a]) { c[i]--; c[a]--; rec(i, m, t + 1, pair); c[i]++; c[a]++; } }
+    c[i]--; rec(i, m, t, pair); c[i]++;
+    }
+  rec(0, 0, 0, false);
+  if (meldN === 0) { const pairs = c.filter(x => x >= 2).length; const q = 6 - Math.min(pairs, 7); if (q < best) best = q; }
+  return best;
+}
+// 挑一张打出去：定缺的花色先打，其次让向听数最小、留下进张最多的
+function aiDiscard(hand, meldN, mode, que, visible) {
+  const qs = que != null ? hand.filter(t => suit(t) === que) : [];
+  if (qs.length) return qs[qs.length - 1];
+  const c = counts(hand); let best = null, bs = 99, bu = -1;
+  const seen = visible || new Array(34).fill(0);
+  const uniq = [...new Set(hand)];
+  for (const t of uniq) {
+    c[t]--; const s = shanten(c, meldN, mode);
+    let useful = 0;
+    if (s <= bs) {
+      const n = mode === 'lz' ? 34 : 27;
+      for (let u = 0; u < n; u++) { if (que != null && suit(u) === que) continue; if (c[u] >= 4) continue; c[u]++; if (shanten(c, meldN, mode) < s) useful += 4 - c[u] + 1 - (seen[u] || 0); c[u]--; }
+    }
+    // 同样好的时候，先打字牌和边张
+    const edge = t >= 27 ? 2 : (num(t) === 1 || num(t) === 9) ? 1 : 0;
+    if (s < bs || (s === bs && (useful > bu || (useful === bu && edge > (best >= 27 ? 2 : best != null && (num(best) === 1 || num(best) === 9) ? 1 : 0))))) { best = t; bs = s; bu = useful; }
+    c[t]++;
+  }
+  return best;
+}
+// 定缺：选张数最少的花色
+function aiQue(hand) { const n = [0, 0, 0]; hand.forEach(t => { if (t < 27) n[suit(t)]++; }); let b = 0; for (let s = 1; s < 3; s++) if (n[s] < n[b]) b = s; return b; }
+// 换三张：选张数最少但至少3张的花色里，最没用的3张
+function aiSwap(hand) {
+  const n = [0, 0, 0]; hand.forEach(t => n[suit(t)]++);
+  let b = -1; for (let s = 0; s < 3; s++) if (n[s] >= 3 && (b < 0 || n[s] < n[b])) b = s;
+  const ts = hand.filter(t => suit(t) === b);
+  // 尽量交出孤张
+  const c = counts(hand); const lone = t => (c[t] === 1 ? 2 : 0) + (!c[t - 1] || suit(t - 1) !== b ? 1 : 0) + (!c[t + 1] || suit(t + 1) !== b ? 1 : 0);
+  return ts.sort((x, y) => lone(y) - lone(x)).slice(0, 3);
+}
+function name(t) { if (t >= 27) return HONOR[t - 27]; return num(t) + ['万', '条', '筒'][suit(t)]; }
+G.MJ = { suit, num, HONOR, shuffle, makeWall, counts, sortTiles, winInfo, waits, fanXZ, fanLZ, shanten, aiDiscard, aiQue, aiSwap, name, CAP };
+})(typeof window !== 'undefined' ? window : global);
+// 一局麻将的流程。mode：'xz' 血战到底（换三张、定缺、一家胡了接着打，直到三家胡或摸完）；'lz' 兰州麻将（有字牌，一家胡就结束）
+(function (G) {
+'use strict';
+const M = G.MJ;
+class Game {
+  constructor(opts) {
+    opts = opts || {};
+    this.mode = opts.mode || 'xz'; this.rnd = opts.rnd || Math.random;
+    this.scores = opts.scores || [0, 0, 0, 0]; this.roundNo = 0; this.dealer = 0;
+    this.deal();
+  }
+  alive(p) { return !this.won[p]; }
+  deal() {
+    this.wall = M.makeWall(this.mode, this.rnd);
+    this.hands = [0, 1, 2, 3].map(() => []);
+    for (let p = 0; p < 4; p++) this.hands[p] = M.sortTiles(this.wall.splice(0, p === this.dealer ? 14 : 13));
+    this.melds = [[], [], [], []]; this.discards = [[], [], [], []];
+    this.que = [null, null, null, null]; this.won = [null, null, null, null]; this.winN = 0;
+    this.swapSel = [null, null, null, null]; this.swapDir = -1; this.got = [null, null, null, null];
+    this.delta = [0, 0, 0, 0]; this.ledger = []; this.gangPays = [];
+    this.turn = this.dealer; this.wait = null; this.drawn = null; this.afterGang = -1; this.lastDiscard = null;
+    this.result = null; this.roundNo++; this.log = []; this.taken = 0;
+    this.phase = this.mode === 'xz' ? 'swap' : 'play';
+    if (this.phase === 'play') this.wait = { type: 'discard', p: this.dealer };
+  }
+  pay(from, to, amt, why) { if (!amt) return; this.delta[from] -= amt; this.delta[to] += amt; this.ledger.push({ from, to, amt, why }); }
+  others(p) { return [1, 2, 3].map(k => (p + k) % 4).filter(q => this.alive(q)); }
+  nextAlive(p) { for (let k = 1; k <= 4; k++) { const q = (p + k) % 4; if (this.alive(q)) return q; } return p; }
+  // ---------- 换三张、定缺 ----------
+  swap(p, tiles) {
+    if (this.phase !== 'swap' || this.swapSel[p]) return false;
+    if (!tiles || tiles.length !== 3 || new Set(tiles.map(M.suit)).size !== 1 || M.suit(tiles[0]) > 2) return false;
+    const h = this.hands[p].slice(); for (const t of tiles) { const i = h.indexOf(t); if (i < 0) return false; h.splice(i, 1); }
+    this.swapSel[p] = tiles.slice(); this.hands[p] = h;
+    if (this.swapSel.every(x => x)) {
+      this.swapDir = Math.floor(this.rnd() * 3); // 0 给下家 1 给上家 2 给对家
+      const off = [1, 3, 2][this.swapDir];
+      for (let q = 0; q < 4; q++) { const to = (q + off) % 4; this.hands[to] = M.sortTiles(this.hands[to].concat(this.swapSel[q])); this.got[to] = this.swapSel[q].slice(); }
+      this.phase = 'que';
+    }
+    return true;
+  }
+  setQue(p, s) {
+    if (this.phase !== 'que' || this.que[p] != null || !(s >= 0 && s <= 2)) return false;
+    this.que[p] = s;
+    if (this.que.every(x => x != null)) { this.phase = 'play'; this.wait = { type: 'discard', p: this.dealer }; this.turn = this.dealer; }
+    return true;
+  }
+  queOK(p, hand) { return this.mode !== 'xz' || !hand.some(t => M.suit(t) === this.que[p]); }
+  winFor(p, hand) { if (!this.queOK(p, hand)) return null; return M.winInfo(hand, this.mode, this.melds[p].length); }
+  // ---------- 摸牌、自己能做的事 ----------
+  startTurn(p) {
+    if (!this.wall.length) return this.endWall();
+    const t = this.wall.shift(); this.hands[p] = M.sortTiles(this.hands[p].concat([t])); this.drawn = t;
+    this.turn = p; this.wait = { type: 'discard', p };
+  }
+  selfOpts(p) {
+    if (!this.wait || this.wait.type !== 'discard' || this.wait.p !== p) return null;
+    const h = this.hands[p]; const c = M.counts(h); const o = { hu: !!this.winFor(p, h), agang: [], bgang: [] };
+    if (this.wall.length) {
+      for (let t = 0; t < 34; t++) if (c[t] === 4 && (this.mode !== 'xz' || M.suit(t) !== this.que[p])) o.agang.push(t);
+      this.melds[p].forEach(m => { if (m.t === 'peng' && c[m.tile]) o.bgang.push(m.tile); });
+    }
+    return o;
+  }
+  hu(p) {
+    const o = this.selfOpts(p); if (!o || !o.hu) return false;
+    const info = this.winFor(p, this.hands[p]);
+    const ex = ['自摸']; if (this.afterGang === p) ex.push('杠上花'); if (!this.wall.length) ex.push('海底捞月');
+    this.award(p, info, ex, true, -1, this.drawn);
+    if (this.phase !== 'over') this.startTurn(this.nextAlive(p));
+    return true;
+  }
+  gang(p, t) {
+    const o = this.selfOpts(p); if (!o) return false;
+    if (o.agang.indexOf(t) >= 0) {
+      this.hands[p] = this.hands[p].filter(x => x !== t); this.melds[p].push({ t: 'agang', tile: t });
+      if (this.mode === 'xz') this.others(p).forEach(q => { this.pay(q, p, 2, '暗杠'); this.gangPays.push({ from: q, to: p, amt: 2 }); });
+      this.log.push({ p, act: 'agang', t }); this.afterGang = p; this.startTurn(p); return true;
+    }
+    if (o.bgang.indexOf(t) >= 0) {
+      // 别人能抢杠胡吗
+      const robbers = this.others(p).filter(q => this.winFor(q, this.hands[q].concat([t])));
+      this.log.push({ p, act: 'bgang', t });
+      if (robbers.length) { const opts = {}; robbers.forEach(q => opts[q] = ['hu', 'pass']); this.wait = { type: 'claim', tile: t, from: p, opts, ans: {}, rob: true }; return true; }
+      return this.doBgang(p, t);
+    }
+    return false;
+  }
+  doBgang(p, t) {
+    const i = this.hands[p].indexOf(t); this.hands[p].splice(i, 1);
+    this.melds[p].find(m => m.t === 'peng' && m.tile === t).t = 'bgang';
+    if (this.mode === 'xz') this.others(p).forEach(q => { this.pay(q, p, 1, '补杠'); this.gangPays.push({ from: q, to: p, amt: 1 }); });
+    this.afterGang = p; this.startTurn(p); return true;
+  }
+  mustDiscardQue(p) { return this.mode === 'xz' && this.hands[p].some(t => M.suit(t) === this.que[p]); }
+  discard(p, t) {
+    if (!this.wait || this.wait.type !== 'discard' || this.wait.p !== p) return false;
+    const h = this.hands[p]; const i = h.indexOf(t); if (i < 0) return false;
+    if (this.mustDiscardQue(p) && M.suit(t) !== this.que[p]) return false;
+    h.splice(i, 1); this.discards[p].push(t); this.drawn = null;
+    const gangPao = this.afterGang === p; this.afterGang = -1;
+    this.lastDiscard = { p, t }; this.log.push({ p, act: 'discard', t });
+    const opts = {};
+    this.others(p).forEach(q => {
+      const a = []; const c = M.counts(this.hands[q]);
+      if (this.winFor(q, this.hands[q].concat([t]))) a.push('hu');
+      const okSuit = this.mode !== 'xz' || M.suit(t) !== this.que[q];
+      if (okSuit && this.wall.length) { if (c[t] >= 2) a.push('peng'); if (c[t] === 3) a.push('gang'); }
+      if (a.length) { a.push('pass'); opts[q] = a; }
+    });
+    if (Object.keys(opts).length) { this.wait = { type: 'claim', tile: t, from: p, opts, ans: {}, gangPao }; return true; }
+    this.startTurn(this.nextAlive(p)); return true;
+  }
+  answer(q, act) {
+    const w = this.wait; if (!w || w.type !== 'claim' || !w.opts[q] || w.ans[q] || w.opts[q].indexOf(act) < 0) return false;
+    w.ans[q] = act;
+    if (Object.keys(w.opts).every(k => w.ans[k])) this.resolve();
+    return true;
+  }
+  resolve() {
+    const w = this.wait; const from = w.from, t = w.tile;
+    const order = [1, 2, 3].map(k => (from + k) % 4);
+    let hus = order.filter(q => w.ans[q] === 'hu');
+    if (hus.length) {
+      if (this.mode === 'lz') hus = hus.slice(0, 1); // 兰州：一炮只给最近的一家
+      if (w.rob) { const i = this.hands[from].indexOf(t); this.hands[from].splice(i, 1); }
+      else this.discards[from].pop();
+      this.taken++;
+      hus.forEach(q => {
+        const ex = []; if (w.rob) ex.push('抢杠胡'); if (w.gangPao) ex.push('杠上炮'); if (!this.wall.length) ex.push('海底炮');
+        this.award(q, this.winFor(q, this.hands[q].concat([t])), ex, false, from, t);
+      });
+      if (this.phase === 'over') return;
+      // 血战：从最后一个胡牌的人下家接着打
+      this.startTurn(this.nextAlive(hus[hus.length - 1])); return;
+    }
+    if (w.rob) { return this.doBgang(from, t); }
+    const g = order.find(q => w.ans[q] === 'gang'), pg = order.find(q => w.ans[q] === 'peng');
+    if (g != null) {
+      this.discards[from].pop(); this.hands[g] = this.hands[g].filter(x => x !== t); this.melds[g].push({ t: 'mgang', tile: t, from });
+      if (this.mode === 'xz') { this.pay(from, g, 2, '直杠'); this.gangPays.push({ from, to: g, amt: 2 }); }
+      this.log.push({ p: g, act: 'mgang', t }); this.afterGang = g; this.startTurn(g); return;
+    }
+    if (pg != null) {
+      this.discards[from].pop(); for (let k = 0; k < 2; k++) this.hands[pg].splice(this.hands[pg].indexOf(t), 1);
+      this.melds[pg].push({ t: 'peng', tile: t, from }); this.log.push({ p: pg, act: 'peng', t });
+      this.turn = pg; this.drawn = null; this.wait = { type: 'discard', p: pg }; return;
+    }
+    this.startTurn(this.nextAlive(from));
+  }
+  award(p, info, extra, zimo, from, tile) {
+    // 点炮的那张牌不放进手里（一炮多响时几家都用它），只记在 won.tile
+    const hand = zimo ? this.hands[p] : this.hands[p].concat([tile]);
+    const f = this.mode === 'xz' ? M.fanXZ(hand, this.melds[p], info, extra) : M.fanLZ(hand, this.melds[p], info);
+    if (this.mode === 'lz') { if (zimo) f.names.push('自摸'); }
+    this.won[p] = { order: ++this.winN, fan: f.fan, mult: f.mult, names: f.names, zimo, from, tile };
+    if (this.mode === 'xz') {
+      if (zimo) this.others(p).forEach(q => this.pay(q, p, f.mult, '自摸')); else this.pay(from, p, f.mult, '点炮');
+    } else {
+      if (zimo) [1, 2, 3].forEach(k => this.pay((p + k) % 4, p, 2 * f.mult, '自摸')); else this.pay(from, p, 3 * f.mult, '点炮');
+    }
+    this.log.push({ p, act: 'hu', t: tile, zimo, from });
+    if (this.mode === 'lz' || this.winN >= 3) this.finish(p);
+    else { this.wait = null; }
+  }
+  // 摸完了：血战查花猪、查大叫、退杠钱
+  endWall() {
+    const extra = [];
+    if (this.mode === 'xz') {
+      const left = [0, 1, 2, 3].filter(p => this.alive(p));
+      if (left.length >= 2) {
+        const pig = left.filter(p => this.hands[p].some(t => M.suit(t) === this.que[p]));
+        const rest = left.filter(p => pig.indexOf(p) < 0);
+        pig.forEach(p => rest.forEach(q => this.pay(p, q, 16, '花猪')));
+        const best = {};
+        rest.forEach(p => {
+          const ws = M.waits(this.hands[p], 'xz', this.melds[p].length, this.que[p]);
+          if (ws.length) best[p] = Math.max(...ws.map(t => { const h = this.hands[p].concat([t]); return M.fanXZ(h, this.melds[p], M.winInfo(h, 'xz', this.melds[p].length), []).mult; }));
+        });
+        const noTing = rest.filter(p => best[p] == null);
+        noTing.forEach(p => Object.keys(best).forEach(q => this.pay(p, +q, best[q], '查叫')));
+        left.filter(p => best[p] == null).forEach(p => this.gangPays.filter(g => g.to === p).forEach(g => this.pay(p, g.from, g.amt, '退杠钱')));
+        extra.push({ pig, ting: Object.keys(best).map(Number) });
+      }
+    }
+    this.finish(-1, extra[0]);
+  }
+  finish(last, chk) {
+    this.phase = 'over'; this.wait = null;
+    for (let p = 0; p < 4; p++) this.scores[p] += this.delta[p];
+    this.result = { delta: this.delta.slice(), ledger: this.ledger.slice(), won: this.won.slice(), chk: chk || null, draw: this.winN === 0 };
+    // 下一局庄家：第一个胡的人；没人胡就轮到下家
+    const first = this.won.findIndex(w => w && w.order === 1);
+    this.dealer = first >= 0 ? first : (this.dealer + 1) % 4;
+  }
+  // ---------- 电脑 ----------
+  visible() { const c = new Array(34).fill(0); this.discards.forEach(d => d.forEach(t => c[t]++)); this.melds.forEach(ms => ms.forEach(m => c[m.tile] += m.t === 'peng' ? 3 : 4)); return c; }
+  humanNeeded(h) {
+    if (this.phase === 'swap') return !this.swapSel[h];
+    if (this.phase === 'que') return this.que[h] == null;
+    const w = this.wait; if (!w) return false;
+    if (w.type === 'discard') return w.p === h;
+    return !!w.opts[h] && !w.ans[h];
+  }
+  aiStep(bots) {
+    if (this.phase === 'over') return false;
+    if (this.phase === 'swap') { let did = false; bots.forEach(p => { if (!this.swapSel[p]) { this.swap(p, M.aiSwap(this.hands[p])); did = true; } }); return did; }
+    if (this.phase === 'que') { let did = false; bots.forEach(p => { if (this.que[p] == null) { this.setQue(p, M.aiQue(this.hands[p])); did = true; } }); return did; }
+    const w = this.wait; if (!w) return false;
+    if (w.type === 'claim') {
+      let did = false;
+      for (const q of Object.keys(w.opts).map(Number)) {
+        if (bots.indexOf(q) < 0 || w.ans[q]) continue;
+        const a = w.opts[q]; let act = 'pass';
+        if (a.indexOf('hu') >= 0) act = 'hu';
+        else if (a.indexOf('gang') >= 0) act = 'gang';
+        else if (a.indexOf('peng') >= 0 && this.aiWantsPeng(q, w.tile)) act = 'peng';
+        did = true; this.answer(q, act); if (this.wait !== w) break;
+      }
+      return did;
+    }
+    const p = w.p; if (bots.indexOf(p) < 0) return false;
+    const o = this.selfOpts(p);
+    if (o.hu) return this.hu(p);
+    if (o.agang.length) return this.gang(p, o.agang[0]);
+    if (o.bgang.length) return this.gang(p, o.bgang[0]);
+    return this.discard(p, M.aiDiscard(this.hands[p], this.melds[p].length, this.mode, this.mode === 'xz' ? this.que[p] : null, this.visible()));
+  }
+  aiWantsPeng(q, t) {
+    const h = this.hands[q]; const n = this.melds[q].length;
+    if (n === 0 && M.counts(h).filter(x => x >= 2).length >= 4) return false; // 在做七对
+    const before = M.shanten(M.counts(h), n, this.mode);
+    const h2 = h.slice(); h2.splice(h2.indexOf(t), 1); h2.splice(h2.indexOf(t), 1);
+    const que = this.mode === 'xz' ? this.que[q] : null;
+    const d = M.aiDiscard(h2, n + 1, this.mode, que); h2.splice(h2.indexOf(d), 1);
+    return M.shanten(M.counts(h2), n + 1, this.mode) < before;
+  }
+}
+G.MJGame = Game;
+})(typeof window !== 'undefined' ? window : global);
+
+</script>
+<script>
+(function () {
+'use strict';
+const M = window.MJ, Game = window.MJGame, T = window.I18N.T;
+const $app = document.getElementById('app');
+const VERSION = 'v1.0 · 2026-12-16';
+const BOTS = [1, 2, 3];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AI_NAMES = { zh: ['电脑阿强', '电脑小美', '电脑阿福'], en: ['Bot Max', 'Bot Mia', 'Bot Zoe'], pt: ['Robô Max', 'Robô Mia', 'Robô Zoe'], sr: ['Bot Maks', 'Bot Mila', 'Bot Zoja'], ms: ['Bot Amir', 'Bot Mei', 'Bot Siti'] };
+const MODES = ['xz', 'lz'];
+const S = { screen: 'home', mode: MODES.indexOf(localStorage.getItem('mj_mode')) >= 0 ? localStorage.getItem('mj_mode') : 'xz', name: localStorage.getItem('gd_name') || '', tut: 0, sel: -1, swapSel: new Set(), menu: false, showRules: false, game: null, logN: 0, fast: false };
+const MODE_NAME = { xz: '四川血战到底', lz: '兰州麻将' };
+function loadScores(mode) { try { const a = JSON.parse(localStorage.getItem('mj_scores_' + mode)); if (Array.isArray(a) && a.length === 4) return a; } catch (e) { } return [0, 0, 0, 0]; }
+function saveScores() { if (!S.game) return; try { localStorage.setItem('mj_scores_' + S.game.mode, JSON.stringify(S.game.scores)); } catch (e) { } }
+function getUnit() { const n = parseFloat(localStorage.getItem('mj_unit')); return isFinite(n) && n > 0 ? n : 0; }
+const fmtNum = n => String(Math.round(n * 100) / 100);
+const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmtNum(Math.abs(n));
+let toastT;
+function toast(t) {
+  let el = document.querySelector('.toast');
+  if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
+  el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => { el.style.display = 'none'; }, 2400);
+}
+function nameOf(p) { if (p === 0) { const n = (S.name || '').trim().slice(0, 8); return n || T('你'); } return (AI_NAMES[window.I18N.lang] || AI_NAMES.zh)[p - 1]; }
+const SUITN = ['万', '条', '筒'];
+const LT = ['E', 'S', 'W', 'N', 'R', 'G', ''];
+// 一张牌。cls: sm / md / lg / hot / sel …
+function tileHTML(t, cls, extra) {
+  const s = M.suit(t); let k = 'tl ' + (cls || '');
+  if (s === 3) {
+    const i = t - 27; k += ' h' + (i === 4 ? ' red' : i === 5 ? ' grn' : i === 6 ? ' wht' : '');
+    const lt = window.I18N.lang !== 'zh' && LT[i] ? `<span class="lt">${LT[i]}</span>` : '';
+    return `<div class="${k}" ${extra || ''}><span class="n">${i === 6 ? '' : M.HONOR[i]}</span>${lt}</div>`;
+  }
+  k += ' ' + ['w', 'b', 'd'][s];
+  return `<div class="${k}" ${extra || ''}><span class="n">${M.num(t)}</span><span class="s">${s === 0 ? '万' : ''}</span></div>`;
+}
+function tilesHTML(ts, cls) { return ts.map(t => tileHTML(t, cls)).join(''); }
+// 教程里的牌：'1m 2m 3m 5s 9p E Z F B'（m万 s条 p筒，E S W N 东南西北，Z中 F发 B白）
+function parseTiles(str) {
+  const H = { E: 27, S: 28, W: 29, N: 30, Z: 31, F: 32, B: 33 };
+  return str.split(' ').filter(Boolean).map(x => x in H ? H[x] : (+x[0] - 1) + { m: 0, s: 9, p: 18 }[x[1]]);
+}
+function suitWord(s) { return T(['万', '条', '筒'][s] + '子'); }
+function tileName(t) {
+  const s = M.suit(t);
+  if (window.I18N.lang === 'zh') return M.name(t);
+  if (s === 3) return T(['东风', '南风', '西风', '北风', '红中', '发财', '白板'][t - 27]);
+  return M.num(t) + ' ' + suitWord(s);
+}
+// 番名翻译（"根×2" 这类带数字的拆开翻）
+function fanName(n) { const m = /^(.+)×(\d+)$/.exec(n); return m ? T(m[1]) + '×' + m[2] : T(n); }
+function langBar() {
+  const L = window.I18N.lang;
+  return `<div class="langs">${[['zh', '中文'], ['en', 'English'], ['pt', 'Português'], ['sr', 'Srpski'], ['ms', 'Melayu']].map(([k, n]) => `<button data-a="lang" data-l="${k}" class="${k === L ? '' : 'ghost'}">${n}</button>`).join('')}</div>`;
+}
+function render() {
+  document.documentElement.lang = { zh: 'zh-CN', en: 'en', pt: 'pt-BR', sr: 'sr-Latn', ms: 'ms-MY' }[window.I18N.lang];
+  document.title = T('麻将 · 好友局');
+  if (S.screen === 'tutorial') return renderTutorial();
+  if (S.screen === 'game') return renderGame();
+  return renderHome();
+}
+function renderHome() {
+  const sc = loadScores(S.mode); const m = S.mode;
+  $app.innerHTML = `<div class="home">${window.GameSwitch.html(2, window.I18N.lang, '../')}${langBar()}
+   <div class="logo">${T('麻将 · 好友局')}</div><div class="sub">${T('四个人打 · 两种玩法，点一下就换')}</div>
+   <div class="mode2">
+     <button data-a="mode" data-m="xz" class="${m === 'xz' ? '' : 'ghost'}">${T('四川血战到底')}<small>${T('108张 · 换三张 · 定缺 · 胡了接着打')}</small></button>
+     <button data-a="mode" data-m="lz" class="${m === 'lz' ? '' : 'ghost'}">${T('兰州麻将')}<small>${T('136张 · 有风牌 · 一家胡就结束')}</small></button>
+   </div>
+   ${m === 'lz' ? `<div class="note" style="margin:-4px 0 10px">${T('兰州各地玩法不太一样。这里用最常见的：不能吃，只能碰和杠；没有赖子（飞）；不用报听。')}</div>` : `<div class="note" style="margin:-4px 0 10px">${T('按现在手机上最流行的血战到底规则做的。')}</div>`}
+   <div class="box"><h3>${T('你的名字')}</h3><input id="nm" type="text" autocomplete="nickname" enterkeyhint="done" placeholder="${esc(T('输入名字'))}" value="${esc(S.name)}"></div>
+   <div class="box"><h3>${T('单机练习')} · ${T(MODE_NAME[m])}</h3><button data-a="start" style="width:100%">${T('和三个电脑打')}</button>
+     <div class="note">${T('我的积分')}：<b>${sc[0]}</b> ${sc.some(x => x) ? `· <a href="#" data-a="reset" style="color:#e9b44c">${T('清零')}</a>` : ''}</div>
+     <div class="note">${T('联网对战和蓝牙对战会在下一版加上。')}</div></div>
+   <div class="box"><h3>💰 ${T('记分结算')}</h3><div class="row" style="align-items:center"><span style="flex:0 0 auto">${T('每分算多少')}</span><input id="munit" inputmode="decimal" maxlength="7" placeholder="0" value="${getUnit() || ''}"></div>
+     <div class="note">${T('只记分，不收钱、不转钱。算分规则在新手教程最后一页。')}</div></div>
+   <div class="box"><h3 data-a="rules" style="cursor:pointer">${T('规则说明')} · ${T(MODE_NAME[m])} ${S.showRules ? '▲' : '▼'}</h3>${S.showRules ? rulesHTML() : ''}</div>
+   <div class="box hl"><h3>${T('新手教程')} · ${T(MODE_NAME[m])}</h3><div class="note" style="margin:0 0 10px">${T('从零学会，几分钟就能上手')}</div><button data-a="tut" style="width:100%">${T('开始学')}</button></div>
+   <div class="note" style="text-align:center">${T('版本')} ${VERSION}</div></div>`;
+  const du = document.getElementById('munit');
+  if (du) du.onchange = () => { const n = parseFloat(String(du.value).replace(',', '.')); try { localStorage.setItem('mj_unit', isFinite(n) && n > 0 ? String(Math.min(n, 1e6)) : '0'); } catch (e) { } };
+  const nm = document.getElementById('nm');
+  if (nm) { let comp = false; const cut = () => { const a = Array.from(nm.value); if (a.length > 8) nm.value = a.slice(0, 8).join(''); S.name = nm.value; try { localStorage.setItem('gd_name', S.name); } catch (e) { } };
+    nm.addEventListener('compositionstart', () => { comp = true; }); nm.addEventListener('compositionend', () => { comp = false; cut(); });
+    nm.oninput = () => { if (comp) S.name = nm.value; else cut(); }; nm.onblur = () => { comp = false; cut(); }; }
+}
+function rulesHTML() { const R = window.MJ_RULES[S.mode]; return '<div class="rules">' + (R[window.I18N.lang] || R.en).map(p => '<p>' + p + '</p>').join('') + '</div>'; }
+function renderTutorial() {
+  const TT = window.MJ_TUT[S.mode]; const pages = TT[window.I18N.lang] || TT.en;
+  const i = Math.max(0, Math.min(pages.length - 1, S.tut || 0)); S.tut = i; const pg = pages[i];
+  const ex = (pg.ex || []).map(e => `<div class="tex"><div class="mlds" style="justify-content:flex-start;gap:2px">${tilesHTML(parseTiles(e.c), 'md')}</div><div class="note">${esc(e.cap)}</div></div>`).join('');
+  $app.innerHTML = `<div class="home">${langBar()}
+   <div class="dots">${pages.map((_, k) => `<span class="${k === i ? 'on' : ''}"></span>`).join('')}</div>
+   <div class="box tut"><div class="tno">${T(MODE_NAME[S.mode])} · ${i + 1} / ${pages.length}</div><h3>${esc(pg.t)}</h3>${pg.p.map(t => `<p>${esc(t)}</p>`).join('')}${ex}</div>
+   <div class="row">${i > 0 ? `<button data-a="tprev" class="ghost">${T('上一步')}</button>` : `<button data-a="tutx" class="ghost">${T('返回')}</button>`}
+   ${i === pages.length - 1 ? (S.tutBack ? `<button data-a="tutx">${T('回到牌桌')}</button>` : `<button data-a="start">${T('开始练习')}</button>`) : `<button data-a="tnext">${T('下一步')}</button>`}</div>
+   <button data-a="tutx" class="ghost" style="width:100%;margin-top:10px">${T('关闭')}</button></div>`;
+}
+
+// ---------- 牌桌 ----------
+let botT = null;
+function startGame() {
+  if (!S.game || S.game.mode !== S.mode) S.game = new Game({ mode: S.mode, scores: loadScores(S.mode) });
+  else S.game.deal();
+  S.sel = -1; S.swapSel = new Set(); S.screen = 'game'; S.menu = false; S.logN = 0; S.fast = false; S.swapShown = false;
+  render(); tick();
+}
+function tick() {
+  clearTimeout(botT); const g = S.game; if (!g || S.screen !== 'game' || S.menu) return;
+  if (g.phase === 'over') { saveScores(); return; }
+  if (g.phase === 'swap' || g.phase === 'que') {
+    const pend = g.phase === 'swap' ? BOTS.some(p => !g.swapSel[p]) : BOTS.some(p => g.que[p] == null);
+    if (pend) botT = setTimeout(() => { g.aiStep(BOTS); after(); }, 300);
+    return;
+  }
+  const w = g.wait; if (!w) return;
+  const botNeed = w.type === 'claim' ? Object.keys(w.opts).some(k => +k !== 0 && !w.ans[k]) : w.p !== 0;
+  if (!botNeed) return;
+  const meOut = !g.alive(0);
+  botT = setTimeout(() => { g.aiStep(BOTS); after(); }, meOut ? 260 : (w.type === 'claim' ? 450 : 700));
+}
+const ACT = { peng: '碰', mgang: '杠', agang: '暗杠', bgang: '补杠', hu: '胡' };
+function after() {
+  const g = S.game;
+  // 别人碰杠胡时提示一下
+  const news = g.log.slice(S.logN); S.logN = g.log.length;
+  const big = news.filter(x => ACT[x.act]);
+  if (big.length) {
+    const x = big[big.length - 1];
+    if (x.act === 'hu') toast(x.zimo ? T('{0} 自摸胡了！', nameOf(x.p)) : T('{0} 胡了 {1} 打的牌', nameOf(x.p), nameOf(x.from)));
+    else toast(nameOf(x.p) + ' · ' + T(ACT[x.act]));
+  }
+  if (g.phase === 'que' && !S.swapShown && g.got[0]) {
+    S.swapShown = true; const off = [1, 3, 2][g.swapDir]; const giver = (4 - off) % 4;
+    toast(T('换三张：{0} 给了你 {1}', nameOf(giver), g.got[0].map(tileName).join(window.I18N.and())));
+  }
+  if (g.phase === 'over') S.sel = -1;
+  render(); tick();
+}
+function oppHTML(p, pos) {
+  const g = S.game; const w = g.won[p];
+  const turn = g.phase === 'play' && g.wait && (g.wait.type === 'discard' ? g.wait.p === p : g.wait.opts && g.wait.opts[p] && !g.wait.ans[p]);
+  const q = g.mode === 'xz' && g.que[p] != null && g.phase !== 'swap' && g.phase !== 'que' ? `<span class="bdg que">${T('缺{0}', T(SUITN[g.que[p]]))}</span>` : '';
+  const won = w ? `<span class="bdg won">${T('已胡')}</span>` : '';
+  const ld = g.lastDiscard && g.lastDiscard.p === p && g.wait && g.wait.type === 'claim' ? g.discards[p].length - 1 : -1;
+  return `<div class="op ${pos}"><div class="who ${turn ? 'turn' : ''}"><div class="av">${w ? '★' : '🙂'}</div><span>${esc(nameOf(p))}</span></div>
+    <div class="who">${q}${won}${w ? '' : `<span class="bdg">${T('{0}张', g.hands[p].length)}</span>`}</div>
+    ${meldsHTML(p, 'sm')}
+    ${w && w.tile != null ? `<div class="who">${T('胡')} ${tileHTML(w.tile, 'sm hot')}</div>` : ''}
+    <div class="dis">${g.discards[p].map((t, i) => tileHTML(t, 'sm' + (i === ld ? ' hot' : ''))).join('')}</div></div>`;
+}
+function meldsHTML(p, size) {
+  const ms = S.game.melds[p]; if (!ms.length) return '';
+  return `<div class="mlds">${ms.map(m => `<div class="mld">${m.t === 'agang' ? tileHTML(m.tile, size + ' back') + tileHTML(m.tile, size) + tileHTML(m.tile, size) + tileHTML(m.tile, size + ' back') : tilesHTML(new Array(m.t === 'peng' ? 3 : 4).fill(m.tile), size)}</div>`).join('')}</div>`;
+}
+// 我的手牌显示顺序：缺的那门放最后，刚摸的牌单独放右边
+function myView() {
+  const g = S.game; let h = g.hands[0].slice(); let drawn = null;
+  if (g.wait && g.wait.type === 'discard' && g.wait.p === 0 && g.drawn != null && h.indexOf(g.drawn) >= 0 && h.length % 3 === 2) { h.splice(h.indexOf(g.drawn), 1); drawn = g.drawn; }
+  const q = g.mode === 'xz' ? g.que[0] : null;
+  h.sort((a, b) => ((M.suit(a) === q) - (M.suit(b) === q)) || a - b);
+  if (drawn != null) h.push(drawn);
+  return { tiles: h, drawnAt: drawn != null ? h.length - 1 : -1 };
+}
+function myTurn() { const g = S.game; return g.phase === 'play' && g.wait && g.wait.type === 'discard' && g.wait.p === 0; }
+function tingHTML(hand) {
+  const g = S.game; if (!g.alive(0) || g.phase !== 'play') return '';
+  if (hand.length % 3 !== 1 || !g.queOK(0, hand)) return '';
+  const ws = M.waits(hand, g.mode, g.melds[0].length, g.mode === 'xz' ? g.que[0] : null);
+  return ws.length ? `<div class="ting">${T('听')}：${tilesHTML(ws, 'sm')}</div>` : '';
+}
+function renderGame() {
+  const g = S.game; const v = myView(); const que = g.mode === 'xz' ? g.que[0] : null;
+  const W = Math.min(window.innerWidth || 390, 620) - 14; const n = Math.max(v.tiles.length, 1);
+  const z = Math.max(0.55, Math.min(1.15, ((W - (v.drawnAt >= 0 ? 10 : 0)) / n - 2) / 34));
+  const mustQue = myTurn() && g.mustDiscardQue(0);
+  const handH = v.tiles.map((t, i) => {
+    let c = '';
+    if (g.phase === 'swap') c = S.swapSel.has(i) ? 'sel' : '';
+    else if (i === S.sel) c = 'sel';
+    if (i === v.drawnAt) c += ' drawn';
+    if (que != null && M.suit(t) === que && g.phase === 'play') c += ' queT';
+    return tileHTML(t, c, `data-i="${i}" style="--z:${z.toFixed(3)}"`);
+  }).join('');
+  // 中间：剩几张、刚打出的牌
+  let last = '';
+  if (g.wait && g.wait.type === 'claim') last = `<div class="last">${tileHTML(g.wait.tile, 'lg hot')}<span>${esc(nameOf(g.wait.from))} ${g.wait.rob ? T('补杠') : T('打出')}</span></div>`;
+  else if (g.lastDiscard && g.phase === 'play') last = `<div class="last" style="opacity:.7">${tileHTML(g.lastDiscard.t, 'md')}<span>${esc(nameOf(g.lastDiscard.p))}</span></div>`;
+  let bar = '', extra = '';
+  if (g.phase === 'swap') {
+    if (!g.swapSel[0]) {
+      const sel = [...S.swapSel].map(i => v.tiles[i]); const ok = sel.length === 3 && new Set(sel.map(M.suit)).size === 1;
+      bar = `<span class="tip">${T('换三张：选同一门的3张牌')}</span><button data-a="swaphelp" class="ghost">${T('帮我选')}</button><button data-a="swapok" ${ok ? '' : 'disabled'}>${T('确定')}</button>`;
+    } else bar = `<span class="tip">${T('等其他人选牌…')}</span>`;
+  } else if (g.phase === 'que') {
+    if (g.que[0] == null) {
+      const rec = M.aiQue(g.hands[0]);
+      bar = `<span class="tip">${T('定缺：这一门的牌要全部打掉')}</span>` + [0, 1, 2].map(s => `<button data-a="que" data-s="${s}" class="${s === rec ? '' : 'ghost'}">${T('缺{0}', T(SUITN[s]))}</button>`).join('');
+    } else bar = `<span class="tip">${T('等其他人定缺…')}</span>`;
+  } else if (g.phase === 'play') {
+    const w = g.wait;
+    if (!g.alive(0)) {
+      bar = `<span class="tip">${T('你已经胡了，其他人接着打')}</span><button data-a="fast">${T('直接看结果')}</button>`;
+    } else if (myTurn()) {
+      const o = g.selfOpts(0);
+      bar = (o.hu ? `<button data-a="zimo" class="hu">${T('胡')}</button>` : '') +
+        o.agang.concat(o.bgang).map(t => `<button data-a="gang" data-t="${t}" class="ghost">${T('杠')} ${esc(tileName(t))}</button>`).join('') +
+        `<button data-a="hint" class="ghost">${T('提示')}</button><button data-a="discard" ${S.sel >= 0 ? '' : 'disabled'}>${T('出牌')}</button>`;
+      if (mustQue) extra = `<div class="ting" style="color:#c9a6ff">${T('先把缺的{0}打完', T(SUITN[que]))}</div>`;
+      else if (S.sel >= 0) { const h2 = g.hands[0].slice(); h2.splice(h2.indexOf(v.tiles[S.sel]), 1); extra = tingHTML(h2).replace('class="ting">', 'class="ting">' + T('打这张') + ' · '); }
+    } else if (w && w.type === 'claim' && w.opts[0] && !w.ans[0]) {
+      const L = { hu: ['胡', 'hu'], gang: ['杠', 'ghost'], peng: ['碰', 'ghost'], pass: ['过', 'ghost'] };
+      bar = `<span class="ctile">${tileHTML(w.tile, 'md hot')}</span>` + w.opts[0].map(a => `<button data-a="claim" data-c="${a}" class="${L[a][1]}">${T(L[a][0])}</button>`).join('');
+    } else bar = `<span class="tip">${w && w.type === 'discard' ? T('等{0}…', esc(nameOf(w.p))) : T('等其他人…')}</span>`;
+    if (!extra) extra = tingHTML(g.hands[0]);
+  }
+  const menu = S.menu ? `<div class="ov" data-a="menux"><div class="dlg" data-stop="1"><h3>${T('菜单')}</h3>
+     <button data-a="tutg" class="ghost" style="width:100%;margin:4px 0">${T('新手教程')}</button>
+     <button data-a="redeal" class="ghost" style="width:100%;margin:4px 0">${T('重新发牌')}</button>
+     <button data-a="home" class="ghost" style="width:100%;margin:4px 0">${T('回首页')}</button>
+     <button data-a="menux" style="width:100%;margin:4px 0">${T('继续')}</button></div></div>` : '';
+  const myQ = que != null && g.phase !== 'swap' && g.phase !== 'que' ? `<span class="bdg que">${T('缺{0}', T(SUITN[que]))}</span>` : '';
+  $app.innerHTML = `<div class="top"><span class="lv">${T(MODE_NAME[g.mode])} · ${T('第{0}局', g.roundNo)}</span><span>${T('我的积分')} <b>${g.scores[0]}</b></span><button data-a="menu" class="ghost">${T('菜单')}</button></div>
+   <div class="table mj">
+     ${oppHTML(2, 'o2')}${oppHTML(3, 'o3')}${oppHTML(1, 'o1')}
+     <div class="ctr"><div class="wallc">${T('剩{0}张', g.wall.length)}</div>${last}</div>
+     <div class="medis"><div class="dis">${g.discards[0].map((t, i) => tileHTML(t, 'sm' + (g.wait && g.wait.type === 'claim' && g.wait.from === 0 && i === g.discards[0].length - 1 ? ' hot' : ''))).join('')}</div></div>
+   </div>
+   <div class="mymld"><div class="who ${myTurn() ? 'turn' : ''}" style="font-size:12px">${esc(nameOf(0))} ${myQ}${g.won[0] ? `<span class="bdg won">${T('已胡')}</span>` : ''}</div>${meldsHTML(0, 'md')}</div>
+   ${extra}
+   <div class="mjhand">${handH}</div>
+   <div class="bar mjbar">${bar}</div>${g.phase === 'over' ? overHTML() : ''}${menu}`;
+}
+function overHTML() {
+  const g = S.game, r = g.result; const u = getUnit(); const sep = window.I18N.lang === 'zh' ? '、' : ', ';
+  const title = r.won[0] ? T('你胡牌了！') : r.draw ? T('流局：牌摸完了，没人胡') : T('这局结束了');
+  const rows = [0, 1, 2, 3].map(p => {
+    const w = r.won[p];
+    let info = '';
+    if (w) info = (w.zimo ? T('自摸') : T('胡 {0} 的牌', nameOf(w.from))) + ' · ' + w.names.filter(x => x !== '自摸').map(fanName).join(sep) + ' · ' + (g.mode === 'xz' ? T('{0}番 ×{1}', w.fan, w.mult) : '×' + w.mult);
+    else if (r.chk && r.chk.pig.indexOf(p) >= 0) info = T('花猪：缺的那门没打完');
+    else if (r.chk && r.chk.ting.indexOf(p) >= 0) info = T('听牌了');
+    else if (r.chk) info = T('没听牌');
+    const d = r.delta[p];
+    return `<div class="r"><span>${esc(nameOf(p))}${info ? `<div class="fn">${esc(info)}</div>` : ''}</span><span style="color:${d >= 0 ? '#7fd47f' : '#ff8a80'}">${sg(d)}${u ? ' (' + sg(d * u) + ')' : ''}</span><span>${sg(g.scores[p])}${u ? ' (' + sg(g.scores[p] * u) + ')' : ''}</span></div>`;
+  }).join('');
+  // 账单：同一对人、同一个原因合在一起
+  const agg = {}; r.ledger.forEach(l => { const k = l.from + '>' + l.to + '>' + l.why; agg[k] = (agg[k] || 0) + l.amt; });
+  const lines = Object.keys(agg).map(k => { const [f, t, why] = k.split('>'); return `<div>${esc(nameOf(+f))} → ${esc(nameOf(+t))}：${agg[k]}${u ? ' (' + fmtNum(agg[k] * u) + ')' : ''} · ${esc(T(why))}</div>`; }).join('');
+  return `<div class="ov"><div class="dlg res"><h3>${title}</h3>
+    <div class="r"><b>${T('玩家')}</b><b>${T('本局得分')}</b><b>${T('总分')}</b></div>${rows}
+    ${lines ? `<h4 style="margin:8px 0 0">${T('谁给谁')}</h4><div class="ledg">${lines}</div>` : ''}
+    ${u ? `<div class="note">${T('每分算多少')}：${fmtNum(u)} · ${T('只记分，不收钱、不转钱。算分规则在新手教程最后一页。')}</div>` : ''}
+    <div class="btns"><button data-a="home" class="ghost">${T('回首页')}</button><button data-a="again">${T('再来一局')}</button></div></div></div>`;
+}
+
+// ---------- 点击 ----------
+document.addEventListener('click', e => {
+  const tEl = e.target.closest('.mjhand .tl');
+  if (tEl && S.screen === 'game') { tapTile(+tEl.dataset.i); return; }
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  if (b.dataset.stop && e.target.closest('[data-a]') === b) return;
+  const a = b.dataset.a; const g = S.game;
+  if (b.tagName === 'A') e.preventDefault();
+  switch (a) {
+    case 'lang': window.I18N.set(b.dataset.l); render(); break;
+    case 'mode': S.mode = b.dataset.m; try { localStorage.setItem('mj_mode', S.mode); } catch (e2) { } S.showRules = false; render(); break;
+    case 'rules': S.showRules = !S.showRules; render(); break;
+    case 'tut': S.tut = 0; S.tutBack = null; S.screen = 'tutorial'; render(); window.scrollTo(0, 0); break;
+    case 'tutg': S.tut = 0; S.tutBack = 'game'; S.menu = false; S.screen = 'tutorial'; clearTimeout(botT); render(); break;
+    case 'tnext': S.tut++; render(); window.scrollTo(0, 0); break;
+    case 'tprev': S.tut--; render(); window.scrollTo(0, 0); break;
+    case 'tutx': S.screen = S.tutBack || 'home'; S.tutBack = null; render(); tick(); break;
+    case 'start': case 'again': startGame(); break;
+    case 'reset': if (confirm(T('把积分清零吗？'))) { try { localStorage.removeItem('mj_scores_' + S.mode); } catch (e2) { } if (S.game && S.game.mode === S.mode) S.game = null; render(); } break;
+    case 'home': clearTimeout(botT); S.menu = false; S.screen = 'home'; saveScores(); render(); break;
+    case 'menu': S.menu = true; clearTimeout(botT); render(); break;
+    case 'menux': if (e.target === b || b.tagName === 'BUTTON') { S.menu = false; render(); tick(); } break;
+    case 'redeal': S.menu = false; startGame(); break;
+    case 'swaphelp': { const v = myView(); const pick = M.aiSwap(g.hands[0]); const s = new Set(); pick.forEach(t => { for (let i = 0; i < v.tiles.length; i++) if (v.tiles[i] === t && !s.has(i)) { s.add(i); break; } }); S.swapSel = s; render(); break; }
+    case 'swapok': { const v = myView(); const ts = [...S.swapSel].map(i => v.tiles[i]); if (g.swap(0, ts)) { S.swapSel = new Set(); after(); } else toast(T('要选同一门的3张牌')); break; }
+    case 'que': if (g.setQue(0, +b.dataset.s)) after(); break;
+    case 'zimo': if (g.hu(0)) { S.sel = -1; after(); } break;
+    case 'gang': if (g.gang(0, +b.dataset.t)) { S.sel = -1; after(); } break;
+    case 'hint': { if (!myTurn()) break; const t = M.aiDiscard(g.hands[0], g.melds[0].length, g.mode, g.mode === 'xz' ? g.que[0] : null, g.visible()); const v = myView(); S.sel = v.tiles.lastIndexOf(t); render(); break; }
+    case 'discard': doDiscard(); break;
+    case 'claim': if (g.answer(0, b.dataset.c)) after(); break;
+    case 'fast': { clearTimeout(botT); let k = 0; while (g.phase !== 'over' && k++ < 5000) { if (!g.aiStep(BOTS)) break; } S.logN = g.log.length; after(); break; }
+  }
+});
+function tapTile(i) {
+  const g = S.game; if (!g) return;
+  if (g.phase === 'swap' && !g.swapSel[0]) {
+    if (S.swapSel.has(i)) S.swapSel.delete(i);
+    else { if (S.swapSel.size >= 3) S.swapSel.delete([...S.swapSel][0]); S.swapSel.add(i); }
+    render(); return;
+  }
+  if (!myTurn()) return;
+  if (S.sel === i) return doDiscard();
+  S.sel = i; render();
+}
+function doDiscard() {
+  const g = S.game; if (!myTurn() || S.sel < 0) return;
+  const t = myView().tiles[S.sel];
+  if (g.mustDiscardQue(0) && M.suit(t) !== g.que[0]) { toast(T('先把缺的{0}打完', T(SUITN[g.que[0]]))); return; }
+  if (g.discard(0, t)) { S.sel = -1; after(); }
+}
+window.addEventListener('resize', () => { if (S.screen === 'game') render(); });
+window.__mj = { S, render, startGame, tick };
+render();
+})();
+
+</script></body></html>

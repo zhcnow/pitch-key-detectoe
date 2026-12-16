@@ -15,7 +15,9 @@ cat src/i18n.js
 cat src/i18n_more.js
 cat src/tutorial.js
 cat src/tutorial_more.js
+cat src/tutorial_score.js
 cat src/engine.js
+cat shared/switch.js
 printf '\n</script>\n<script>\n'
 cat src/app.js
 printf '\n</script></body></html>\n'

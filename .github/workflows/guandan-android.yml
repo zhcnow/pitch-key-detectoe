@@ -1,7 +1,7 @@
 name: Build 掼蛋 Android app
 on:
   push:
-    paths: ['guandan/index.html', 'android-guandan/**', '.github/workflows/guandan-android.yml']
+    paths: ['guandan/index.html', 'guandan/doudizhu/index.html', 'guandan/majiang/index.html', 'android-guandan/**', '.github/workflows/guandan-android.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,6 +21,9 @@ jobs:
         run: |
           mkdir -p android-guandan/app/src/main/assets
           cp guandan/index.html android-guandan/app/src/main/assets/
+          mkdir -p android-guandan/app/src/main/assets/doudizhu android-guandan/app/src/main/assets/majiang
+          cp guandan/doudizhu/index.html android-guandan/app/src/main/assets/doudizhu/
+          cp guandan/majiang/index.html android-guandan/app/src/main/assets/majiang/
       - name: Build APK
         working-directory: android-guandan
         run: gradle assembleDebug --no-daemon --stacktrace

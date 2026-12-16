@@ -1,0 +1,48 @@
+/* 麻将牌桌（自己设计的样式） */
+.table.mj{background:radial-gradient(ellipse at 50% 45%,#2f5a2a 0%,#1f4120 60%,#132a14 100%);display:grid;grid-template-columns:minmax(78px,1fr) minmax(0,1.7fr) minmax(78px,1fr);grid-template-rows:auto 1fr auto;gap:4px;padding:4px}
+.mj .op{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.mj .op.o2{grid-column:2;grid-row:1}.mj .op.o3{grid-column:1;grid-row:2}.mj .op.o1{grid-column:3;grid-row:2}
+.mj .who{display:flex;align-items:center;gap:4px;font-size:12px;flex-wrap:wrap;justify-content:center}
+.mj .who .av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2c4a2c;border:2px solid rgba(255,255,255,.35);font-size:15px}
+.mj .who.turn .av{box-shadow:0 0 0 3px #e9b44c,0 0 14px #e9b44c}
+.bdg{font-size:11px;border-radius:7px;padding:0 6px;font-weight:700;background:rgba(0,0,0,.35)}
+.bdg.que{background:#5a3a8a}.bdg.won{background:#e9b44c;color:#2a1d05}
+.mj .ctr{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0}
+.mj .wallc{font-size:12px;opacity:.8}
+.mj .last{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px}
+.mj .medis{grid-column:1/4;grid-row:3}
+.dis{display:flex;flex-wrap:wrap;gap:1px;justify-content:center;max-width:100%}
+.mlds{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.mld{display:flex;gap:0}
+/* 一张牌：--z 控制大小 */
+.tl{--z:1;position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:calc(34px*var(--z));height:calc(46px*var(--z));border-radius:calc(6px*var(--z));background:linear-gradient(#fffdf6,#efe8d6);border:1px solid #b8ab8a;box-shadow:0 2px 0 #7d9a6a;color:#222;font-weight:800;line-height:1;user-select:none;-webkit-user-select:none;flex:0 0 auto}
+.tl .n{font-size:calc(18px*var(--z))}.tl .s{font-size:calc(11px*var(--z));margin-top:calc(2px*var(--z))}
+.tl.w .n{color:#1d1d1d}.tl.w .s{color:#c62828}
+.tl.b .n{color:#1f7a3a}.tl.d .n{color:#1f5fae}
+.tl.b .s{display:inline-block;width:calc(7px*var(--z));height:calc(11px*var(--z));border-left:calc(2px*var(--z)) solid #2e8b4a;border-right:calc(2px*var(--z)) solid #2e8b4a;font-size:0}
+.tl.d .s{display:inline-block;width:calc(9px*var(--z));height:calc(9px*var(--z));border-radius:50%;border:calc(2px*var(--z)) solid #2f6fc0;font-size:0}
+.tl.h .n{font-size:calc(20px*var(--z));color:#1d1d1d}.tl.h.red .n{color:#c62828}.tl.h.grn .n{color:#1f7a3a}
+.tl.h.wht .n{width:calc(18px*var(--z));height:calc(22px*var(--z));border:calc(2px*var(--z)) solid #2f6fc0;border-radius:3px;font-size:0}
+.tl .lt{position:absolute;right:2px;top:1px;font-size:calc(9px*var(--z));opacity:.6;font-weight:600}
+.tl.sm{--z:.5;box-shadow:0 1px 0 #7d9a6a}.tl.sm .lt{display:none}
+.tl.md{--z:.7}.tl.lg{--z:1.3}
+.tl.hot{box-shadow:0 0 0 3px #e9b44c,0 2px 0 #7d9a6a}
+.tl.back{background:repeating-linear-gradient(45deg,#2e6b3a 0 4px,#3b7f48 4px 8px);border-color:#e9b44c}
+.tl.queT{opacity:.75;outline:2px dashed #b08ae0;outline-offset:-3px}
+/* 我的手牌 */
+.mjhand{display:flex;justify-content:center;align-items:flex-end;padding:8px 4px 2px;min-height:64px}
+.mjhand .tl{cursor:pointer;margin:0 1px;transition:transform .08s}
+.mjhand .tl.sel{transform:translateY(-12px);background:linear-gradient(#e6f2ff,#cfe3fb);border-color:#2f7de1}
+.mjhand .tl.drawn{margin-left:10px}
+.mymld{display:flex;justify-content:center;gap:6px;padding:2px 4px 0}
+.ting{font-size:12px;text-align:center;color:#e9b44c;padding:2px;display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap}
+.mjbar{flex-wrap:wrap}
+.mjbar .ctile{display:flex;align-items:center;gap:6px;font-size:13px}
+.mjbar button.hu{background:#d9534f;border-color:#d9534f;color:#fff}
+.mode2{display:flex;gap:8px;margin-bottom:10px}
+.mode2 button{flex:1;min-height:64px;font-size:16px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.mode2 button small{font-size:11px;font-weight:500;opacity:.8}
+.res .r{align-items:flex-start}.res .fn{font-size:12px;opacity:.85}
+.ledg{max-height:150px;overflow:auto;font-size:12px;margin-top:6px;background:rgba(0,0,0,.2);border-radius:8px;padding:6px 8px}
+.ledg div{padding:1px 0}
+@media (orientation:landscape) and (max-height:500px){.tl.sm{--z:.44}.mjhand{min-height:54px;padding-top:6px}}

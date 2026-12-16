@@ -4,7 +4,7 @@ const GD = window.GD;
 const T = window.I18N.T;
 const $app = document.getElementById('app');
 const PREFIX = 'gdhyj-tz7-';
-const VERSION = 'v3.2 · 2026-12-15';
+const VERSION = 'v3.3 · 2026-12-16';
 const IN_APP = !!window.GDBT;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const team = s => s % 2;
@@ -439,19 +439,20 @@ function settleDlg(v) {
   const matchNote = L.mode === 'match' && v.phase !== 'gameover' ? `<div class="note">${T('整场打完（有一队过A）才记分。现在两队差 {0} 级。', Math.abs(v.levels[0] - v.levels[1]))}</div>` : '';
   return `<div class="ov"><div class="dlg"><h3>${T('记分结算')}</h3>
     <div class="note">${esc(settleText(L))} · ${T('已记 {0} 局', L.rounds)}</div>${body}${trs}${matchNote}
+    ${S.mode !== 'client' ? settleBox(null, true, true) : ''}
     <div class="note">${T('这里只算账，App 不收钱、不转钱，也不保存。分享出去的战绩图只写级数。')}</div>
     <div class="btns"><button data-a="share" class="ghost">${T('分享战绩')}</button>${S.mode !== 'client' ? `<button data-a="sreset" class="ghost">${T('清零')}</button>` : ''}</div>
     <div class="btns"><button data-a="settlex">${T('关闭')}</button></div></div></div>`;
 }
-function settleBox(L, isHost) {
+function settleBox(L, isHost, inGame) {
   const st = (L && L.settle) || H.settle;
   if (!isHost) return `<div class="box"><h3>${T('记分结算')}</h3><div class="note" style="margin:0">${esc(settleText(st))}</div></div>`;
-  return `<div class="box"><h3>${T('记分结算（可选）')}</h3>
+  return `<div class="box"><h3>${inGame ? T('改记分规则') : T('记分结算（可选）')}</h3>
    <div class="row" style="align-items:center"><span style="flex:0 0 auto">${T('每级算多少')}</span><input id="sunit" inputmode="decimal" maxlength="7" placeholder="0" value="${st.unit ? esc(st.unit) : ''}"></div>
    <div class="row" style="margin-top:8px"><button data-a="smode" data-m="round" class="${st.mode === 'round' ? '' : 'ghost'}">${T('按局算')}</button><button data-a="smode" data-m="match" class="${st.mode === 'match' ? '' : 'ghost'}">${T('按整场算')}</button></div>
    <div class="row" style="align-items:center;margin-top:8px"><span style="flex:0 0 auto">${T('过A另加几级')}</span><input id="sabon" inputmode="numeric" maxlength="2" placeholder="0" value="${st.aBonus ? esc(st.aBonus) : ''}"></div>
    <div class="note">${T('每局按升级算：每局赢的一队每人加升的级数，输的一队每人减同样的级数。整场按级差算：有一队过A时，按两队级数差算一次。')}</div>
-   <div class="note">${T('不填或填0就只记级数。App 只算账，不收钱、不转钱。')}</div></div>`;
+   ${inGame ? `<div class="note">${T('改了以后，从下一局开始按新规则记；每级的数改了马上重算。')}</div>` : `<div class="note">${T('不填或填0就只记级数。App 只算账，不收钱、不转钱。')}</div>`}</div>`;
 }
 
 // ================= 进出房间 =================
@@ -555,12 +556,13 @@ function renderHome0() {
     <div class="note" style="text-align:center">${T('版本')} ${VERSION} · ${T('热点')}</div></div>`;
     bindHome(); return;
   }
-  $app.innerHTML = `<div class="home">${langBar()}
+  $app.innerHTML = `<div class="home">${window.GameSwitch ? window.GameSwitch.html(0, window.I18N.lang, '') : ''}${langBar()}
   <div class="logo">${T('掼蛋 · 好友局')}</div><div class="sub">${T('四人两队 · 两副牌 · 打2到A')}</div>
   <div id="statsbox" style="display:contents">${statsHTML()}</div>
   ${nameBox}
   ${S.invite ? `<div class="box hl"><h3>${T('朋友邀请你进房间 {0}', esc(S.invite))}</h3><div class="note" style="margin:0 0 10px">${T('填好名字，点下面的按钮就进去了。')}</div><button data-a="ijoin" style="width:100%">${T('进房间 {0}', esc(S.invite))}</button></div>` : ''}
   <div class="box"><h3>${T('单机练习')}</h3><button data-a="local" style="width:100%">${T('和三个电脑打')}</button></div>
+  <div class="box"><h3>💰 ${T('记分结算')}</h3><div class="note" style="margin:0">${T('单机、联网、蓝牙、热点都能记分：打牌时点右上角「💰 记分」，填每级算多少，App 会算出谁该给谁多少。只算账，不收钱、不转钱。规则在新手教程最后一页。')}</div></div>
   <div class="box"><h3>${T('联网对战（有网时）')}</h3>
     <button data-a="phost" style="width:100%">${T('创建房间')}</button>
     <div class="row" style="margin-top:10px"><input id="code" inputmode="numeric" maxlength="4" placeholder="${esc(T('4位房间号'))}"><button data-a="pjoin" class="ghost" style="flex:0 0 96px">${T('加入')}</button></div>
@@ -644,10 +646,14 @@ function renderLobby() {
     ${settleBox(L, isHost)}`;
   }
   $app.innerHTML = `<div class="lobby">${S.lost ? `<button data-a="rejoin" style="width:100%;margin:0 0 10px">${T('重新连接')}</button>` : ''}${body}<button data-a="home" class="ghost" style="width:100%;margin-top:14px">${T('退出房间')}</button>${S.copyBox ? copyBoxHTML() : ''}</div>`;
+  bindSettle();
+}
+function bindSettle() {
+  if (S.mode === 'client') return;
   const su = document.getElementById('sunit');
-  if (su) su.onchange = () => { const n = parseFloat(String(su.value).replace(',', '.')); H.settle.unit = isFinite(n) && n > 0 ? Math.min(n, 1e6) : 0; pushLobby(); };
+  if (su) su.onchange = () => { const n = parseFloat(String(su.value).replace(',', '.')); H.settle.unit = isFinite(n) && n > 0 ? Math.min(n, 1e6) : 0; pushAll(); };
   const sa = document.getElementById('sabon');
-  if (sa) sa.onchange = () => { const n = parseInt(sa.value, 10); H.settle.aBonus = isFinite(n) && n > 0 ? Math.min(n, 13) : 0; pushLobby(); };
+  if (sa) sa.onchange = () => { const n = parseInt(sa.value, 10); H.settle.aBonus = isFinite(n) && n > 0 ? Math.min(n, 13) : 0; pushAll(); };
 }
 function lanBox() {
   const url = lanUrl();
@@ -710,12 +716,13 @@ function renderGame() {
   const aTry = lv === 14 && v.aFails ? ' · ' + T('打A第{0}次', (v.aFails[v.levelTeam] || 0) + 1) : '';
   $app.innerHTML = `<div class="top"><div class="lv">${T('第{0}局', v.roundNo)} ${T('打')} <b>${rn(lv)}</b>${T('（{0}）', v.levelTeam === team(me) ? T('我方级') : T('对方级'))}${aTry}</div>
    <div>${T('我方')} <b style="color:#4cb3e9">${rn(myLv)}</b> · ${T('对方')} <b style="color:#e9734c">${rn(opLv)}</b></div>
-   <button data-a="menu" class="ghost">${T('菜单')}</button></div>
+   <div style="display:flex;gap:6px"><button data-a="settle" class="ghost">💰 ${T('记分')}</button><button data-a="menu" class="ghost">${T('菜单')}</button></div></div>
   <div class="table">${pls}${plays}<div class="msg">${esc(fmtMsg(v.msg, v))}${tribNote(v, names)}</div>
    <div class="pl" style="left:8px;bottom:6px;flex-direction:row;gap:6px"><div class="bd">${place(me)}</div>${myTurn ? `<span style="color:#e9b44c;font-weight:700">${T('轮到你')}</span>` : ''}</div></div>
   <div class="hand"><div class="cols">${cols}</div></div>
   <div class="bar">${bar}</div>
   ${overlay(v)}`;
+  if (S.settleOpen) bindSettle();
 }
 function overlay(v) {
   if (S.choose) {
@@ -731,7 +738,7 @@ function overlay(v) {
      <div class="r"><span>${T('我方级数')}</span><b>${rn(v.levels[team(v.seat)])}</b></div><div class="r"><span>${T('对方级数')}</span><b>${rn(v.levels[1 - team(v.seat)])}</b></div>
      <div class="r"><span>${T('语言')}</span></div>${langBar()}
      <div class="btns"><button data-a="auto" class="ghost">${S.auto ? T('取消托管') : T('托管（电脑替我打）')}</button></div>
-     <div class="btns">${S.mode !== 'local' ? `<button data-a="settle" class="ghost">${T('记分结算')}</button>` : ''}<button data-a="share" class="ghost">${T('分享战绩')}</button></div>
+     <div class="btns"><button data-a="settle" class="ghost">${T('记分结算')}</button><button data-a="share" class="ghost">${T('分享战绩')}</button></div>
      <div class="btns"><button data-a="tutg" class="ghost">${T('新手教程')}</button></div>
      <div class="btns"><button data-a="rules2" class="ghost">${T('规则')}</button><button data-a="quit" class="red">${T('退出')}</button></div>
      <div class="btns"><button data-a="menux">${T('继续打牌')}</button></div>
@@ -747,7 +754,7 @@ function overlay(v) {
      <div class="note">${esc(fmtMsg(r.text, v))}</div>
      <div class="r"><span>${T('我方级数')}</span><b>${rn(r.old[mt])} → ${rn(r.levels[mt])}</b></div><div class="r"><span>${T('对方级数')}</span><b>${rn(r.old[1 - mt])} → ${rn(r.levels[1 - mt])}</b></div>
      <div class="btns">${isHost ? `<button data-a="next">${v.phase === 'gameover' ? T('再来一场') : T('下一局')}</button>` : `<span class="note">${T('等房主开始下一局…')}</span>`}</div>
-     <div class="btns">${S.mode !== 'local' ? `<button data-a="settle" class="ghost">${T('记分结算')}</button>` : ''}<button data-a="share" class="ghost">${T('分享战绩')}</button></div>
+     <div class="btns"><button data-a="settle" class="ghost">${T('记分结算')}</button><button data-a="share" class="ghost">${T('分享战绩')}</button></div>
      <div class="btns"><button data-a="quit" class="ghost">${T('退出')}</button></div></div></div>`;
   }
   return '';
@@ -879,7 +886,7 @@ document.addEventListener('click', ev => {
     case 'settle': S.settleOpen = true; S.menu = false; render(); break;
     case 'settlex': S.settleOpen = false; render(); break;
     case 'sreset': if (S.mode !== 'client' && confirm(T('记分清零吗？'))) { H.ledger = newLedger(); if (H.game && H.game.result) H.ledger.done[H.matchNo + '-' + H.game.roundNo] = 1; pushAll(); } break;
-    case 'smode': if (S.mode === 'host' && !H.game) { H.settle.mode = b.dataset.m === 'match' ? 'match' : 'round'; pushLobby(); } break;
+    case 'smode': if (S.mode !== 'client') { H.settle.mode = b.dataset.m === 'match' ? 'match' : 'round'; pushAll(); } break;
     case 'lastroom': { const c = lastRoom(); if (c) start('client', 'peer', c); break; }
     case 'hint': doHint(); break;
     case 'ret': { if (S.busy) break; const ids = Array.from(S.sel); if (ids.length !== 1) { toast(T('选一张牌')); break; } S.sel.clear(); act({ type: 'return', card: ids[0] }); render(); break; }

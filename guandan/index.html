@@ -3317,6 +3317,66 @@ G.GD_TUT = TUT; G.GD_RULES = RULES;
 })(typeof window !== 'undefined' ? window : globalThis);
 // 塞尔维亚语和马来语的教程、规则
 (function(G){G.GD_TUT.sr=[{"t":"Šta je Guandan?","p":["Guandan je igra kartama za 4 igrača. Dvoje koji sede jedno naspram drugog su partneri i igraju protiv ostalih dvoje.","Igra se sa dva špila sa džokerima, svako dobija po 27 karata. Ko prvi odigra sve svoje karte, završava kao „1.“ (头游 tóuyóu).","Tvoj cilj: da tvoj tim prvi ostane bez karata. Kad pobedi u rundi, tvoj tim napreduje za nekoliko nivoa (升级 shēngjí), počevši od 2. Tim koji prvi pređe A pobeđuje u meču."]},{"t":"Jačina karata","p":["Od najslabije do najjače: 2, 3, 4 … 10, J, Q, K, A, zatim karta nivoa, pa mali džoker i veliki džoker.","Karta nivoa (级牌 jípái): vrednost koja se igra u ovoj rundi. Ako je nivo 5, svaka petica je jača od A. Gore levo na ekranu piše koji je nivo.","Boje nisu važne, osim kod kente u boji.","Džokeri se vide kao JK: crni je mali džoker, a crveni sa zvezdicom (JK★) je veliki džoker."],"ex":[{"c":"S3 S9 SK SA C5 SJ BJ","lv":5,"cap":"Na nivou 5: 3 < 9 < K < A < 5 (karta nivoa) < mali džoker < veliki džoker"}]},{"t":"Osnovne kombinacije","p":["Jedna karta, par, triling i ful (triling plus par). Ful se poredi samo po trilingu."],"ex":[{"c":"S9","lv":2,"cap":"Jedna karta"},{"c":"S9 D9","lv":2,"cap":"Par"},{"c":"S9 D9 C9","lv":2,"cap":"Triling"},{"c":"S9 D9 C9 S4 H4","lv":2,"cap":"Ful"}]},{"t":"Nizovi","p":["Kenta: tačno 5 karata u nizu. A može biti najniži (A2345) ili najviši (10JQKA), ali niz ne može da ide ukrug (KA234 ne važi).","Tri para u nizu (三连对 sānliánduì), npr. 334455. Dva trilinga u nizu (钢板 gāngbǎn), npr. 777888.","U nizovima karta nivoa stoji na svom običnom mestu."],"ex":[{"c":"S3 D4 C5 S6 H7","lv":2,"cap":"Kenta 34567"},{"c":"S3 D3 C4 S4 D5 C5","lv":2,"cap":"Tri para 334455"},{"c":"S7 D7 C7 S8 D8 C8","lv":2,"cap":"Dva trilinga 777888"}]},{"t":"Bombe","p":["4 ili više karata iste vrednosti čine bombu. Bomba je jača od svake obične kombinacije.","Između dve bombe jača je ona sa više karata. Ako imaju isti broj karata, jača je viša vrednost.","Redosled: bomba od 4 < bomba od 5 < kenta u boji < bomba od 6 < 7 < 8 … < džoker bomba (sva 4 džokera, najjača)."],"ex":[{"c":"S8 D8 C8 H8","lv":2,"cap":"Bomba od 4"},{"c":"S6 S7 S8 S9 S10","lv":2,"cap":"Kenta u boji (kenta u jednoj boji), takođe bomba"},{"c":"SJ SJ BJ BJ","lv":2,"cap":"Džoker bomba: ništa je ne pobeđuje"}]},{"t":"Zamenska karta","p":["Karta nivoa u hercu je zamenska karta (逢人配 féngrénpèi). Dole levo ima malo slovo „Z“ i ružičastu pozadinu.","Može da zameni bilo koju kartu osim džokera, da ti pomogne da složiš parove, kente i bombe. U svakoj rundi ih ima 2."],"ex":[{"c":"H5 D8","lv":5,"cap":"Na nivou 5: herc 5 + osmica = par osmica"},{"c":"S7 C7 D7 H5","lv":5,"cap":"Tri sedmice + herc 5 = bomba od četiri sedmice"}]},{"t":"Kako se igra","p":["Na početku kruga, igrač koji počinje igra bilo koju kombinaciju.","Sledeći igrač (suprotno od kazaljke na satu, to je onaj desno od tebe) mora da odigra istu vrstu kombinacije, isti broj karata i jače, ili bombu. Inače dodirni „Dalje“.","Kad svi ostali kažu dalje, poslednji koji je igrao opet počinje čime hoće.","Kad igrač ostane bez karata, a svi ostali kažu dalje, sledeći krug počinje partner tog igrača (接风 jiēfēng)."],"ex":[{"c":"S9 D9","lv":2,"cap":"Neko igra par devetki"},{"c":"CJ DJ","lv":2,"cap":"Možeš da ga pobediš parom J. Jedna karta ili triling ne važe."}]},{"t":"Kako se računa runda","p":["Prvi koji ostane bez karata je 1., zatim 2. (二游 èryóu), 3. (三游 sānyóu) i poslednji (末游 mòyóu).","Tim igrača koji je 1. dobija rundu. Ako je partner 2. (oba partnera prva, 双上 shuāngshàng), tim napreduje 3 nivoa; ako je 3., 2 nivoa; ako je poslednji, 1 nivo.","Svaki tim ima svoj nivo, a gore na ekranu piše koliko imaju „Mi“ i „Oni“. Sledeća runda se igra na nivou tima koji je pobedio. Na primer, sa 2 tri nivoa više znači da je sledeća runda nivo 5.","Na nivou A, za pobedu u meču moraš da završiš kao 1., a partner ne sme da bude poslednji. To se zove prelazak A (过A guò A).","Na nivou A, ako neko iz drugog tima završi kao 1., i to se računa kao promašaj. Posle 3 promašaja tvoj tim se vraća na 2."]},{"t":"Danak","p":["Kad se podele karte za novu rundu, igrač koji je u prošloj rundi bio poslednji daje svoju najjaču kartu (ne zamensku) igraču koji je bio 1. To je danak (进贡 jìngòng).","Igrač koji je bio 1. vraća bilo koju kartu od 10 ili nižu. To je vraćanje danka (还贡 huángòng).","Ako je tim koji je izgubio završio kao 3. i poslednji, oba igrača daju danak: jača karta ide igraču koji je 1., slabija igraču koji je 2. Ako su karte iste, igraču koji je 1. daje onaj ko igra odmah posle njega. Ako igrači koji daju danak zajedno imaju oba velika džokera, danka nema (抗贡 kànggòng).","Aplikacija sama daje danak i pokazuje koju kartu daješ i koju dobijaš nazad. Ako si ti 1., izaberi kartu i dodirni „Vrati“.","Posle vraćanja prvi igra onaj ko je dao danak igraču koji je 1."]},{"t":"Kako se koristi aplikacija","p":["Dodirni kartu da je izabereš (postane plava i podigne se). Dodirni je opet da poništiš izbor.","Dodirni „Igraj“ da je odigraš, ili „Dalje“ da preskočiš.","Ne znaš šta da igraš? Dodirni „Savet“ i aplikacija će izabrati potez za tebe. Dodirni opet za drugu mogućnost.","Broj ispod svakog imena pokazuje koliko je karata ostalo tom igraču. Crveno znači 10 ili manje, zato pazi.","U meniju je „Automatska igra“, ako hoćeš da bot neko vreme igra za tebe."]},{"t":"Saveti za početnike","p":["Prvo se reši malih, usamljenih pojedinačnih karata i parova.","Čuvaj bombe dok protivnik ne bude blizu kraja.","Ne prebijaj partnerove karte. Pomozi partneru da prvi završi.","Prvo uči, pobede dolaze kasnije. Dodirni dugme ispod i vežbaj sa 3 bota!"],"last":true}];G.GD_TUT.ms=[{"t":"Apa itu Guandan?","p":["Guandan ialah permainan kad untuk 4 pemain. Dua orang yang duduk bertentangan ialah rakan sepasukan dan main melawan dua orang lagi.","Ia guna dua set kad dengan joker, 27 kad setiap pemain. Sesiapa yang habiskan semua kad dahulu tamat \"pertama\" (头游 tóuyóu).","Matlamat anda: pastikan pasukan anda habis kad dahulu. Menang satu pusingan, pasukan anda naik tahap (升级 shēngjí), bermula dari 2. Pasukan pertama yang melepasi A (过A guò A) menang perlawanan."]},{"t":"Susunan kad","p":["Dari rendah ke tinggi: 2, 3, 4 … 10, J, Q, K, A, kemudian kad tahap, kemudian Joker Kecil dan Joker Besar.","Kad tahap (级牌 jípái): nilai kad yang dimainkan dalam pusingan ini. Jika tahapnya 5, setiap 5 mengalahkan A. Bahagian atas kiri skrin menunjukkan tahap.","Sut kad (♠♥♣♦) tidak penting, kecuali untuk straight flush.","Joker ditunjukkan sebagai JK: yang hitam ialah Joker Kecil, yang merah dengan bintang (JK★) ialah Joker Besar."],"ex":[{"c":"S3 S9 SK SA C5 SJ BJ","lv":5,"cap":"Pada tahap 5: 3 < 9 < K < A < 5 (kad tahap) < Joker Kecil < Joker Besar"}]},{"t":"Kombinasi asas","p":["Kad tunggal, pasangan, tiga sama, dan full house (tiga sama tambah satu pasangan). Full house dinilai ikut tiga samanya."],"ex":[{"c":"S9","lv":2,"cap":"Kad tunggal"},{"c":"S9 D9","lv":2,"cap":"Pasangan"},{"c":"S9 D9 C9","lv":2,"cap":"Tiga sama"},{"c":"S9 D9 C9 S4 H4","lv":2,"cap":"Full house"}]},{"t":"Kad berturut","p":["Straight: tepat 5 kad berturut. A boleh jadi rendah (A2345) atau tinggi (10JQKA), tetapi tidak boleh pusing balik (KA234 tidak dibenarkan).","Tiga pasangan berturut (三连对 sānliánduì), contoh 334455. Dua tiga sama berturut (钢板 gāngbǎn), contoh 777888.","Dalam kad berturut, kad tahap dikira di tempat asalnya."],"ex":[{"c":"S3 D4 C5 S6 H7","lv":2,"cap":"Straight 34567"},{"c":"S3 D3 C4 S4 D5 C5","lv":2,"cap":"Tiga pasangan 334455"},{"c":"S7 D7 C7 S8 D8 C8","lv":2,"cap":"Dua tiga sama 777888"}]},{"t":"Bom","p":["4 kad atau lebih yang sama nilai ialah bom. Bom mengalahkan apa-apa kombinasi biasa.","Antara bom, lebih banyak kad menang. Jika bilangan kad sama, nilai lebih tinggi menang.","Susunan: bom 4 kad < bom 5 kad < straight flush < bom 6 kad < 7 < 8 … < bom joker (kesemua 4 joker, paling tinggi)."],"ex":[{"c":"S8 D8 C8 H8","lv":2,"cap":"Bom 4 kad"},{"c":"S6 S7 S8 S9 S10","lv":2,"cap":"Straight flush (straight dalam satu sut), juga bom"},{"c":"SJ SJ BJ BJ","lv":2,"cap":"Bom joker: tiada yang boleh kalahkan"}]},{"t":"Kad liar","p":["Kad tahap bersut hati (♥) ialah kad liar (逢人配 féngrénpèi). Ia ada huruf kecil \"L\" di sudut bawah kiri dan latar merah jambu.","Ia boleh jadi apa-apa kad kecuali joker, untuk bantu anda buat pasangan, straight dan bom. Ada 2 kad liar dalam setiap pusingan."],"ex":[{"c":"H5 D8","lv":5,"cap":"Pada tahap 5: 5 hati + satu 8 = sepasang 8"},{"c":"S7 C7 D7 H5","lv":5,"cap":"Tiga 7 + 5 hati = bom empat 7"}]},{"t":"Cara bermain","p":["Pada awal setiap giliran main, pemain yang mula boleh main apa-apa kombinasi.","Pemain seterusnya (lawan arah jam, iaitu orang di sebelah kanan anda) mesti main jenis yang sama, bilangan kad yang sama dan lebih tinggi, atau bom. Jika tidak, tekan \"Pas\".","Apabila semua orang lain pas, pemain terakhir yang main akan mula semula dengan apa-apa kombinasi.","Apabila seorang pemain habis kad dan semua orang pas, rakan sepasukannya mula seterusnya (接风 jiēfēng)."],"ex":[{"c":"S9 D9","lv":2,"cap":"Seseorang main sepasang 9"},{"c":"CJ DJ","lv":2,"cap":"Anda boleh kalahkan dengan sepasang J. Kad tunggal atau tiga sama tidak boleh."}]},{"t":"Keputusan satu pusingan","p":["Pemain yang habis kad dahulu tamat pertama, kemudian kedua (二游 èryóu), ketiga (三游 sānyóu) dan terakhir (末游 mòyóu).","Pasukan pemain pertama menang pusingan. Jika rakannya kedua (kedua-dua rakan sepasukan tamat dahulu, 双上 shuāngshàng), pasukan naik 3 tahap. Ketiga, naik 2. Terakhir, naik 1.","Pusingan seterusnya dimainkan pada tahap pasukan yang menang. Contohnya, dari 2 naik 3 tahap, pusingan seterusnya ialah tahap 5.","Pada tahap A, anda mesti tamat pertama dan rakan anda bukan terakhir untuk menang perlawanan.","Pada tahap A, jika pasukan lawan tamat pertama, itu juga dikira gagal. Selepas 3 kali gagal, pasukan anda kembali ke 2."]},{"t":"Ufti","p":["Selepas kad dibahagi untuk pusingan baru, pemain terakhir pusingan lepas beri kad tertingginya (bukan kad liar) kepada pemain pertama. Ini ialah ufti (进贡 jìngòng).","Pemain pertama pulangkan apa-apa kad 10 atau lebih rendah (还贡 huángòng).","Jika pasukan yang kalah tamat ketiga dan terakhir, kedua-duanya beri ufti: kad lebih tinggi kepada pemain pertama, yang lebih rendah kepada pemain kedua. Jika sama, pemain yang duduk selepas pemain pertama beri kepada pemain pertama. Jika pemberi ufti pegang kedua-dua Joker Besar, tiada ufti (抗贡 kànggòng).","Aplikasi beri ufti secara automatik dan tunjuk kad yang anda beri dan dapat kembali. Jika anda tamat pertama, pilih satu kad dan tekan \"Pulangkan\".","Selepas kad dipulangkan, pemain yang beri ufti kepada pemain pertama mula dahulu."]},{"t":"Guna aplikasi","p":["Tekan kad untuk pilih (ia jadi biru dan naik ke atas). Tekan lagi untuk batal.","Tekan \"Main\" untuk main kad itu, atau \"Pas\" untuk langkau.","Tidak pasti? Tekan \"Petunjuk\" dan aplikasi pilihkan kad untuk anda. Tekan lagi untuk pilihan lain.","Nombor di bawah setiap nama ialah baki kad mereka. Merah bermaksud 10 atau kurang, jadi berhati-hati.","Menu ada \"Main auto\" jika anda mahu bot main untuk anda seketika."]},{"t":"Tip untuk pemula","p":["Buang kad tunggal dan pasangan kecil yang berselerak dahulu.","Simpan bom sehingga lawan hampir habis kad.","Jangan kalahkan kad rakan sepasukan. Bantu dia habis dahulu.","Belajar dulu, menang kemudian. Tekan butang di bawah untuk berlatih dengan 3 bot!"],"last":true}];G.GD_RULES.sr=["<b>Igrači i karte:</b> 4 igrača; partneri sede jedan naspram drugog (mesta 1 i 3 protiv 2 i 4). Dva špila, 108 karata, svakom po 27.","<b>Karta nivoa:</b> počinje se od 2. Vrednost koja se igra je karta nivoa, jača od A i slabija od džokera. <b>Karta nivoa u hercu</b> je zamenska i može da zameni bilo koju kartu osim džokera.","<b>Kombinacije:</b> jedna karta, par, triling, ful, kenta (tačno 5 karata; A nisko ili visoko, bez kruga), tri para u nizu (334455), dva trilinga u nizu (333444).","<b>Bombe:</b> 4+ karte iste vrednosti. Redosled: od 4 &lt; od 5 &lt; kenta u boji &lt; od 6 &lt; 7 &lt; 8 … &lt; džoker bomba (4 džokera). Bomba je jača od svega što nije bomba.","<b>Igra:</b> suprotno od kazaljke na satu. Igraj istu vrstu i isti broj karata, ali jače, ili bombu, ili dodirni „Dalje“. Ako igrač ostane bez karata i svi kažu dalje, sledeći krug počinje partner tog igrača.","<b>Nivoi:</b> ko prvi ostane bez karata je 1. Partner 2.: tim napreduje 3 nivoa; 3.: 2 nivoa; poslednji: 1 nivo.","<b>Danak:</b> u sledećoj rundi poslednji igrač daje svoju najjaču kartu (ne zamensku) igraču koji je bio 1., a taj igrač vraća kartu od 10 ili nižu. Ako su oba igrača iz tima koji je izgubio završila kao 3. i poslednji, oba daju danak: jača karta ide 1., slabija 2.; ako su iste, 1. dobija od igrača koji igra odmah posle njega. Ako igrači koji daju danak imaju oba velika džokera, danka nema. Prvi igra onaj ko je dao danak igraču koji je 1.","<b>Prelazak A:</b> na nivou A moraš da završiš kao 1., a partner ne sme da bude poslednji. Ako neko iz drugog tima završi kao 1., i to je promašaj. Posle 3 promašaja vraćate se na 2."];G.GD_RULES.ms=["<b>Pemain dan kad:</b> 4 pemain, rakan sepasukan duduk bertentangan (kerusi 1 dan 3 lawan 2 dan 4). Dua set kad, 108 kad, 27 setiap orang.","<b>Kad tahap:</b> mula pada 2. Nilai yang dimainkan ialah kad tahap, lebih tinggi daripada A dan lebih rendah daripada joker. <b>Kad tahap bersut hati</b> ialah kad liar (逢人配 féngrénpèi) dan boleh jadi apa-apa kad kecuali joker.","<b>Kombinasi:</b> kad tunggal, pasangan, tiga sama, full house, straight (tepat 5 kad, A rendah atau tinggi, tidak pusing balik), tiga pasangan berturut (三连对 sānliánduì, 334455), dua tiga sama berturut (钢板 gāngbǎn, 333444).","<b>Bom:</b> 4+ kad sama nilai. Susunan: 4 kad &lt; 5 kad &lt; straight flush &lt; 6 kad &lt; 7 &lt; 8 … &lt; bom joker (4 joker). Bom mengalahkan semua kombinasi bukan bom.","<b>Bermain:</b> lawan arah jam. Ikut dengan jenis dan bilangan kad yang sama, lebih tinggi, atau bom, atau pas. Jika seorang pemain habis kad dan semua orang pas, rakan sepasukannya mula (接风 jiēfēng).","<b>Tahap:</b> yang habis kad dahulu tamat pertama (头游 tóuyóu). Rakan kedua: naik 3 tahap. Ketiga: naik 2. Terakhir: naik 1.","<b>Ufti (进贡 jìngòng):</b> pusingan seterusnya, pemain terakhir beri kad tertingginya (bukan kad liar) kepada pemain pertama, yang pulangkan kad 10 atau lebih rendah (还贡 huángòng). Jika kedua-dua yang kalah tamat ketiga dan terakhir, kedua-duanya beri: kad lebih tinggi kepada pertama, yang lebih rendah kepada kedua. Jika sama, pemain selepas pemain pertama beri kepada pertama. Pegang kedua-dua Joker Besar membatalkan ufti (抗贡 kànggòng). Sesiapa yang beri kepada pemain pertama mula dahulu.","<b>Melepasi A (过A guò A):</b> pada tahap A, anda mesti tamat pertama dan rakan anda bukan terakhir. Jika pasukan lawan tamat pertama, itu juga dikira gagal. Selepas 3 kali gagal, anda kembali ke 2."];})(window);
+// 教程最后一页：记分算钱；另加几条界面文字
+(function (G) {
+'use strict';
+const PAGE = {
+  zh: { t: '最后一步：怎么记分算钱', p: [
+    '朋友之间打掼蛋，常按级数算输赢。打牌时点右上角「💰 记分」，App 帮你算。单机、联网、蓝牙、热点都能用。',
+    '按局算：每局赢的一队，每人加上这局升的级数；输的一队，每人减同样的级数。比如双上升3级：赢方每人 +3，输方每人 −3。',
+    '按整场算：有一队过A时才算一次，按两队级数差算。比如过A时对方在8，差6级：赢方每人 +6，输方每人 −6。',
+    '过A另加：可以约定过A的一队再多算几级，比如另加2级。',
+    '每级算多少：填一个数，App 就把级数换算成钱，再算出「谁该给谁」多少。不填就只记级数。',
+    'App 只算账，不收钱、不转钱。分享出去的战绩图只写级数，不写钱。'] },
+  en: { t: 'Last step: keeping score', p: [
+    'Friends often keep score by levels. During a game, tap "💰 Score" at the top right and the app does the math. It works in practice, online, Bluetooth and hotspot games.',
+    'By round: after each round, every player on the winning team gets + the levels their team went up, and every player on the losing team gets the same number as −. For example, both partners finish first (up 3): winners +3 each, losers −3 each.',
+    'By match: counted once, when a team passes A, using the gap between the two teams\' levels. For example, the other team is on 8 when you pass A, a gap of 6: winners +6 each, losers −6 each.',
+    'Bonus for passing A: you can agree that the team that passes A gets a few extra levels, say 2.',
+    'Value per level: enter a number and the app turns levels into an amount and shows who owes whom. Leave it empty to count levels only.',
+    'The app only does the math. It takes no money and moves no money. The shared result picture shows levels only, never amounts.'] },
+  pt: { t: 'Último passo: o placar', p: [
+    'Entre amigos é comum contar o placar por níveis. Durante o jogo, toque em "💰 Placar" no canto superior direito e o app faz a conta. Funciona no treino, online, Bluetooth e hotspot.',
+    'Por rodada: a cada rodada, cada jogador do time vencedor ganha + os níveis que o time subiu, e cada jogador do time perdedor fica com o mesmo número em −. Exemplo: os dois parceiros saem primeiro (sobe 3): vencedores +3 cada, perdedores −3 cada.',
+    'Por partida: conta uma vez só, quando um time passa do Ás, pela diferença de níveis entre os times. Exemplo: o outro time está no 8 quando vocês passam do Ás, diferença de 6: vencedores +6 cada, perdedores −6 cada.',
+    'Bônus por passar do Ás: vocês podem combinar que quem passa do Ás ganha alguns níveis a mais, por exemplo 2.',
+    'Valor por nível: digite um número e o app converte níveis em valor e mostra quem deve a quem. Deixe vazio para contar só os níveis.',
+    'O app só faz a conta. Não cobra nem transfere dinheiro. A imagem compartilhada mostra só os níveis, nunca valores.'] },
+  sr: { t: 'Poslednji korak: bodovanje', p: [
+    'Prijatelji često broje bodove po nivoima. Tokom igre dodirni „💰 Bodovi“ gore desno i aplikacija sve izračuna. Radi u vežbi, onlajn, preko Bluetooth-a i hotspota.',
+    'Po rundi: posle svake runde, svaki igrač pobedničkog tima dobija + onoliko nivoa koliko je tim napredovao, a svaki igrač tima koji je izgubio isto toliko sa −. Primer: oba partnera završe prva (napredak 3): pobednici po +3, ostali po −3.',
+    'Po meču: računa se jednom, kad neki tim pređe A, po razlici nivoa između timova. Primer: drugi tim je na 8 kad vi pređete A, razlika je 6: pobednici po +6, ostali po −6.',
+    'Bonus za prelazak A: možete da se dogovorite da tim koji pređe A dobije još nekoliko nivoa, npr. 2.',
+    'Vrednost po nivou: upiši broj i aplikacija pretvori nivoe u iznos i pokaže ko kome duguje. Ostavi prazno da se broje samo nivoi.',
+    'Aplikacija samo računa. Ne naplaćuje i ne prenosi novac. Slika rezultata za deljenje pokazuje samo nivoe, nikad iznose.'] },
+  ms: { t: 'Langkah terakhir: kira mata', p: [
+    'Kawan-kawan selalu kira mata ikut tahap. Semasa bermain, tekan "💰 Mata" di atas kanan dan aplikasi akan mengira. Boleh dalam mod latihan, dalam talian, Bluetooth dan hotspot.',
+    'Ikut pusingan: selepas setiap pusingan, setiap pemain pasukan menang dapat + tahap yang pasukan naik, dan setiap pemain pasukan kalah dapat nombor yang sama dalam −. Contoh: kedua-dua rakan tamat dahulu (naik 3): pemenang +3 seorang, yang kalah −3 seorang.',
+    'Ikut perlawanan: dikira sekali sahaja, apabila satu pasukan melepasi A, ikut beza tahap dua pasukan. Contoh: pasukan lawan di 8 ketika anda melepasi A, beza 6: pemenang +6 seorang, yang kalah −6 seorang.',
+    'Bonus melepasi A: anda boleh setuju pasukan yang melepasi A dapat beberapa tahap tambahan, contohnya 2.',
+    'Nilai setiap tahap: isi satu nombor dan aplikasi tukar tahap kepada jumlah serta tunjuk siapa perlu bayar siapa. Biarkan kosong untuk kira tahap sahaja.',
+    'Aplikasi hanya mengira. Ia tidak ambil atau pindah wang. Gambar keputusan yang dikongsi hanya tunjuk tahap, bukan jumlah.'] }
+};
+for (const l in PAGE) {
+  const a = G.GD_TUT && G.GD_TUT[l]; if (!a) continue;
+  a.forEach(p => { delete p.last; });
+  a.push(Object.assign({ last: true }, PAGE[l]));
+}
+const W = {
+  '记分': ['Score', 'Placar', 'Bodovi', 'Mata'],
+  '改记分规则': ['Change scoring rules', 'Mudar regras do placar', 'Promeni pravila bodovanja', 'Tukar peraturan mata'],
+  '改了以后，从下一局开始按新规则记；每级的数改了马上重算。': ['A new rule counts from the next round. A new value per level applies right away.', 'A regra nova vale a partir da próxima rodada. Um novo valor por nível vale na hora.', 'Novo pravilo važi od sledeće runde. Nova vrednost po nivou važi odmah.', 'Peraturan baru dikira mulai pusingan seterusnya. Nilai baru setiap tahap terus digunakan.'],
+  '单机、联网、蓝牙、热点都能记分：打牌时点右上角「💰 记分」，填每级算多少，App 会算出谁该给谁多少。只算账，不收钱、不转钱。规则在新手教程最后一页。': [
+    'Works in every mode: practice, online, Bluetooth and hotspot. During a game, tap "💰 Score" at the top right and enter a value per level. The app works out who owes whom. It only does the math: no money is taken or moved. The rules are on the last page of the tutorial.',
+    'Funciona em todos os modos: treino, online, Bluetooth e hotspot. Durante o jogo, toque em "💰 Placar" no canto superior direito e digite o valor por nível. O app calcula quem deve a quem. Só faz a conta: não cobra nem transfere dinheiro. As regras estão na última página do tutorial.',
+    'Radi u svim načinima: vežba, onlajn, Bluetooth i hotspot. Tokom igre dodirni „💰 Bodovi“ gore desno i upiši vrednost po nivou. Aplikacija izračuna ko kome duguje. Samo računa: ne naplaćuje i ne prenosi novac. Pravila su na poslednjoj strani uputstva.',
+    'Boleh dalam semua mod: latihan, dalam talian, Bluetooth dan hotspot. Semasa bermain, tekan "💰 Mata" di atas kanan dan isi nilai setiap tahap. Aplikasi kira siapa perlu bayar siapa. Ia hanya mengira: tiada wang diambil atau dipindah. Peraturannya di halaman terakhir tutorial.']
+};
+for (const k in W) {
+  G.I18N.D[k] = [W[k][0], W[k][1]];
+  if (G.I18N_X) { G.I18N_X.sr[k] = W[k][2]; G.I18N_X.ms[k] = W[k][3]; }
+}
+})(window);
 // 掼蛋规则引擎 + 电脑玩家。浏览器和 Node 都能用。
 (function (G) {
 'use strict';
@@ -3827,6 +3887,32 @@ G.GD = {
   aiPlay, aiTribute, aiReturn, canReturn, Game, comboName, cardText, team, partner, cost
 };
 })(typeof window !== 'undefined' ? window : globalThis);
+// 三个游戏之间的大切换（掼蛋 / 斗地主 / 麻将）。点一下整页换成另一个游戏。
+(function (G) {
+'use strict';
+const L = {
+  zh: [['掼蛋', '4人 · 两副牌'], ['斗地主', '3人 · 一副牌'], ['麻将', '4人 · 多种玩法'], '选游戏'],
+  en: [['Guandan', '4 players · 2 decks'], ['Dou Dizhu', '3 players · 1 deck'], ['Mahjong', '4 players · several modes'], 'Pick a game'],
+  pt: [['Guandan', '4 jogadores · 2 baralhos'], ['Dou Dizhu', '3 jogadores · 1 baralho'], ['Mahjong', '4 jogadores · vários modos'], 'Escolha o jogo'],
+  sr: [['Guandan', '4 igrača · 2 špila'], ['Dou Dizhu', '3 igrača · 1 špil'], ['Mahjong', '4 igrača · više načina'], 'Izaberi igru'],
+  ms: [['Guandan', '4 pemain · 2 dek'], ['Dou Dizhu', '3 pemain · 1 dek'], ['Mahjong', '4 pemain · beberapa mod'], 'Pilih permainan']
+};
+const ICON = ['♠', '♛', '🀄'];
+// cur: 0 掼蛋 1 斗地主 2 麻将；root: 从当前页面到掼蛋目录的相对路径（'' 或 '../'）
+function html(cur, lang, root) {
+  const t = L[lang] || L.zh;
+  const href = [root + 'index.html', root + 'doudizhu/index.html', root + 'majiang/index.html'];
+  return '<div class="gsw"><div class="gsw-h">' + t[3] + '</div><div class="gsw-r">' + t.slice(0, 3).map((x, i) =>
+    (i === cur ? '<div class="gsw-b on">' : '<a class="gsw-b" href="' + href[i] + '">') +
+    '<span class="gsw-i">' + ICON[i] + '</span><span class="gsw-n">' + x[0] + '</span><span class="gsw-s">' + x[1] + '</span>' +
+    (i === cur ? '</div>' : '</a>')).join('') + '</div></div>';
+}
+const CSS = '.gsw{margin:0 0 12px}.gsw-h{font-size:12px;opacity:.6;text-align:center;margin-bottom:6px}' +
+  '.gsw-r{display:flex;gap:8px}.gsw-b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15);color:#f4efe6;text-decoration:none;min-height:78px;text-align:center}' +
+  '.gsw-b.on{background:#e9b44c;border-color:#e9b44c;color:#2a1d05}.gsw-i{font-size:22px;line-height:1}.gsw-n{font-weight:800;font-size:16px}.gsw-s{font-size:11px;opacity:.75}';
+G.GameSwitch = { html, CSS };
+if (typeof document !== 'undefined' && document.head) { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); }
+})(window);
 
 </script>
 <script>
@@ -3836,7 +3922,7 @@ const GD = window.GD;
 const T = window.I18N.T;
 const $app = document.getElementById('app');
 const PREFIX = 'gdhyj-tz7-';
-const VERSION = 'v3.2 · 2026-12-15';
+const VERSION = 'v3.3 · 2026-12-16';
 const IN_APP = !!window.GDBT;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const team = s => s % 2;
@@ -4271,19 +4357,20 @@ function settleDlg(v) {
   const matchNote = L.mode === 'match' && v.phase !== 'gameover' ? `<div class="note">${T('整场打完（有一队过A）才记分。现在两队差 {0} 级。', Math.abs(v.levels[0] - v.levels[1]))}</div>` : '';
   return `<div class="ov"><div class="dlg"><h3>${T('记分结算')}</h3>
     <div class="note">${esc(settleText(L))} · ${T('已记 {0} 局', L.rounds)}</div>${body}${trs}${matchNote}
+    ${S.mode !== 'client' ? settleBox(null, true, true) : ''}
     <div class="note">${T('这里只算账，App 不收钱、不转钱，也不保存。分享出去的战绩图只写级数。')}</div>
     <div class="btns"><button data-a="share" class="ghost">${T('分享战绩')}</button>${S.mode !== 'client' ? `<button data-a="sreset" class="ghost">${T('清零')}</button>` : ''}</div>
     <div class="btns"><button data-a="settlex">${T('关闭')}</button></div></div></div>`;
 }
-function settleBox(L, isHost) {
+function settleBox(L, isHost, inGame) {
   const st = (L && L.settle) || H.settle;
   if (!isHost) return `<div class="box"><h3>${T('记分结算')}</h3><div class="note" style="margin:0">${esc(settleText(st))}</div></div>`;
-  return `<div class="box"><h3>${T('记分结算（可选）')}</h3>
+  return `<div class="box"><h3>${inGame ? T('改记分规则') : T('记分结算（可选）')}</h3>
    <div class="row" style="align-items:center"><span style="flex:0 0 auto">${T('每级算多少')}</span><input id="sunit" inputmode="decimal" maxlength="7" placeholder="0" value="${st.unit ? esc(st.unit) : ''}"></div>
    <div class="row" style="margin-top:8px"><button data-a="smode" data-m="round" class="${st.mode === 'round' ? '' : 'ghost'}">${T('按局算')}</button><button data-a="smode" data-m="match" class="${st.mode === 'match' ? '' : 'ghost'}">${T('按整场算')}</button></div>
    <div class="row" style="align-items:center;margin-top:8px"><span style="flex:0 0 auto">${T('过A另加几级')}</span><input id="sabon" inputmode="numeric" maxlength="2" placeholder="0" value="${st.aBonus ? esc(st.aBonus) : ''}"></div>
    <div class="note">${T('每局按升级算：每局赢的一队每人加升的级数，输的一队每人减同样的级数。整场按级差算：有一队过A时，按两队级数差算一次。')}</div>
-   <div class="note">${T('不填或填0就只记级数。App 只算账，不收钱、不转钱。')}</div></div>`;
+   ${inGame ? `<div class="note">${T('改了以后，从下一局开始按新规则记；每级的数改了马上重算。')}</div>` : `<div class="note">${T('不填或填0就只记级数。App 只算账，不收钱、不转钱。')}</div>`}</div>`;
 }
 
 // ================= 进出房间 =================
@@ -4387,12 +4474,13 @@ function renderHome0() {
     <div class="note" style="text-align:center">${T('版本')} ${VERSION} · ${T('热点')}</div></div>`;
     bindHome(); return;
   }
-  $app.innerHTML = `<div class="home">${langBar()}
+  $app.innerHTML = `<div class="home">${window.GameSwitch ? window.GameSwitch.html(0, window.I18N.lang, '') : ''}${langBar()}
   <div class="logo">${T('掼蛋 · 好友局')}</div><div class="sub">${T('四人两队 · 两副牌 · 打2到A')}</div>
   <div id="statsbox" style="display:contents">${statsHTML()}</div>
   ${nameBox}
   ${S.invite ? `<div class="box hl"><h3>${T('朋友邀请你进房间 {0}', esc(S.invite))}</h3><div class="note" style="margin:0 0 10px">${T('填好名字，点下面的按钮就进去了。')}</div><button data-a="ijoin" style="width:100%">${T('进房间 {0}', esc(S.invite))}</button></div>` : ''}
   <div class="box"><h3>${T('单机练习')}</h3><button data-a="local" style="width:100%">${T('和三个电脑打')}</button></div>
+  <div class="box"><h3>💰 ${T('记分结算')}</h3><div class="note" style="margin:0">${T('单机、联网、蓝牙、热点都能记分：打牌时点右上角「💰 记分」，填每级算多少，App 会算出谁该给谁多少。只算账，不收钱、不转钱。规则在新手教程最后一页。')}</div></div>
   <div class="box"><h3>${T('联网对战（有网时）')}</h3>
     <button data-a="phost" style="width:100%">${T('创建房间')}</button>
     <div class="row" style="margin-top:10px"><input id="code" inputmode="numeric" maxlength="4" placeholder="${esc(T('4位房间号'))}"><button data-a="pjoin" class="ghost" style="flex:0 0 96px">${T('加入')}</button></div>
@@ -4476,10 +4564,14 @@ function renderLobby() {
     ${settleBox(L, isHost)}`;
   }
   $app.innerHTML = `<div class="lobby">${S.lost ? `<button data-a="rejoin" style="width:100%;margin:0 0 10px">${T('重新连接')}</button>` : ''}${body}<button data-a="home" class="ghost" style="width:100%;margin-top:14px">${T('退出房间')}</button>${S.copyBox ? copyBoxHTML() : ''}</div>`;
+  bindSettle();
+}
+function bindSettle() {
+  if (S.mode === 'client') return;
   const su = document.getElementById('sunit');
-  if (su) su.onchange = () => { const n = parseFloat(String(su.value).replace(',', '.')); H.settle.unit = isFinite(n) && n > 0 ? Math.min(n, 1e6) : 0; pushLobby(); };
+  if (su) su.onchange = () => { const n = parseFloat(String(su.value).replace(',', '.')); H.settle.unit = isFinite(n) && n > 0 ? Math.min(n, 1e6) : 0; pushAll(); };
   const sa = document.getElementById('sabon');
-  if (sa) sa.onchange = () => { const n = parseInt(sa.value, 10); H.settle.aBonus = isFinite(n) && n > 0 ? Math.min(n, 13) : 0; pushLobby(); };
+  if (sa) sa.onchange = () => { const n = parseInt(sa.value, 10); H.settle.aBonus = isFinite(n) && n > 0 ? Math.min(n, 13) : 0; pushAll(); };
 }
 function lanBox() {
   const url = lanUrl();
@@ -4542,12 +4634,13 @@ function renderGame() {
   const aTry = lv === 14 && v.aFails ? ' · ' + T('打A第{0}次', (v.aFails[v.levelTeam] || 0) + 1) : '';
   $app.innerHTML = `<div class="top"><div class="lv">${T('第{0}局', v.roundNo)} ${T('打')} <b>${rn(lv)}</b>${T('（{0}）', v.levelTeam === team(me) ? T('我方级') : T('对方级'))}${aTry}</div>
    <div>${T('我方')} <b style="color:#4cb3e9">${rn(myLv)}</b> · ${T('对方')} <b style="color:#e9734c">${rn(opLv)}</b></div>
-   <button data-a="menu" class="ghost">${T('菜单')}</button></div>
+   <div style="display:flex;gap:6px"><button data-a="settle" class="ghost">💰 ${T('记分')}</button><button data-a="menu" class="ghost">${T('菜单')}</button></div></div>
   <div class="table">${pls}${plays}<div class="msg">${esc(fmtMsg(v.msg, v))}${tribNote(v, names)}</div>
    <div class="pl" style="left:8px;bottom:6px;flex-direction:row;gap:6px"><div class="bd">${place(me)}</div>${myTurn ? `<span style="color:#e9b44c;font-weight:700">${T('轮到你')}</span>` : ''}</div></div>
   <div class="hand"><div class="cols">${cols}</div></div>
   <div class="bar">${bar}</div>
   ${overlay(v)}`;
+  if (S.settleOpen) bindSettle();
 }
 function overlay(v) {
   if (S.choose) {
@@ -4563,7 +4656,7 @@ function overlay(v) {
      <div class="r"><span>${T('我方级数')}</span><b>${rn(v.levels[team(v.seat)])}</b></div><div class="r"><span>${T('对方级数')}</span><b>${rn(v.levels[1 - team(v.seat)])}</b></div>
      <div class="r"><span>${T('语言')}</span></div>${langBar()}
      <div class="btns"><button data-a="auto" class="ghost">${S.auto ? T('取消托管') : T('托管（电脑替我打）')}</button></div>
-     <div class="btns">${S.mode !== 'local' ? `<button data-a="settle" class="ghost">${T('记分结算')}</button>` : ''}<button data-a="share" class="ghost">${T('分享战绩')}</button></div>
+     <div class="btns"><button data-a="settle" class="ghost">${T('记分结算')}</button><button data-a="share" class="ghost">${T('分享战绩')}</button></div>
      <div class="btns"><button data-a="tutg" class="ghost">${T('新手教程')}</button></div>
      <div class="btns"><button data-a="rules2" class="ghost">${T('规则')}</button><button data-a="quit" class="red">${T('退出')}</button></div>
      <div class="btns"><button data-a="menux">${T('继续打牌')}</button></div>
@@ -4579,7 +4672,7 @@ function overlay(v) {
      <div class="note">${esc(fmtMsg(r.text, v))}</div>
      <div class="r"><span>${T('我方级数')}</span><b>${rn(r.old[mt])} → ${rn(r.levels[mt])}</b></div><div class="r"><span>${T('对方级数')}</span><b>${rn(r.old[1 - mt])} → ${rn(r.levels[1 - mt])}</b></div>
      <div class="btns">${isHost ? `<button data-a="next">${v.phase === 'gameover' ? T('再来一场') : T('下一局')}</button>` : `<span class="note">${T('等房主开始下一局…')}</span>`}</div>
-     <div class="btns">${S.mode !== 'local' ? `<button data-a="settle" class="ghost">${T('记分结算')}</button>` : ''}<button data-a="share" class="ghost">${T('分享战绩')}</button></div>
+     <div class="btns"><button data-a="settle" class="ghost">${T('记分结算')}</button><button data-a="share" class="ghost">${T('分享战绩')}</button></div>
      <div class="btns"><button data-a="quit" class="ghost">${T('退出')}</button></div></div></div>`;
   }
   return '';
@@ -4711,7 +4804,7 @@ document.addEventListener('click', ev => {
     case 'settle': S.settleOpen = true; S.menu = false; render(); break;
     case 'settlex': S.settleOpen = false; render(); break;
     case 'sreset': if (S.mode !== 'client' && confirm(T('记分清零吗？'))) { H.ledger = newLedger(); if (H.game && H.game.result) H.ledger.done[H.matchNo + '-' + H.game.roundNo] = 1; pushAll(); } break;
-    case 'smode': if (S.mode === 'host' && !H.game) { H.settle.mode = b.dataset.m === 'match' ? 'match' : 'round'; pushLobby(); } break;
+    case 'smode': if (S.mode !== 'client') { H.settle.mode = b.dataset.m === 'match' ? 'match' : 'round'; pushAll(); } break;
     case 'lastroom': { const c = lastRoom(); if (c) start('client', 'peer', c); break; }
     case 'hint': doHint(); break;
     case 'ret': { if (S.busy) break; const ids = Array.from(S.sel); if (ids.length !== 1) { toast(T('选一张牌')); break; } S.sel.clear(); act({ type: 'return', card: ids[0] }); render(); break; }
