@@ -392,9 +392,16 @@ function doShare() {
 }
 
 // ================= 玩家人数统计（匿名，没设服务地址就不发）=================
+// 国家由服务器从请求头判断，只存国家代码，不存 IP；网页只多带一个手机时区名（比如 Asia/Shanghai）
+const TZ = (() => { try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; return /^[A-Za-z_]+(\/[A-Za-z0-9_+\-]+){0,2}$/.test(z) && z.length <= 64 ? z : ''; } catch (e) { return ''; } })();
 function statsSend(ev, extra) {
   if (!STATS_URL || IS_LAN_PAGE) return;
-  try { sbFetch('/rest/v1/gd_events', Object.assign({ ev, cid: CID }, extra || {})).catch(() => { }); } catch (e) { }
+  const body = Object.assign({ ev, cid: CID }, extra || {});
+  const plain = () => sbFetch('/rest/v1/gd_events', body).catch(() => { });
+  try {
+    if (!TZ) return plain();
+    sbFetch('/rest/v1/gd_events', Object.assign({ tz: TZ }, body)).then(r => { if (r.status === 400) plain(); }).catch(() => { });
+  } catch (e) { }
 }
 function statsLoad() {
   if (!STATS_URL || IS_LAN_PAGE) return;
