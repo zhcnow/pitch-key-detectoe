@@ -9,6 +9,8 @@ const D = {
   '输入名字': ['Enter your name', 'Digite seu nome'],
   '玩家': ['Player', 'Jogador'],
   '单机练习': ['Practice', 'Treino'],
+  '和电脑练一局': ['Practice vs. computer', 'Treinar contra o computador'],
+  '不用等朋友，点一下马上开打': ["No need to wait for friends. One tap and you're playing.", 'Sem esperar os amigos. Um toque e você já está jogando.'],
   '和三个电脑打': ['Play with 3 computer players', 'Jogar com 3 robôs'],
   '联网对战（有网时）': ['Online game (with internet)', 'Jogo online (com internet)'],
   '创建房间': ['Create room', 'Criar sala'],

@@ -100,3 +100,6 @@ input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid rgba(25
 .lanbox{text-align:center}.lanurl{font-size:24px;font-weight:800;color:#e9b44c;letter-spacing:1px;word-break:break-all;margin:4px 0 8px}
 .qr{display:inline-block;background:#fff;border-radius:8px;line-height:0;margin-bottom:8px}.qr svg{display:block}
 .lanbox .note{text-align:left}
+
+.bigplay{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;margin:14px 0 4px;padding:18px 16px;font-size:24px;border-radius:16px;box-shadow:0 6px 18px rgba(233,180,76,.35)}
+.bigplay small{font-size:13px;font-weight:600;opacity:.8}

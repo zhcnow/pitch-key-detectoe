@@ -4,7 +4,7 @@ const GD = window.GD;
 const T = window.I18N.T;
 const $app = document.getElementById('app');
 const PREFIX = 'gdhyj-tz7-';
-const VERSION = 'v3.3 · 2026-12-16';
+const VERSION = 'v3.4 · 2026-12-16';
 const IN_APP = !!window.GDBT;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const team = s => s % 2;
@@ -565,10 +565,11 @@ function renderHome0() {
   }
   $app.innerHTML = `<div class="home">${window.GameSwitch ? window.GameSwitch.html(0, window.I18N.lang, '') : ''}${langBar()}
   <div class="logo">${T('掼蛋 · 好友局')}</div><div class="sub">${T('四人两队 · 两副牌 · 打2到A')}</div>
+  ${S.invite ? '' : `<button data-a="local" class="bigplay"><span>▶ ${T('和电脑练一局')}</span><small>${T('不用等朋友，点一下马上开打')}</small></button>`}
   <div id="statsbox" style="display:contents">${statsHTML()}</div>
   ${nameBox}
   ${S.invite ? `<div class="box hl"><h3>${T('朋友邀请你进房间 {0}', esc(S.invite))}</h3><div class="note" style="margin:0 0 10px">${T('填好名字，点下面的按钮就进去了。')}</div><button data-a="ijoin" style="width:100%">${T('进房间 {0}', esc(S.invite))}</button></div>` : ''}
-  <div class="box"><h3>${T('单机练习')}</h3><button data-a="local" style="width:100%">${T('和三个电脑打')}</button></div>
+  ${S.invite ? `<button data-a="local" class="bigplay"><span>▶ ${T('和电脑练一局')}</span><small>${T('不用等朋友，点一下马上开打')}</small></button>` : ''}
   <div class="box"><h3>💰 ${T('记分结算')}</h3><div class="note" style="margin:0">${T('单机、联网、蓝牙、热点都能记分：打牌时点右上角「💰 记分」，填每级算多少，App 会算出谁该给谁多少。只算账，不收钱、不转钱。规则在新手教程最后一页。')}</div></div>
   <div class="box"><h3>${T('联网对战（有网时）')}</h3>
     <button data-a="phost" style="width:100%">${T('创建房间')}</button>
