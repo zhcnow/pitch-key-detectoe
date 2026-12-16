@@ -34,6 +34,7 @@ const W = {
   '胡': ['Win', 'Ganhar', 'Pobeda', 'Menang'],
   '听': ['Waiting for', 'Esperando', 'Čeka', 'Menunggu'],
   '补杠': ['Added Kong', 'Kong adicionado', 'Dodati Kong', 'Kong tambahan'],
+  '明杠': ['Exposed Kong', 'Kong exposto', 'Otvoreni Kong', 'Kong terbuka'],
   '暗杠': ['Concealed Kong', 'Kong escondido', 'Skriveni Kong', 'Kong tersembunyi'],
   '直杠': ['Kong on discard', 'Kong no descarte', 'Kong na bačenu', 'Kong atas buangan'],
   '杠': ['Kong', 'Kong', 'Kong', 'Kong'],

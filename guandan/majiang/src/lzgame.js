@@ -1,4 +1,4 @@
-// 兰州麻将一局的流程（照 mdgsf 那页的规则）：甩牌 → 庄家摸牌出牌 → 报听/洗澡/吃碰杠/截胡 → 按「胡一次/胡两次/胡到底」结束
+// 兰州麻将一局的流程（照 mdgsf 那页的规则；杠分按 Tony 说的：暗杠三家各付2分，明杠放杠的人付1分）：甩牌 → 庄家摸牌出牌 → 报听/洗澡/吃碰杠/截胡 → 按「胡一次/胡两次/胡到底」结束
 (function (G) {
 'use strict';
 const M = G.MJ, L = G.LZ;
@@ -87,8 +87,10 @@ class LZGame {
     const o = this.selfOpts(p); if (!o) return false;
     if (o.agang.indexOf(t) >= 0) {
       this.hands[p] = this.hands[p].filter(x => x !== t); this.melds[p].push({ t: 'agang', tile: t });
+      [1, 2, 3].forEach(k => this.pay((p + k) % 4, p, 2, '暗杠')); // 暗杠：另外三家各付2分
     } else if (o.bgang.indexOf(t) >= 0) {
-      this.hands[p].splice(this.hands[p].indexOf(t), 1); this.melds[p].find(m => m.t === 'peng' && m.tile === t).t = 'bgang';
+      this.hands[p].splice(this.hands[p].indexOf(t), 1); const m = this.melds[p].find(x => x.t === 'peng' && x.tile === t); m.t = 'bgang';
+      this.pay(m.from, p, 1, '明杠'); // 续杠也是明杠：当初打出这张给你碰的人付1分
     } else return false;
     this.bath[p] = false; this.log.push({ p, act: o.agang.indexOf(t) >= 0 ? 'agang' : 'bgang', t });
     this.startTurn(p); return true;
@@ -150,6 +152,7 @@ class LZGame {
     const g = order.find(q => w.ans[q] === 'gang'), pg = order.find(q => w.ans[q] === 'peng'), ch = order.find(q => w.ans[q] === 'chi');
     if (g != null) {
       this.discards[from].pop(); this.hands[g] = this.hands[g].filter(x => x !== t); this.melds[g].push({ t: 'mgang', tile: t, from });
+      this.pay(from, g, 1, '明杠'); // 明杠：放杠的人付1分
       this.bath[g] = false; this.log.push({ p: g, act: 'mgang', t }); this.startTurn(g); return;
     }
     if (pg != null) {
