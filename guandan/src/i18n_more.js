@@ -3,3 +3,5 @@ window.I18N_X = {"sr":{"累计 {0} 人次":"Ukupno igranja: {0}","掼蛋 · 好�
 
 Object.assign(window.I18N_X.sr, {"和电脑练一局":"Vežbaj protiv računara","不用等朋友，点一下马上开打":"Ne moraš da čekaš prijatelje. Jedan dodir i igra počinje."});
 Object.assign(window.I18N_X.ms, {"和电脑练一局":"Berlatih dengan komputer","不用等朋友，点一下马上开打":"Tak perlu tunggu kawan. Satu tekan terus main."});
+Object.assign(window.I18N_X.sr, {"{0} 人学过教程":"Kroz vodič naučilo: {0}"});
+Object.assign(window.I18N_X.ms, {"{0} 人学过教程":"{0} belajar melalui tutorial"});

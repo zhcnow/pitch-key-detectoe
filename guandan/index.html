@@ -2431,6 +2431,7 @@ const D = {
   '输入名字': ['Enter your name', 'Digite seu nome'],
   '玩家': ['Player', 'Jogador'],
   '单机练习': ['Practice', 'Treino'],
+  '{0} 人学过教程': ['{0} learned with the tutorial', '{0} aprenderam pelo tutorial'],
   '和电脑练一局': ['Practice vs. computer', 'Treinar contra o computador'],
   '不用等朋友，点一下马上开打': ["No need to wait for friends. One tap and you're playing.", 'Sem esperar os amigos. Um toque e você já está jogando.'],
   '和三个电脑打': ['Play with 3 computer players', 'Jogar com 3 robôs'],
@@ -2733,6 +2734,8 @@ window.I18N_X = {"sr":{"累计 {0} 人次":"Ukupno igranja: {0}","掼蛋 · 好�
 
 Object.assign(window.I18N_X.sr, {"和电脑练一局":"Vežbaj protiv računara","不用等朋友，点一下马上开打":"Ne moraš da čekaš prijatelje. Jedan dodir i igra počinje."});
 Object.assign(window.I18N_X.ms, {"和电脑练一局":"Berlatih dengan komputer","不用等朋友，点一下马上开打":"Tak perlu tunggu kawan. Satu tekan terus main."});
+Object.assign(window.I18N_X.sr, {"{0} 人学过教程":"Kroz vodič naučilo: {0}"});
+Object.assign(window.I18N_X.ms, {"{0} 人学过教程":"{0} belajar melalui tutorial"});
 // 新手教程和规则说明（中文、English、Português）
 (function (G) {
 'use strict';
@@ -3930,7 +3933,7 @@ const GD = window.GD;
 const T = window.I18N.T;
 const $app = document.getElementById('app');
 const PREFIX = 'gdhyj-tz7-';
-const VERSION = 'v3.4 · 2026-12-16';
+const VERSION = 'v3.5 · 2026-12-17';
 const IN_APP = !!window.GDBT;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const team = s => s % 2;
@@ -4329,6 +4332,9 @@ function statsSend(ev, extra) {
     sbFetch('/rest/v1/gd_events', Object.assign({ tz: TZ }, body)).then(r => { if (r.status === 400) plain(); }).catch(() => { });
   } catch (e) { }
 }
+// 教程：打开一次记 tut，翻到最后一页记 tutdone，每次打开网页各最多记一次
+const TUT_SENT = {};
+function tutStat(ev) { if (TUT_SENT[ev]) return; TUT_SENT[ev] = 1; statsSend(ev); }
 function statsLoad() {
   if (!STATS_URL || IS_LAN_PAGE) return;
   try { sbFetch('/rest/v1/rpc/gd_summary', {}).then(r => r.ok ? r.json() : null).then(j => { if (!j || typeof j.players !== 'number') return; S.stats = j; if (S.screen !== 'home') return; const box = document.getElementById('statsbox'); if (box) box.innerHTML = statsHTML(); else render(); }).catch(() => { }); } catch (e) { }
@@ -4467,7 +4473,7 @@ function statsHTML() {
   const st = S.stats; if (!st) return '';
   const top = (st.top || []).slice(0, 10);
   return `<div class="stats"><div class="big">${T('已经有 {0} 人玩过', `<b>${esc(st.players || 0)}</b>`)}</div>
-   <div>${T('累计 {0} 人次', `<b>${esc(st.plays || 0)}</b>`)} · ${T('今天 {0} 人在玩', `<b>${esc(st.today || 0)}</b>`)}</div>
+   <div>${T('累计 {0} 人次', `<b>${esc(st.plays || 0)}</b>`)} · ${T('今天 {0} 人在玩', `<b>${esc(st.today || 0)}</b>`)}${st.learners ? ` · ${T('{0} 人学过教程', `<b>${esc(st.learners)}</b>`)}` : ''}</div>
    ${top.length ? `<div class="board"><h4>${T('今日战绩榜')}</h4>${top.map((x, i) => `<div class="r"><span>${i + 1}. ${esc(String(x.name || '').slice(0, 8))}</span><span>${T('赢 {0} 场', esc(x.wins || 0))} · ${T('最多领先 {0} 级', esc(x.best || 0))}</span></div>`).join('')}</div>` : ''}</div>`;
 }
 function renderHome() {
@@ -4783,10 +4789,10 @@ document.addEventListener('click', ev => {
   const nmEl = document.getElementById('nm'); if (nmEl) S.name = nmEl.value;
   switch (a) {
     case 'lang': window.I18N.set(b.dataset.l); render(); break;
-    case 'tut': S.screen = 'tutorial'; S.tut = 0; S.tutBack = null; render(); break;
-    case 'tutg': S.tutBack = S.screen; S.menu = false; S.screen = 'tutorial'; S.tut = 0; render(); window.scrollTo(0, 0); break;
+    case 'tut': tutStat('tut'); S.screen = 'tutorial'; S.tut = 0; S.tutBack = null; render(); break;
+    case 'tutg': tutStat('tut'); S.tutBack = S.screen; S.menu = false; S.screen = 'tutorial'; S.tut = 0; render(); window.scrollTo(0, 0); break;
     case 'tutx': S.screen = S.tutBack || 'home'; S.tutBack = null; render(); break;
-    case 'tnext': S.tut++; render(); window.scrollTo(0, 0); break;
+    case 'tnext': S.tut++; render(); window.scrollTo(0, 0); { const P = window.GD_TUT[window.I18N.lang] || window.GD_TUT.en; if (S.tut >= P.length - 1) tutStat('tutdone'); } break;
     case 'tprev': S.tut--; render(); break;
     case 'local': start('local'); break;
     case 'phost': start('host', 'peer'); break;
