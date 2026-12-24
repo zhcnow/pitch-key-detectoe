@@ -103,3 +103,6 @@ input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid rgba(25
 
 .bigplay{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;margin:14px 0 4px;padding:18px 16px;font-size:24px;border-radius:16px;box-shadow:0 6px 18px rgba(233,180,76,.35)}
 .bigplay small{font-size:13px;font-weight:600;opacity:.8}
+
+.tutbtn{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;margin:8px 0 4px;padding:12px 16px;font-size:19px;border-radius:16px;background:rgba(233,180,76,.12);color:#e9b44c;border:2px solid #e9b44c}
+.tutbtn small{font-size:13px;font-weight:600;color:#f4efe6;opacity:.8}
