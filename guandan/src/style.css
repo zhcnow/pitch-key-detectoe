@@ -106,3 +106,19 @@ input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid rgba(25
 
 .tutbtn{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;margin:8px 0 4px;padding:12px 16px;font-size:19px;border-radius:16px;background:rgba(233,180,76,.12);color:#e9b44c;border:2px solid #e9b44c}
 .tutbtn small{font-size:13px;font-weight:600;color:#f4efe6;opacity:.8}
+/* 线下打牌记分器 */
+.tybtn{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;margin:8px 0 4px;padding:12px 16px;font-size:19px;border-radius:16px;background:rgba(255,255,255,.06);color:#f4efe6;border:2px solid rgba(255,255,255,.35)}
+.tybtn small{font-size:13px;font-weight:600;opacity:.75}
+.tally .typ{display:grid;gap:8px}.tally .typ.n2{grid-template-columns:1fr 1fr}.tally .typ.n3{grid-template-columns:1fr 1fr 1fr}.tally .typ.n4{grid-template-columns:1fr 1fr}
+.tally .typ1{background:rgba(0,0,0,.18);border-radius:12px;padding:8px;text-align:center}
+.tally .typ1 input{width:100%;text-align:center;padding:6px 4px;font-size:15px}
+.tally .tyt{font-size:26px;font-weight:800;margin-top:6px}.tally .tylv{font-size:22px;font-weight:800;color:#e9b44c;margin-top:6px}
+.tally .tym{font-size:12px;opacity:.75;margin-top:2px}
+.tally .up{color:#7fd47f}.tally .dn{color:#ff8a80}
+.tally .tyl{font-size:13px;opacity:.8;margin:12px 0 6px}
+.tally .row>button{flex:1;padding:10px 6px}.tally .tywrap{flex-wrap:wrap}.tally .tywrap>button{flex:1 1 40%}
+.tally .tycol{display:flex;flex-direction:column;gap:6px}.tally .tycol>button{width:100%}
+.tally .tyb{flex:1;text-align:center;font-size:24px;font-weight:800}
+.tally .typrev{margin-top:12px;padding:10px;border-radius:10px;background:rgba(0,0,0,.2);font-size:14px;line-height:1.6}
+.tally .tyr{padding:8px 0;border-top:1px solid rgba(255,255,255,.1);font-size:14px;line-height:1.5}
+.tally .tyr3{display:flex;gap:16px;margin-top:2px}.tally .tyr3 a{color:#e9b44c;font-size:13px}

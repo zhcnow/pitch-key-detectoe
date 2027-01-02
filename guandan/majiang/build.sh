@@ -14,6 +14,7 @@ cat $GD/src/i18n_more.js
 cat src/i18n_mj.js
 cat src/tutorial_mj.js
 cat $GD/shared/switch.js
+cat $GD/shared/tally.js
 cat src/engine.js
 cat src/game.js
 cat src/lzengine.js

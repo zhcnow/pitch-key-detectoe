@@ -2,7 +2,7 @@
 'use strict';
 const D = window.DDZ, Game = window.DDZGame, T = window.I18N.T;
 const $app = document.getElementById('app');
-const VERSION = 'v1.0 · 2026-12-16';
+const VERSION = 'v1.1 · 2027-01-02';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const AI_NAMES = { zh: ['电脑阿强', '电脑阿福'], en: ['Bot Max', 'Bot Zoe'], pt: ['Robô Max', 'Robô Zoe'], sr: ['Bot Maks', 'Bot Zoja'], ms: ['Bot Amir', 'Bot Siti'] };
 const S = { screen: 'home', name: localStorage.getItem('gd_name') || '', tut: 0, sel: new Set(), hintI: -1, menu: false, showRules: false, game: null, msg: '' };
@@ -41,12 +41,14 @@ function render() {
   document.title = T('斗地主 · 好友局');
   if (S.screen === 'tutorial') return renderTutorial();
   if (S.screen === 'game') return renderGame();
+  if (S.screen === 'tally') { $app.innerHTML = window.Tally.html(); return; }
   return renderHome();
 }
 function renderHome() {
   const sc = loadScores();
   $app.innerHTML = `<div class="home">${window.GameSwitch.html(1, window.I18N.lang, '../')}${langBar()}
    <div class="logo">${T('斗地主 · 好友局')}</div><div class="sub">${T('三人一副牌 · 一个地主对两个农民')}</div>
+   ${window.Tally.entryHTML('ddz')}
    <div class="box"><h3>${T('你的名字')}</h3><input id="nm" type="text" autocomplete="nickname" enterkeyhint="done" placeholder="${esc(T('输入名字'))}" value="${esc(S.name)}"></div>
    <div class="box"><h3>${T('单机练习')}</h3><button data-a="start" style="width:100%">${T('和两个电脑打')}</button>
      <div class="note">${T('我的积分')}：<b>${sc[0]}</b> ${sc.some(x => x) ? `· <a href="#" data-a="reset" style="color:#e9b44c">${T('清零')}</a>` : ''}</div>
@@ -177,6 +179,7 @@ document.addEventListener('click', e => {
   switch (a) {
     case 'lang': window.I18N.set(b.dataset.l); render(); break;
     case 'rules': S.showRules = !S.showRules; render(); break;
+    case 'tyopen': window.Tally.open(b.dataset.k); S.screen = 'tally'; render(); window.scrollTo(0, 0); break;
     case 'tut': S.tut = 0; S.tutBack = null; S.screen = 'tutorial'; render(); break;
     case 'tutg': S.tut = 0; S.tutBack = 'game'; S.menu = false; S.screen = 'tutorial'; clearTimeout(botT); render(); break;
     case 'tnext': S.tut++; render(); window.scrollTo(0, 0); break;
@@ -208,6 +211,8 @@ document.addEventListener('click', e => {
   }
 });
 window.addEventListener('resize', () => { if (S.screen === 'game') render(); });
+
+window.Tally.mount({ isOpen: () => S.screen === 'tally', render: () => render(), back: () => { S.screen = 'home'; render(); window.scrollTo(0, 0); } });
 window.__ddz = { S, render, startGame };
 render();
 })();
